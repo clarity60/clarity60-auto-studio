@@ -2,6 +2,7 @@ name: Clarity60 Daily Auto-Studio
 
 on:
   schedule:
+    # รันอัตโนมัติทุกเช้าเวลา 05:00 น. เวลาประเทศไทย (22:00 UTC ของวันก่อนหน้า)
     - cron: '0 22 * * *'
   workflow_dispatch:
     inputs:
@@ -19,7 +20,7 @@ on:
           - week1
           - week2
       enable_en:
-        description: 'สร้างคลิปภาษาอังกฤษคู่ขนานด้วยหรือไม่'
+        description: 'สร้างคลิปภาษาอังกฤษคู่ขนานด้วยหรือไม่ (false = ไทยล้วนประหยัดพื้นที่ 2 เท่า)'
         required: false
         default: 'false'
         type: choice
@@ -27,7 +28,7 @@ on:
           - 'false'
           - 'true'
       force_regenerate:
-        description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่'
+        description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่ (false = ซ่อมเฉพาะคลิปที่ขาด)'
         required: false
         default: 'false'
         type: choice
@@ -51,7 +52,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Setup Python 3.11
         uses: actions/setup-python@v5
