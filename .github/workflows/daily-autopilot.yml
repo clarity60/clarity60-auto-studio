@@ -27,6 +27,14 @@ on:
         options:
           - 'false'
           - 'true'
+      ambient_music:
+        description: 'ใส่เสียงดนตรีบรรยากาศเบาๆ รองพื้นใต้เสียงพากย์ (true / false)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
       force_regenerate:
         description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่ (false = ซ่อมเฉพาะคลิปที่ขาด)'
         required: false
@@ -70,7 +78,7 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install chromium
 
-      - name: Run Clarity60 Daily Generator & 14-Day Storage Cleanup
+      - name: Run Clarity60 v2.0 Pro Generator & 14-Day Storage Cleanup
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -78,5 +86,6 @@ jobs:
           TARGET_DATE: ${{ github.event.inputs.target_date }}
           FORCE_PHASE: ${{ github.event.inputs.force_phase }}
           ENABLE_EN: ${{ github.event.inputs.enable_en || 'false' }}
+          AMBIENT_MUSIC: ${{ github.event.inputs.ambient_music || 'true' }}
           FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
         run: node scripts/generate_daily.mjs
