@@ -100,7 +100,7 @@ jobs:
           npm install
           npx playwright install chromium
 
-      - name: Run Clarity60 v5.2 Ultimate Signature Studio (24fps + SFX + Permanent Archive)
+      - name: Run Clarity60 v5.2 Ultimate Signature Studio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -109,12 +109,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           ARCHIVE_TO_GITHUB: 'true'
-          TARGET_DATE: ${{ [invalid URL]_date }}
-          FORCE_PHASE: ${{ github.event.inputs.force_phase || 'auto' }}
-          VISUAL_SOURCE_MODE: ${{ github.event.inputs.visual_source_mode || 'motion_studio' }}
-          CLIP_LENGTH: ${{ github.event.inputs.clip_length || 'standard' }}
-          VOICE_STYLE: ${{ github.event.inputs.voice_style || 'auto' }}
+          TARGET_DATE: ${{ inputs.target_date }}
+          FORCE_PHASE: ${{ inputs.force_phase || 'auto' }}
+          VISUAL_SOURCE_MODE: ${{ inputs.visual_source_mode || 'motion_studio' }}
+          CLIP_LENGTH: ${{ inputs.clip_length || 'standard' }}
+          VOICE_STYLE: ${{ inputs.voice_style || 'auto' }}
           ENABLE_EN: 'false'
-          AMBIENT_MUSIC: ${{ github.event.inputs.ambient_music || 'true' }}
-          FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate || 'false' }}
+          AMBIENT_MUSIC: ${{ inputs.ambient_music || 'true' }}
+          FORCE_REGENERATE: ${{ inputs.force_regenerate || 'false' }}
         run: node scripts/generate_daily.mjs
