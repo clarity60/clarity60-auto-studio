@@ -19,6 +19,15 @@ on:
           - auto
           - week1
           - week2
+      visual_source_mode:
+        description: 'รูปแบบภาพเคลื่อนไหว (motion_studio = การ์ตูนและโมชันแอนิเมชัน 24fps สร้างเอง 100%)'
+        required: false
+        default: 'motion_studio'
+        type: choice
+        options:
+          - motion_studio
+          - hybrid
+          - pixabay_motion
       clip_length:
         description: 'ความยาวคลิปเป้าหมาย (standard = 60-75 วิ, deep = 80-95 วิ, short = 45-55 วิ)'
         required: false
@@ -29,7 +38,7 @@ on:
           - deep
           - short
       voice_style:
-        description: 'สไตล์เสียงพากย์ (auto = สลับสไตล์อัตโนมัติไม่จำเจ)'
+        description: 'สไตล์เสียงพากย์ (auto = สลับ 4 สไตล์อัตโนมัติ)'
         required: false
         default: 'auto'
         type: choice
@@ -98,14 +107,15 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install chromium
 
-      - name: Run Clarity60 v3.0 Cinema Pro Engine & 14-Day Cleanup
+      - name: Run Clarity60 v4.0 Motion & Cartoon Studio 24fps Engine
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TARGET_DATE: ${{ github.event.inputs.target_date }}
           FORCE_PHASE: ${{ github.event.inputs.force_phase }}
+          VISUAL_SOURCE_MODE: ${{ github.event.inputs.visual_source_mode || 'motion_studio' }}
           CLIP_LENGTH: ${{ github.event.inputs.clip_length || 'standard' }}
           VOICE_STYLE: ${{ github.event.inputs.voice_style || 'auto' }}
           ENABLE_EN: ${{ github.event.inputs.enable_en || 'false' }}
