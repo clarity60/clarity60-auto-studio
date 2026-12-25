@@ -1,3 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __meDir = path.dirname(fileURLToPath(import.meta.url));
+let OFFICIAL_LOGO_URI = '';
+try {
+  const logoPath = path.resolve(__meDir, '../web/logo-circle.png');
+  if (fs.existsSync(logoPath)) {
+    OFFICIAL_LOGO_URI = 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base64');
+  }
+} catch {}
+
 /**
  * Clarity60 Auto-Studio v4.0 — True 24fps Animated Cartoon & Motion-Graphics Engine
  * Renders 1080x1920 Kurzgesagt / Vox / TED-Ed style vector & character animations
@@ -6,7 +19,8 @@
  */
 
 export function buildMotionStudioHtml(spec) {
-  const safeSpecJson = JSON.stringify(spec).replace(/<\/script>/gi, '<\\/script>');
+  const enrichedSpec = { ...spec, logoDataUri: spec.logoDataUri || OFFICIAL_LOGO_URI };
+  const safeSpecJson = JSON.stringify(enrichedSpec).replace(/<\/script>/gi, '<\\/script>');
 
   return `<!DOCTYPE html>
 <html lang="th">
@@ -36,11 +50,16 @@ export function buildMotionStudioHtml(spec) {
 </head>
 <body>
 <canvas id="stage" width="1080" height="1920"></canvas>
+<img id="officialLogo" alt="" style="display:none;" />
 <script>
 const SPEC = ${safeSpecJson};
 const W = 1080, H = 1920;
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d', { alpha: true });
+const LOGO_IMG = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('officialLogo') : null;
+if (LOGO_IMG && SPEC.logoDataUri) {
+  LOGO_IMG.src = SPEC.logoDataUri;
+}
 
 // ─── Palettes ────────────────────────────────────────────────────────────────
 const THEMES = {
@@ -1195,10 +1214,14 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
 
   // 2. Brand Pill + Beat Tag (y: 86)
   drawCard(ctx, 56, 82, 270, 56, 28, T.cardBg, T.cardBorder, 2, false);
-  // Mini golden triangle logo
-  ctx.beginPath();
-  ctx.moveTo(92, 97); ctx.lineTo(106, 122); ctx.lineTo(78, 122); ctx.closePath();
-  ctx.fillStyle = T.accent; ctx.fill();
+  // Official Clarity60 circular prism logo
+  if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth > 0) {
+    ctx.drawImage(LOGO_IMG, 68, 88, 44, 44);
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(92, 97); ctx.lineTo(106, 122); ctx.lineTo(78, 122); ctx.closePath();
+    ctx.fillStyle = T.accent; ctx.fill();
+  }
   ctx.font = '800 26px ' + FONT_FAM;
   ctx.fillStyle = T.textMain;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -1292,6 +1315,16 @@ function drawPrismLogo(c, cx, cy, size, rot = 0) {
   c.save();
   c.translate(cx, cy);
   c.rotate(rot);
+  if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth > 0) {
+    const r = size * 0.66;
+    c.save();
+    c.shadowColor = 'rgba(245, 158, 11, 0.55)';
+    c.shadowBlur = Math.max(18, size * 0.16);
+    c.drawImage(LOGO_IMG, -r, -r, r * 2, r * 2);
+    c.restore();
+    c.restore();
+    return;
+  }
   // Outer glow ring
   c.beginPath();
   c.arc(0, 0, size * 0.62, 0, Math.PI * 2);

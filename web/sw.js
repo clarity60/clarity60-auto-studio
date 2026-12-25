@@ -1,5 +1,5 @@
-const CACHE_NAME = 'clarity60-studio-v5-1';
-const SHELL = ['./index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'clarity60-studio-v6-1';
+const SHELL = ['./index.html', './manifest.json', './logo-mark.png', './logo-circle.png', './logo-192.png', './logo-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL)).catch(() => {}));

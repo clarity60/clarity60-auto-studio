@@ -1,3 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __tplDir = path.dirname(fileURLToPath(import.meta.url));
+let OFFICIAL_LOGO_URI = '';
+try {
+  const logoPath = path.resolve(__tplDir, '../web/logo-circle.png');
+  if (fs.existsSync(logoPath)) {
+    OFFICIAL_LOGO_URI = 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base64');
+  }
+} catch {}
+
 /**
  * Clarity60 Auto-Studio v3.0 Cinema Pro — Editorial Overlay & Magazine Infographic Templates
  * - Infographics (4:5, 1080x1350): Embeds bespoke AI editorial hero artwork + 3 layouts ('editorial' | 'myth_vs_fact' | 'timeline')
@@ -14,6 +27,9 @@ function escapeHtml(str = '') {
 }
 
 function getLogoSvg(mode, size = 44) {
+  if (OFFICIAL_LOGO_URI) {
+    return `<img src="${OFFICIAL_LOGO_URI}" width="${size}" height="${size}" alt="Clarity60" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.22);" />`;
+  }
   const strokeMain = mode === 'dark' ? '#FFFFFF' : '#18181B';
   const accent = mode === 'dark' ? '#F59E0B' : '#EA580C';
   return `
