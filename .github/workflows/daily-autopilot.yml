@@ -29,7 +29,7 @@ on:
           - hybrid
           - pixabay_motion
       clip_length:
-        description: 'ความยาวคลิปเป้าหมาย (standard = 60-75 วิ, deep = 80-95 วิ, short = 45-55 วิ)'
+        description: 'ความยาวคลิป (short = ~1.2 นาที, standard = 1.5-2.2 นาที แนะนำ, deep = 2-2.5 นาที)'
         required: false
         default: 'standard'
         type: choice
@@ -107,7 +107,7 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install chromium
 
-      - name: Run Clarity60 v4.0 Motion & Cartoon Studio 24fps Engine
+      - name: Run Clarity60 v5.0 Ultimate Signature Studio (24fps + SFX + Permanent Archive)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -117,6 +117,12 @@ jobs:
           FORCE_PHASE: ${{ github.event.inputs.force_phase }}
           VISUAL_SOURCE_MODE: ${{ github.event.inputs.visual_source_mode || 'motion_studio' }}
           CLIP_LENGTH: ${{ github.event.inputs.clip_length || 'standard' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ARCHIVE_TO_GITHUB: 'true'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ARCHIVE_TO_GITHUB: 'true'
           VOICE_STYLE: ${{ github.event.inputs.voice_style || 'auto' }}
           ENABLE_EN: ${{ github.event.inputs.enable_en || 'false' }}
           AMBIENT_MUSIC: ${{ github.event.inputs.ambient_music || 'true' }}
