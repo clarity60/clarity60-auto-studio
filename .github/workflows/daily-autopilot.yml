@@ -1,0 +1,82 @@
+name: Clarity60 Daily Auto-Studio
+
+on:
+  schedule:
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'วันที่ต้องการสร้าง (YYYY-MM-DD ปล่อยว่าง = วันนี้เวลาไทย)'
+        required: false
+        default: ''
+      force_phase:
+        description: 'โหมดจำนวนคลิป (auto / week1 / week2)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - week1
+          - week2
+      enable_en:
+        description: 'สร้างคลิปภาษาอังกฤษคู่ขนานด้วยหรือไม่'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      force_regenerate:
+        description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  build-daily-content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg, Thai/English Fonts & Edge-TTS
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-ui-core fonts-thai-tlwg
+          fc-cache -f
+          python3 -m pip install --quiet --upgrade edge-tts
+
+      - name: Install Node dependencies & Playwright Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+
+      - name: Run Clarity60 Daily Generator & 14-Day Storage Cleanup
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TARGET_DATE: ${{ github.event.inputs.target_date }}
+          FORCE_PHASE: ${{ github.event.inputs.force_phase }}
+          ENABLE_EN: ${{ github.event.inputs.enable_en || 'false' }}
+          FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
+        run: node scripts/generate_daily.mjs
