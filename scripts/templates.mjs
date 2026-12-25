@@ -436,3 +436,113 @@ export function renderCinemaOverlayHtml({
 </body>
 </html>`;
 }
+
+
+/**
+ * Render High-CTR 9:16 Viral Video Cover Thumbnail (1080 x 1920)
+ * Designed for TikTok / Facebook Reels / YouTube Shorts profile grid & cover selection!
+ */
+export function renderVideoCoverHtml({
+  mode = 'dark',
+  title = '',
+  hookLine = '',
+  durationLabel = '1:45',
+  badge = 'Clarity60 TH',
+}) {
+  const isDark = mode === 'dark';
+  const bg = isDark
+    ? 'radial-gradient(circle at 50% 24%, #1E2E68 0%, #0A0F24 58%, #050712 100%)'
+    : 'radial-gradient(circle at 50% 24%, #FFF6E5 0%, #F7ECD6 62%, #EFE0C2 100%)';
+  const textMain = isDark ? '#FFFFFF' : '#18181B';
+  const accent = isDark ? '#F59E0B' : '#EA580C';
+  const accent2 = isDark ? '#38BDF8' : '#0284C7';
+  const cardBg = isDark ? 'rgba(15,23,42,0.88)' : '#FFFFFF';
+  const border = isDark ? 'rgba(245,158,11,0.55)' : '#18181B';
+
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1920px;
+    background: ${bg};
+    font-family: 'Noto Sans Thai', 'Noto Looped Thai', sans-serif;
+    color: ${textMain};
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 130px 72px 260px;
+    position: relative; overflow: hidden;
+  }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 16px;
+    background: ${cardBg}; border: 3px solid ${border};
+    padding: 14px 30px; border-radius: 999px;
+    font-size: 32px; font-weight: 800;
+  }
+  .dur-pill {
+    background: ${accent}; color: #FFFFFF;
+    padding: 14px 28px; border-radius: 999px;
+    font-size: 30px; font-weight: 900;
+  }
+  .center-hero {
+    display: flex; flex-direction: column; align-items: center; gap: 44px;
+    text-align: center;
+  }
+  .art-box {
+    width: 920px; height: 270px;
+    border-radius: 40px; overflow: hidden;
+    border: 5px solid ${border};
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  }
+  .title-box {
+    background: ${cardBg};
+    border: 5px solid ${accent};
+    border-radius: 44px;
+    padding: 52px 46px;
+    box-shadow: 0 28px 65px rgba(0,0,0,0.38);
+    width: 100%;
+  }
+  .kicker {
+    display: inline-block;
+    background: ${accent}; color: #FFFFFF;
+    padding: 10px 28px; border-radius: 999px;
+    font-size: 30px; font-weight: 900; margin-bottom: 26px;
+  }
+  .main-title {
+    font-size: 74px; font-weight: 900; line-height: 1.24;
+    color: ${textMain};
+  }
+  .hook-sub {
+    margin-top: 26px;
+    font-size: 40px; font-weight: 700; line-height: 1.4;
+    color: ${accent2};
+  }
+  .bottom-cta {
+    text-align: center;
+    font-size: 34px; font-weight: 800;
+    color: ${accent};
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+  <div class="top-row">
+    <div class="brand-pill">${getLogoSvg(mode, 42)} <span>${escapeHtml(badge)}</span></div>
+    <div class="dur-pill">▶ ${escapeHtml(durationLabel)}</div>
+  </div>
+  <div class="center-hero">
+    <div class="art-box">${buildEditorialHeroSvg(mode, 'editorial')}</div>
+    <div class="title-box">
+      <div class="kicker">รู้ให้ชัดใน 2 นาที</div>
+      <div class="main-title">${escapeHtml(title)}</div>
+      ${hookLine ? `<div class="hook-sub">${escapeHtml(hookLine)}</div>` : ''}
+    </div>
+  </div>
+  <div class="bottom-cta">กดดูให้จบ • @clarity60th</div>
+</body>
+</html>`;
+}

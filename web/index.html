@@ -1,823 +1,1160 @@
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4F46E5" />
-  <title>Clarity60 Studio v3.0 Cinema Pro</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #F5F7FB;
-      --surface: #FFFFFF;
-      --surface-soft: #F8FAFC;
-      --surface-glass: rgba(255, 255, 255, 0.82);
-      --border: #E5E9F2;
-      --border-strong: #CBD5E1;
-      --text: #0F172A;
-      --text-2: #475569;
-      --text-3: #64748B;
-      --indigo: #4F46E5;
-      --indigo-soft: #EEF2FF;
-      --amber: #D97706;
-      --amber-soft: #FEF3C7;
-      --emerald: #059669;
-      --emerald-soft: #D1FAE5;
-      --rose: #E11D48;
-      --rose-soft: #FFE4E6;
-      --sky: #0284C7;
-      --sky-soft: #E0F2FE;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 24px 54px -16px rgba(15, 23, 42, 0.14);
-      --font: 'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
-      --mono: 'JetBrains Mono', monospace;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F7F7F5" id="metaThemeColor" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Clarity60" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<title>Clarity60 Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-2: #F1F0EC;
+    --surface-hover: #ECEAE4;
+    --border: #E6E4DE;
+    --border-strong: #D4D1C9;
+    --text: #141413;
+    --text-2: #5C5A54;
+    --text-3: #8D8A82;
+    --primary: #141413;
+    --primary-fg: #FFFFFF;
+    --accent: #C26A1B;
+    --accent-soft: #FDF3E7;
+    --good: #0F766E;
+    --good-soft: #EBF7F5;
+    --danger: #BE123C;
+    --danger-soft: #FFF1F2;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
+    --shadow: 0 8px 28px rgba(20, 20, 19, 0.06);
+    --sidebar-w: 248px;
+    --tabbar-h: 64px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
 
-    [data-theme="dark"] {
-      --bg: #080C15;
-      --surface: #111827;
-      --surface-soft: #0D1320;
-      --surface-glass: rgba(17, 24, 39, 0.84);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --text: #F8FAFC;
-      --text-2: #CBD5E1;
-      --text-3: #94A3B8;
-      --indigo: #818CF8;
-      --indigo-soft: rgba(99, 102, 241, 0.18);
-      --amber: #FBBF24;
-      --amber-soft: rgba(245, 158, 11, 0.18);
-      --emerald: #34D399;
-      --emerald-soft: rgba(16, 185, 129, 0.18);
-      --rose: #FB7185;
-      --rose-soft: rgba(244, 63, 94, 0.18);
-      --sky: #38BDF8;
-      --sky-soft: rgba(56, 189, 248, 0.18);
-      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
-      --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.65);
-    }
+  [data-theme="dark"] {
+    --bg: #0C0C0D;
+    --surface: #141416;
+    --surface-2: #1C1C20;
+    --surface-hover: #242429;
+    --border: #26262B;
+    --border-strong: #36363D;
+    --text: #F4F4F5;
+    --text-2: #A1A1AA;
+    --text-3: #71717A;
+    --primary: #F4F4F5;
+    --primary-fg: #0C0C0D;
+    --accent: #F59E0B;
+    --accent-soft: rgba(245, 158, 11, 0.12);
+    --good: #2DD4BF;
+    --good-soft: rgba(45, 212, 191, 0.12);
+    --danger: #FB7185;
+    --danger-soft: rgba(251, 113, 133, 0.12);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font);
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(at 8% 4%, rgba(79, 70, 229, 0.08) 0px, transparent 42%),
-        radial-gradient(at 92% 6%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),
-        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 45%);
-      background-attachment: fixed;
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    /* Sticky Top Navbar */
-    .navbar {
-      position: sticky; top: 0; z-index: 40;
-      background: var(--surface-glass);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 1360px; margin: 0 auto;
-      padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, #0F172A, #312E81);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
-    }
-    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
-    .v3-chip {
-      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff; letter-spacing: 0.02em;
-    }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
 
-    .nav-tabs {
-      display: flex; align-items: center; gap: 4px;
-      background: var(--surface-soft); border: 1px solid var(--border);
-      padding: 4px; border-radius: 14px;
-    }
-    .tab-btn {
-      border: none; background: transparent; color: var(--text-2);
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
-      padding: 8px 15px; border-radius: 10px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 7px;
-      transition: all 0.18s ease;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: var(--surface); color: var(--indigo);
-      box-shadow: var(--shadow-sm);
-    }
-    .tab-count {
-      font-family: var(--mono); font-size: 11px; font-weight: 700;
-      padding: 1px 6px; border-radius: 99px;
-      background: var(--indigo-soft); color: var(--indigo);
-    }
+  .icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .icon-sm { width: 15px; height: 15px; }
 
-    .nav-right { display: flex; align-items: center; gap: 10px; }
+  /* ── App Shell Layout ─────────────────────────────────────────── */
+  .app-shell {
+    display: flex;
+    min-height: 100dvh;
+  }
 
-    /* Container */
-    .container { max-width: 1360px; margin: 0 auto; padding: 24px 24px 80px; }
+  /* Desktop Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+  }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 9px 15px; border-radius: 11px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font-family: inherit; font-size: 13px; font-weight: 700;
-      cursor: pointer; transition: all 0.16s ease; text-decoration: none;
-      box-shadow: var(--shadow-sm);
-    }
-    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-    .btn-primary {
-      background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; border-color: transparent;
-      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
-    }
-    .btn-primary:hover { background: linear-gradient(135deg, #4338CA, #4F46E5); color: #FFFFFF; }
-    .btn-amber {
-      background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFFFFF; border-color: transparent;
-      box-shadow: 0 8px 20px -6px rgba(234, 88, 12, 0.45);
-    }
-    .btn-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; box-shadow: none; }
-    .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: transparent; box-shadow: none; }
-    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
-    .icon-btn {
-      width: 38px; height: 38px; padding: 0; border-radius: 11px;
-      display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      cursor: pointer; font-size: 16px; transition: all 0.15s ease;
-    }
-    .icon-btn:hover { border-color: var(--border-strong); }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 10px 18px;
+  }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: #141413; display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .brand-mark { background: #1F1F24; border: 1px solid var(--border-strong); }
+  .brand-name { font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em; }
+  .brand-ver {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    margin-top: -2px; letter-spacing: 0.01em;
+  }
 
-    /* Hero Strip */
-    .hero-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; padding: 24px 28px; margin-bottom: 22px;
-      box-shadow: var(--shadow-md);
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
-    }
-    .hero-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 5px; }
-    .hero-sub { font-size: 14px; color: var(--text-2); }
-    .hero-stats { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .stat-pill {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 15px; padding: 12px 16px; min-width: 138px;
-    }
-    .stat-label { font-size: 11.5px; font-weight: 700; color: var(--text-3); margin-bottom: 4px; }
-    .stat-value { font-size: 21px; font-weight: 800; display: flex; align-items: baseline; gap: 5px; }
-    .stat-value small { font-size: 12px; font-weight: 600; color: var(--text-3); }
+  .nav-list { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    color: var(--text-2); font-weight: 500; font-size: 14px;
+    transition: background 0.14s, color 0.14s;
+    text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--text); }
+  .nav-item.active { background: var(--surface-2); color: var(--text); font-weight: 600; }
+  .nav-count {
+    margin-left: auto; font-size: 11.5px; font-weight: 600;
+    color: var(--text-3); background: var(--surface);
+    border: 1px solid var(--border); padding: 1px 7px; border-radius: 999px;
+  }
 
-    /* Filter Bar */
-    .filter-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      margin-bottom: 20px;
-    }
-    .pill-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .pill {
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
-    }
-    .pill:hover { border-color: var(--border-strong); color: var(--text); }
-    .pill.active { background: var(--indigo); color: #FFFFFF; border-color: var(--indigo); }
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 10px;
+  }
 
-    .input, select.input, textarea.input {
-      background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); border-radius: 11px;
-      padding: 9px 13px; font-family: inherit; font-size: 13.5px; outline: none;
-      transition: all 0.15s ease;
-    }
-    .input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+  .storage-mini {
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-2); font-size: 12px;
+  }
+  .storage-row { display: flex; justify-content: space-between; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+  .bar-track { height: 5px; border-radius: 99px; background: var(--border); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--text); transition: width 0.35s ease; }
 
-    /* Studio Media Cards */
-    .cards-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 22px;
-    }
-    .studio-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
-      box-shadow: var(--shadow-md); transition: all 0.22s ease;
-    }
-    .studio-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: rgba(79, 70, 229, 0.35); }
+  .conn-line {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 10px; font-size: 12px; color: var(--text-2);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .dot.live { background: var(--good); }
 
-    .stage-wrap {
-      position: relative; background: linear-gradient(145deg, #0B1120, #1E1B4B);
-      aspect-ratio: 16 / 10.5; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; cursor: pointer;
-    }
-    .stage-wrap img, .stage-wrap video { width: 100%; height: 100%; object-fit: contain; }
-    .stage-badges {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-      pointer-events: none;
-    }
-    .badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      backdrop-filter: blur(12px);
-    }
-    .b-indigo { background: rgba(79, 70, 229, 0.88); color: #fff; }
-    .b-amber { background: rgba(245, 158, 11, 0.92); color: #0F172A; }
-    .b-dark { background: rgba(15, 23, 42, 0.82); color: #F8FAFC; border: 1px solid rgba(255,255,255,0.18); font-family: var(--mono); }
-    .b-emerald { background: rgba(16, 185, 129, 0.9); color: #fff; }
+  /* Main Content Area */
+  .main {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    min-width: 0;
+    padding: 28px 34px 48px;
+    max-width: 1320px;
+  }
 
-    .play-cta {
-      position: absolute; bottom: 12px; right: 12px;
-      background: rgba(15, 23, 42, 0.82); color: #fff;
-      border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(10px);
-      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
+  /* Mobile Top Header (Hidden on Desktop) */
+  .mobile-header {
+    display: none;
+    position: sticky; top: 0; z-index: 35;
+    padding: calc(10px + var(--safe-t)) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
 
-    .card-content { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 13px; flex: 1; }
-    .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .meta-chip {
-      font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px;
-      background: var(--surface-soft); color: var(--text-2); border: 1px solid var(--border);
-    }
-    .meta-chip.voice { background: var(--indigo-soft); color: var(--indigo); border-color: transparent; }
-    .meta-chip.source { background: var(--sky-soft); color: var(--sky); border-color: transparent; }
+  /* Mobile Fixed Bottom Tab Bar (Hidden on Desktop) */
+  .mobile-tabbar {
+    display: none;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    height: calc(var(--tabbar-h) + var(--safe-b));
+    padding: 6px 8px calc(6px + var(--safe-b));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+  }
+  .tab-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; height: 48px; color: var(--text-3); font-size: 11px; font-weight: 500;
+    border-radius: 10px; transition: color 0.14s;
+  }
+  .tab-btn.active { color: var(--text); font-weight: 700; }
+  .tab-btn.active .icon { stroke-width: 2.2; }
 
-    .card-title { font-size: 17px; font-weight: 800; line-height: 1.38; color: var(--text); }
+  /* ── Buttons ──────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 38px; padding: 0 14px; border-radius: var(--radius-sm);
+    font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+  }
+  .btn-primary:hover { opacity: 0.9; background: var(--primary); border-color: var(--primary); }
+  .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 7px; }
+  .btn-icon { width: 36px; height: 36px; padding: 0; }
+  .btn-danger { color: var(--danger); border-color: var(--border); }
+  .btn-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
 
-    .copy-box {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 13px; padding: 12px 14px;
-      font-size: 13px; line-height: 1.58; color: var(--text-2);
-      max-height: 110px; overflow-y: auto; white-space: pre-wrap;
-    }
-    .tags-line { font-size: 12.5px; font-weight: 600; color: var(--indigo); }
+  /* ── Page Header & Metrics Strip ──────────────────────────────── */
+  .page-top {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
+  .page-sub { color: var(--text-2); font-size: 13.5px; margin-top: 3px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
 
-    .action-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .check-row {
-      display: flex; gap: 7px; flex-wrap: wrap;
-      padding-top: 12px; border-top: 1px solid var(--border);
-    }
-    .plat-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-2);
-      cursor: pointer; transition: all 0.15s ease;
-    }
-    .plat-btn.done { background: var(--emerald-soft); border-color: transparent; color: var(--emerald); }
+  .metrics-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 22px;
+  }
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .metric-label { font-size: 12px; color: var(--text-3); font-weight: 500; }
+  .metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; display: flex; align-items: baseline; gap: 6px; }
+  .metric-unit { font-size: 12.5px; font-weight: 500; color: var(--text-3); }
 
-    /* Panels */
-    .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; padding: 24px 26px; margin-bottom: 20px;
-      box-shadow: var(--shadow-md);
-    }
-    .panel h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
-    .panel p.sub { font-size: 13.5px; color: var(--text-2); margin-bottom: 18px; }
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .chip-scroll {
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px; max-width: 100%;
+  }
+  .chip-scroll::-webkit-scrollbar { display: none; }
+  .chip {
+    height: 33px; padding: 0 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; color: var(--text-2);
+    background: var(--surface); border: 1px solid var(--border);
+    white-space: nowrap; flex-shrink: 0;
+    transition: all 0.14s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
 
-    .form-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
-    .list-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 16px; border-radius: 14px;
-      background: var(--surface-soft); border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
+  .date-input {
+    height: 34px; padding: 0 10px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 13px; font-weight: 500;
+  }
 
-    .timetable-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-    .time-card {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px;
-    }
-    .time-big { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--indigo); }
+  /* ── Content Production Grid ──────────────────────────────────── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
 
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center;
-      padding: 20px; z-index: 100;
-    }
-    .modal-bg.open { display: flex; }
-    .modal-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; max-width: 680px; width: 100%;
-      max-height: 90vh; overflow-y: auto; padding: 24px;
-      box-shadow: var(--shadow-lg);
-    }
-    .modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .studio-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .studio-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
 
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 26px; right: 26px; z-index: 200;
-      background: #0F172A; color: #FFFFFF; padding: 13px 18px; border-radius: 13px;
-      font-size: 13.5px; font-weight: 700; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
-      transform: translateY(20px); opacity: 0; pointer-events: none; transition: all 0.25s ease;
-    }
-    .toast.show { transform: translateY(0); opacity: 1; }
+  .media-stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #121215;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .media-stage img, .media-stage video {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+  }
+  .stage-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600;
+    background: rgba(20, 20, 19, 0.78); color: #FFFFFF;
+    backdrop-filter: blur(8px);
+  }
+  .play-fab {
+    position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92); color: #141413;
+    display: grid; place-items: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s;
+  }
+  .media-stage:hover .play-fab { transform: scale(1.07); }
 
-    /* Mobile Bottom Bar */
-    .mobile-bar {
-      display: none; position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--surface-glass); backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-      z-index: 50; justify-content: space-around;
-    }
-    .mobile-bar button {
-      border: none; background: none; color: var(--text-3);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
-      padding: 5px 10px; border-radius: 10px;
-    }
-    .mobile-bar button.active { color: var(--indigo); background: var(--indigo-soft); }
+  .card-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .meta-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tag-subtle {
+    font-size: 11.5px; font-weight: 500; color: var(--text-2);
+    background: var(--surface-2); padding: 2px 8px; border-radius: 6px;
+  }
+  .tag-accent { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-    .view { display: none; }
-    .view.active { display: block; animation: rise 0.22s ease; }
-    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .card-title { font-size: 15.5px; font-weight: 700; line-height: 1.38; letter-spacing: -0.015em; }
+  .caption-preview {
+    font-size: 13px; color: var(--text-2); line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    white-space: pre-line;
+  }
 
-    .empty-box {
-      text-align: center; padding: 56px 24px;
-      background: var(--surface); border: 1.5px dashed var(--border-strong);
-      border-radius: 22px; color: var(--text-2);
-    }
+  .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    @media (max-width: 960px) {
-      .nav-tabs { display: none; }
-      .mobile-bar { display: flex; }
-      .form-row { grid-template-columns: 1fr; }
-      .container { padding: 18px 16px 98px; }
-      .cards-grid { grid-template-columns: 1fr; }
-      .toast { bottom: 82px; left: 16px; right: 16px; text-align: center; }
+  /* Affiliate Compact Trigger */
+  .aff-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 600; color: var(--text);
+    transition: background 0.14s;
+  }
+  .aff-strip:hover { background: var(--surface-hover); }
+  .aff-strip-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .aff-strip-sub { font-weight: 500; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Platform Checklist */
+  .plat-row {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    padding-top: 10px; border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .plat-check {
+    height: 30px; padding: 0 10px; border-radius: 7px;
+    font-size: 12px; font-weight: 500; color: var(--text-2);
+    border: 1px solid var(--border); background: var(--surface);
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s;
+  }
+  .plat-check.done {
+    background: var(--good-soft); color: var(--good);
+    border-color: transparent; font-weight: 600;
+  }
+
+  /* ── Panels (Queue / Archive / Settings) ──────────────────────── */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 20px;
+    box-shadow: var(--shadow-sm); margin-bottom: 16px;
+  }
+  .panel-title { font-size: 15.5px; font-weight: 700; margin-bottom: 14px; letter-spacing: -0.01em; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .input, textarea.input {
+    width: 100%; height: 40px; padding: 0 12px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 14px;
+    outline: none; transition: border-color 0.14s;
+  }
+  .input:focus { border-color: var(--text); }
+  textarea.input { height: auto; min-height: 110px; padding: 10px 12px; resize: vertical; }
+
+  .list-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center; padding: 54px 20px;
+    background: var(--surface); border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  /* ── Native Bottom Sheet (Mobile) / Clean Modal (Desktop) ─────── */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(12, 12, 13, 0.56);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 540px; max-height: 88dvh;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    animation: sheetIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .sheet-handle { display: none; width: 38px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 10px auto 2px; }
+  .sheet-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; }
+  .sheet-body { padding: 18px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .sheet-foot {
+    padding: 14px 20px calc(14px + var(--safe-b));
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 120;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: var(--primary); color: var(--primary-fg);
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .hidden { display: none !important; }
+
+  /* ── Mobile Responsive Native App Mode (< 960px) ──────────────── */
+  @media (max-width: 959px) {
+    .sidebar { display: none; }
+    .mobile-header { display: flex; }
+    .mobile-tabbar { display: grid; }
+    .main {
+      margin-left: 0;
+      padding: 16px 14px calc(var(--tabbar-h) + var(--safe-b) + 22px);
     }
-  </style>
+    .page-top { margin-bottom: 14px; }
+    .page-title { font-size: 20px; }
+    .desktop-only { display: none !important; }
+    .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+    .metric-card { padding: 12px 13px; }
+    .metric-val { font-size: 19px; }
+    .cards-grid { grid-template-columns: 1fr; gap: 14px; }
+    .btn { height: 40px; }
+    .btn-sm { height: 35px; padding: 0 12px; }
+    .plat-check { height: 34px; padding: 0 11px; }
+
+    /* Native iOS/Android Slide-Up Bottom Sheet */
+    .sheet-backdrop { align-items: flex-end; padding: 0; }
+    .sheet {
+      max-width: 100%; max-height: 90dvh;
+      border-radius: 22px 22px 0 0; border-bottom: none;
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle { display: block; }
+    .toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 14px); }
+  }
+</style>
 </head>
 <body>
 
-<header class="navbar">
-  <div class="nav-inner">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="28" stroke="#FFFFFF" stroke-width="3.6"/>
-          <polygon points="32,12 50,45 14,45" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="brand-name">Clarity60 Studio <span class="v3-chip">v4.0 MOTION</span></div>
+<!-- Mobile Native Top Header -->
+<header class="mobile-header">
+  <div style="display:flex;align-items:center;gap:9px;">
+    <div class="brand-mark" style="width:28px;height:28px;border-radius:8px;">
+      <svg width="18" height="18" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" stroke="#FFF" stroke-width="4"/><polygon points="32,14 48,44 16,44" stroke="#F59E0B" stroke-width="5" stroke-linejoin="round"/></svg>
     </div>
-
-    <nav class="nav-tabs">
-      <button class="tab-btn active" data-tab="today" onclick="switchTab('today')">⚡ สตูดิโอวันนี้ <span class="tab-count" id="cntToday">0</span></button>
-      <button class="tab-btn" data-tab="queue" onclick="switchTab('queue')">🎯 คิวหัวข้อ <span class="tab-count" id="cntQueue">0</span></button>
-      <button class="tab-btn" data-tab="schedule" onclick="switchTab('schedule')">📅 ตารางโพสต์</button>
-      <button class="tab-btn" data-tab="archive" onclick="switchTab('archive')">🗂️ คลังผลงาน</button>
-      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ ตั้งค่า</button>
-    </nav>
-
-    <div class="nav-right">
-      <button class="icon-btn" id="themeBtn" title="สลับโหมดสว่าง/มืด" onclick="toggleTheme()">🌙</button>
-      <button class="icon-btn" title="รีเฟรชข้อมูล" onclick="refreshAll()">🔄</button>
-      <button class="btn btn-primary" onclick="openLaunchModal()">✨ ผลิตคลิปใหม่</button>
+    <div>
+      <div style="font-weight:700;font-size:15px;line-height:1.1;">Clarity60</div>
+      <div id="mobConnLabel" style="font-size:11px;color:var(--text-3);">Studio v5.0</div>
     </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button class="btn btn-icon" onclick="toggleTheme()" aria-label="สลับโหมดสี">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="openLaunchSheet()">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>ผลิตงาน</span>
+    </button>
   </div>
 </header>
 
-<main class="container">
-  <!-- TAB 1: TODAY -->
-  <section id="view-today" class="view active">
-    <div class="hero-card">
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" stroke="#FFF" stroke-width="4"/><polygon points="32,14 48,44 16,44" stroke="#F59E0B" stroke-width="5" stroke-linejoin="round"/></svg>
+      </div>
       <div>
-        <div class="hero-title" id="heroGreeting">สวัสดีครับ — Clarity60 Motion Studio พร้อมลุย</div>
-        <div class="hero-sub" id="heroStatusText">กำลังเชื่อมต่อ Supabase...</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-          <a class="btn btn-sm" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">📘 Meta Business Suite</a>
-          <a class="btn btn-sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">🎵 TikTok Studio</a>
-          <a class="btn btn-sm" href="https://studio.youtube.com/" target="_blank" rel="noopener">▶️ YouTube Studio</a>
-        </div>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-pill">
-          <div class="stat-label">โพสต์วันนี้แล้ว</div>
-          <div class="stat-value"><span id="statPosted" style="color:var(--indigo)">0</span><small id="statTotal">/ 0 จุด</small></div>
-        </div>
-        <div class="stat-pill">
-          <div class="stat-label">Streak ต่อเนื่อง</div>
-          <div class="stat-value"><span id="statStreak" style="color:var(--amber)">0</span><small>วัน 🔥</small></div>
-        </div>
-        <div class="stat-pill">
-          <div class="stat-label">พื้นที่ Storage</div>
-          <div class="stat-value"><span id="statStorage" style="color:var(--emerald)">0</span><small>/ 1,000 MB</small></div>
-        </div>
+        <div class="brand-name">Clarity60 Studio</div>
+        <div class="brand-ver">Signature Edition 5.0</div>
       </div>
     </div>
 
-    <div class="filter-bar">
-      <div class="pill-group" id="platPills">
-        <button class="pill active" onclick="setPlat('all', this)">ทั้งหมด</button>
-        <button class="pill" onclick="setPlat('fb', this)">Facebook</button>
-        <button class="pill" onclick="setPlat('ig', this)">Instagram</button>
-        <button class="pill" onclick="setPlat('tiktok_th', this)">TikTok</button>
-        <button class="pill" onclick="setPlat('yt_th', this)">YouTube</button>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="openLaunchSheet()">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>สั่งผลิตงานทันที</span>
+    </button>
+
+    <nav class="nav-list">
+      <button class="nav-item active" data-view="today" onclick="switchView('today')">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>สตูดิโอวันนี้</span>
+        <span class="nav-count" id="navTodayCount">0</span>
+      </button>
+      <button class="nav-item" data-view="queue" onclick="switchView('queue')">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>คิวหัวข้อ</span>
+        <span class="nav-count" id="navQueueCount">0</span>
+      </button>
+      <button class="nav-item" data-view="archive" onclick="switchView('archive')">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
+        <span>คลังย้อนหลัง</span>
+      </button>
+      <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>ตั้งค่าระบบ</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="storage-mini">
+        <div class="storage-row">
+          <span>Supabase Storage</span>
+          <span><strong id="sideStorageVal">0</strong> / 1,000 MB</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="sideStorageBar" style="width:0%"></div></div>
       </div>
-      <div class="pill-group">
-        <input type="date" id="datePicker" class="input" style="padding:6px 11px;font-size:13px;" onchange="onDateChange()" />
-        <button class="pill active" id="btnTh" onclick="setLang('th')">TH ไทย</button>
-        <button class="pill" id="btnEn" onclick="setLang('en')">EN</button>
+      <div class="conn-line">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">โหมดตัวอย่าง (Demo)</span>
       </div>
+      <button class="btn btn-sm" style="width:100%;" onclick="toggleTheme()">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span>สลับโหมดสว่าง / มืด</span>
+      </button>
     </div>
+  </aside>
 
-    <div id="todayGrid" class="cards-grid"></div>
-  </section>
+  <!-- Main Workspace -->
+  <main class="main">
+    <!-- VIEW 1: TODAY STUDIO -->
+    <section id="view-today">
+      <div class="page-top">
+        <div>
+          <h1 class="page-title" id="greetingTitle">สตูดิโอวันนี้</h1>
+          <p class="page-sub" id="phaseSummary">สัปดาห์ 1 (ภาพ 2 + คลิป 4 ต่อวัน)</p>
+        </div>
+        <div class="top-actions desktop-only">
+          <button class="btn" onclick="loadData()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>รีเฟรช</span>
+          </button>
+          <a class="btn" href="https://business.facebook.com/latest/home" target="_blank" rel="noopener" style="text-decoration:none;">Meta Suite</a>
+          <a class="btn" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener" style="text-decoration:none;">TikTok</a>
+          <a class="btn" href="https://studio.youtube.com" target="_blank" rel="noopener" style="text-decoration:none;">YouTube</a>
+        </div>
+      </div>
 
-  <!-- TAB 2: CUSTOM QUEUE -->
-  <section id="view-queue" class="view">
-    <div class="panel">
-      <h2>🎯 สั่งทำหัวข้อพิเศษ (Custom Topic Queue)</h2>
-      <p class="sub">พิมพ์หัวข้อที่คุณสนใจ พร้อมเลือกสไตล์เสียงพากย์ ระบบจะดึงไปสร้างคลิป 60–75 วินาทีพร้อมภาพ/วิดีโอจริงให้ก่อนในรอบถัดไป</p>
-      <div class="form-row">
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <div class="metric-label">โพสต์วันนี้แล้ว</div>
+          <div class="metric-val"><span id="statPosted">0</span><span class="metric-unit" id="statTotal">/ 0 จุด</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">ความต่อเนื่อง</div>
+          <div class="metric-val"><span id="statStreak">0</span><span class="metric-unit">วันติด</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">พื้นที่ Supabase</div>
+          <div class="metric-val"><span id="statStorage">0.0</span><span class="metric-unit">MB / 1 GB</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">สถานะระบบ</div>
+          <div class="metric-val" style="font-size:15px;margin-top:9px;" id="statPhaseShort">สัปดาห์ 1</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-scroll" id="platChips">
+          <button class="chip active" data-plat="all" onclick="setPlat('all')">ทั้งหมด</button>
+          <button class="chip" data-plat="fb" onclick="setPlat('fb')">Facebook</button>
+          <button class="chip" data-plat="ig" onclick="setPlat('ig')">Instagram</button>
+          <button class="chip" data-plat="tiktok_th" onclick="setPlat('tiktok_th')">TikTok</button>
+          <button class="chip" data-plat="yt_th" onclick="setPlat('yt_th')">YouTube Shorts</button>
+        </div>
+        <input type="date" id="datePicker" class="date-input" onchange="onDateChange(this.value)" />
+      </div>
+
+      <div class="cards-grid" id="todayGrid"></div>
+    </section>
+
+    <!-- VIEW 2: CUSTOM TOPIC QUEUE -->
+    <section id="view-queue" class="hidden">
+      <div class="page-top">
+        <div>
+          <h1 class="page-title">คิวหัวข้อล่วงหน้า</h1>
+          <p class="page-sub">ป้อนหัวข้อที่ต้องการให้ระบบนำไปสร้างคลิปหรือภาพในรอบถัดไป</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">เพิ่มหัวข้อใหม่เข้าคิว</div>
         <div class="field">
-          <label>หัวข้อที่อยากให้ทำ</label>
-          <input id="qTitle" class="input" style="width:100%;" placeholder="เช่น ทำไมคนนอนดึกถึงตื่นมาเหนื่อยกว่าเดิมแม้นอนครบ 8 ชั่วโมง?" />
+          <label>ชื่อหัวข้อ หรือประเด็นที่อยากเล่า</label>
+          <input id="qTitle" class="input" placeholder="เช่น ทำไมการเดิน 10 นาทีหลังมื้ออาหารถึงเปลี่ยนระดับน้ำตาลได้มหาศาล?" />
         </div>
-        <div class="field">
-          <label>รูปแบบ</label>
-          <select id="qType" class="input" style="width:100%;">
-            <option value="video">🎬 คลิปสารคดี 9:16</option>
-            <option value="image">🖼️ ภาพ Magazine 4:5</option>
-          </select>
+        <div class="form-grid">
+          <div class="field">
+            <label>ประเภทงาน</label>
+            <select id="qType" class="input">
+              <option value="video">คลิปแอนิเมชัน 9:16 (1.5–2.2 นาที)</option>
+              <option value="image">ภาพ Infographic 4:5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>โทนภาพ</label>
+            <select id="qMode" class="input">
+              <option value="auto">อัตโนมัติตามเนื้อหา</option>
+              <option value="dark">Dark Editorial (สมอง / วิทย์)</option>
+              <option value="sketch">Warm Sketch (จิตวิทยา / นิสัย)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>สไตล์เสียงพากย์</label>
+            <select id="qVoice" class="input">
+              <option value="auto">สลับอัตโนมัติ (4 สไตล์)</option>
+              <option value="documentary">สารคดีนุ่มลึก</option>
+              <option value="podcast_warm">พอดแคสต์อบอุ่น</option>
+              <option value="energetic">เล่าเรื่องพลังบวก</option>
+              <option value="calm_night">นักจิตวิทยายามค่ำ</option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label>โทนภาพ</label>
-          <select id="qMode" class="input" style="width:100%;">
-            <option value="auto">✨ อัตโนมัติ</option>
-            <option value="dark">🌑 Dark Cinema</option>
-            <option value="sketch">📝 Warm Editorial</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>สไตล์เสียงพากย์</label>
-          <select id="qVoice" class="input" style="width:100%;">
-            <option value="auto">🎙️ สลับอัตโนมัติ</option>
-            <option value="documentary">🎙️ สารคดีนุ่มลึก</option>
-            <option value="podcast_warm">🎙️ พอดแคสต์อบอุ่น</option>
-            <option value="energetic">🎙️ เล่าเรื่องพลังบวก</option>
-            <option value="calm_night">🎙️ นักจิตวิทยายามค่ำ</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" onclick="addQueue()" style="height:40px;">+ เพิ่มคิว</button>
+        <button class="btn btn-primary" onclick="addQueue()">เพิ่มเข้าคิวผลิต</button>
       </div>
-    </div>
-    <div class="panel">
-      <h2>รายการในคิวทั้งหมด</h2>
-      <p class="sub">ระบบจะหยิบหัวข้อที่สถานะ "รอผลิต" ไปสร้างทีละรายการตามลำดับ</p>
-      <div id="queueList"></div>
-    </div>
-  </section>
-
-  <!-- TAB 3: TIMETABLE -->
-  <section id="view-schedule" class="view">
-    <div class="panel">
-      <h2>📅 ตารางเวลาทองในการโพสต์ (ปรับอัตโนมัติตามโหมดช่อง)</h2>
-      <p class="sub">ใช้เวลาวันละ 5–10 นาทีในการโหลดไฟล์และตั้งเวลาโพสต์ล่วงหน้าผ่าน Studio ทางการของแต่ละแพลตฟอร์ม</p>
-      <div id="timetableGrid" class="timetable-grid"></div>
-    </div>
-  </section>
-
-  <!-- TAB 4: ARCHIVE -->
-  <section id="view-archive" class="view">
-    <div class="filter-bar">
-      <input id="archSearch" class="input" style="min-width:260px;flex:1;" placeholder="🔍 ค้นหาชื่อคลิป สคริปต์ แฮชแท็ก หรือวันที่..." oninput="renderArchive()" />
-      <div class="pill-group">
-        <button class="pill active" onclick="setArchPlat('all', this)">ทั้งหมด</button>
-        <button class="pill" onclick="setArchPlat('fb', this)">Facebook</button>
-        <button class="pill" onclick="setArchPlat('ig', this)">Instagram</button>
-        <button class="pill" onclick="setArchPlat('tiktok_th', this)">TikTok</button>
-        <button class="pill" onclick="setArchPlat('yt_th', this)">YouTube</button>
+      <div class="panel">
+        <div class="panel-title">รายการในคิวทั้งหมด</div>
+        <div id="queueList"></div>
       </div>
-    </div>
-    <div id="archiveGrid" class="cards-grid"></div>
-  </section>
+    </section>
 
-  <!-- TAB 5: SETTINGS -->
-  <section id="view-settings" class="view">
-    <div class="panel">
-      <h2>⚙️ การเชื่อมต่อระบบ & AI Cinema Engine</h2>
-      <p class="sub">คีย์ทั้งหมดถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ (LocalStorage) ไม่มีการฝังคีย์ในโค้ด</p>
-      <div style="display:grid;gap:14px;max-width:640px;">
+    <!-- VIEW 3: ARCHIVE & HISTORY -->
+    <section id="view-archive" class="hidden">
+      <div class="page-top">
+        <div>
+          <h1 class="page-title">คลังย้อนหลัง & คลังถาวร</h1>
+          <p class="page-sub">ไฟล์บน Supabase เก็บ 10 วัน ส่วนลิงก์ GitHub Archive เก็บถาวรตลอดชีพ</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="archiveList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SETTINGS & CLOUD MONITOR -->
+    <section id="view-settings" class="hidden">
+      <div class="page-top">
+        <div>
+          <h1 class="page-title">ตั้งค่าการเชื่อมต่อ</h1>
+          <p class="page-sub">ข้อมูลคีย์ถูกเก็บไว้ในเครื่องของคุณเท่านั้น (Local Storage)</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Supabase & GitHub Actions</div>
         <div class="field">
           <label>Supabase Project URL</label>
-          <input id="cfgUrl" class="input" style="width:100%;" placeholder="https://xxxxx.supabase.co" />
+          <input id="cfgUrl" class="input" placeholder="https://xxxx.supabase.co" />
         </div>
         <div class="field">
-          <label>Supabase Anon Public Key (ห้ามใส่ service_role ในหน้าเว็บ)</label>
-          <input id="cfgKey" type="password" class="input" style="width:100%;" placeholder="eyJhbGci..." />
+          <label>Supabase Anon Public Key (ใช้เฉพาะ anon public)</label>
+          <input id="cfgKey" type="password" class="input" placeholder="eyJhbGci..." />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>โหมดจำนวนผลิตต่อวัน</label>
+            <select id="cfgPhase" class="input">
+              <option value="auto">อัตโนมัติ (สัปดาห์ 1 → สัปดาห์ 2+)</option>
+              <option value="week1">บังคับ สัปดาห์ 1 (ภาพ 2 + คลิป 4)</option>
+              <option value="week2">บังคับ สัปดาห์ 2+ (ภาพ 4 + คลิป 5)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>GitHub Repository</label>
+            <input id="cfgRepo" class="input" placeholder="clarity60/clarity60-auto-studio" />
+          </div>
         </div>
         <div class="field">
-          <label>โหมดจำนวนคลิปต่อวัน</label>
-          <select id="cfgPhase" class="input" style="width:100%;">
-            <option value="auto">อัตโนมัติ (สัปดาห์ 1 วอร์มช่อง → สัปดาห์ 2+ เต็มระบบ)</option>
-            <option value="week1">บังคับ สัปดาห์ 1 (ภาพ 1 + คลิป 2)</option>
-            <option value="week2">บังคับ สัปดาห์ 2+ (ภาพ 2 + คลิป 3)</option>
-          </select>
+          <label>GitHub Personal Access Token (ใส่เพื่อสั่งผลิตคลิปจากมือถือได้ทันที)</label>
+          <input id="cfgGhToken" type="password" class="input" placeholder="ghp_... (ไม่บังคับ)" />
         </div>
-        <div class="field">
-          <label>GitHub Repo (สำหรับสั่งผลิตคลิปและดูสถานะจากหน้าเว็บ)</label>
-          <input id="cfgRepo" class="input" style="width:100%;" placeholder="clarity60/clarity60-auto-studio" />
-        </div>
-        <div class="field">
-          <label>GitHub Fine-grained Token (สิทธิ์ Actions: Read & Write)</label>
-          <input id="cfgToken" type="password" class="input" style="width:100%;" placeholder="github_pat_..." />
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึกและเชื่อมต่อ</button>
-          <button class="btn" onclick="fetchRuns()">📡 เช็กสถานะ GitHub Actions</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-primary" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+          <button class="btn" onclick="fetchGhRuns()">ตรวจสถานะ GitHub Actions</button>
         </div>
       </div>
-    </div>
+      <div class="panel">
+        <div class="panel-title">ประวัติการรัน GitHub Actions ล่าสุด</div>
+        <div id="ghRunsBox" style="font-size:13px;color:var(--text-2);">กดปุ่ม "ตรวจสถานะ GitHub Actions" เพื่อดูรอบผลิตล่าสุด</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">วิธีติดตั้งเป็นแอปบนหน้าจอมือถือ</div>
+        <p style="font-size:13.5px;color:var(--text-2);line-height:1.65;">
+          นำโฟลเดอร์ <strong>web/</strong> ไปวางที่ <strong>app.netlify.com/drop</strong> จะได้ลิงก์ HTTPS ของคุณเอง จากนั้นเปิดลิงก์บนมือถือแล้วกด <strong>แชร์ → เพิ่มไปยังหน้าจอโฮม (iPhone)</strong> หรือ <strong>จุด 3 จุด → ติดตั้งแอป (Android)</strong> เพื่อใช้งานเต็มจอเหมือนแอปจริงครับ
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
 
-    <div class="panel">
-      <h2>🎥 เคล็ดลับเปิดโหมด "วิดีโอฟุตเทจ HD จริง (Pixabay HD Video + AI Hybrid)" ฟรี 100%</h2>
-      <p class="sub">โดยปกติ v3.0 จะใช้ <strong>Gemini AI Cinema Art</strong> สร้างภาพระดับนิตยสารเคลื่อนไหวให้ทุกฉากอัตโนมัติอยู่แล้ว แต่ถ้าอยากได้ <strong>วิดีโอฟุตเทจคน/ธรรมชาติ/เมืองแบบเคลื่อนไหวจริงระดับ Netflix</strong> เพิ่มเข้าไปด้วย (ฟรี 100% ไม่มีลิขสิทธิ์) ให้ทำแค่ 2 ขั้น:</p>
-      <ol style="padding-left:20px;color:var(--text-2);font-size:13.5px;line-height:1.8;">
-        <li>สมัครรับคีย์ฟรีที่ <a href="https://www.pixabay.com/api/docs/" target="_blank" style="color:var(--indigo);font-weight:700;">pixabay.com/api/docs</a> (ใช้เวลา 30 วินาที ไม่ต้องผูกบัตร)</li>
-        <li>นำคีย์ไปเพิ่มใน GitHub → <strong>Settings → Secrets and variables → Actions</strong> ชื่อ <code>PIXABAY_API_KEY</code> ระบบจะดึงวิดีโอแนวตั้ง HD มาตัดต่อสลับฉากให้โดยอัตโนมัติทันที!</li>
-      </ol>
-    </div>
-
-    <div class="panel">
-      <h2>📡 ประวัติการผลิตคลิป (GitHub Actions Live Monitor)</h2>
-      <p class="sub">แสดงผลการรัน 5 รอบล่าสุด</p>
-      <div id="runsBox" style="color:var(--text-3);font-size:13.5px;">กด "เช็กสถานะ GitHub Actions" เพื่อโหลดประวัติล่าสุด</div>
-    </div>
-  </section>
-</main>
-
-<!-- MOBILE NAV -->
-<nav class="mobile-bar">
-  <button class="active" data-tab="today" onclick="switchTab('today')"><span>⚡</span><span>วันนี้</span></button>
-  <button data-tab="queue" onclick="switchTab('queue')"><span>🎯</span><span>คิว</span></button>
-  <button data-tab="schedule" onclick="switchTab('schedule')"><span>📅</span><span>ตาราง</span></button>
-  <button data-tab="archive" onclick="switchTab('archive')"><span>🗂️</span><span>คลัง</span></button>
-  <button data-tab="settings" onclick="switchTab('settings')"><span>⚙️</span><span>ตั้งค่า</span></button>
+<!-- Native Mobile Fixed Bottom Tab Bar -->
+<nav class="mobile-tabbar">
+  <button class="tab-btn active" data-view="today" onclick="switchView('today')">
+    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>วันนี้</span>
+  </button>
+  <button class="tab-btn" data-view="queue" onclick="switchView('queue')">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    <span>คิวหัวข้อ</span>
+  </button>
+  <button class="tab-btn" data-view="archive" onclick="switchView('archive')">
+    <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
+    <span>คลัง</span>
+  </button>
+  <button class="tab-btn" data-view="settings" onclick="switchView('settings')">
+    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>ตั้งค่า</span>
+  </button>
 </nav>
 
-<!-- MODAL -->
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
-  <div class="modal-card">
-    <div class="modal-top">
-      <h3 id="modalTitle" style="font-size:18px;font-weight:800;">สตูดิโอ</h3>
-      <button class="btn btn-sm" onclick="closeModal()">✕ ปิด</button>
+<!-- Bottom Sheet: Preview Media -->
+<div class="sheet-backdrop" id="previewSheet" onclick="if(event.target===this)closeSheet('previewSheet')">
+  <div class="sheet" style="max-width:460px;">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="pvTitle">พรีวิวผลงาน</div>
+      <button class="btn btn-icon btn-sm" onclick="closeSheet('previewSheet')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
-    <div id="modalBody"></div>
+    <div class="sheet-body" id="pvBody" style="background:#0C0C0D;display:flex;justify-content:center;padding:12px;"></div>
+  </div>
+</div>
+
+<!-- Bottom Sheet: AI Smart Affiliate Basket -->
+<div class="sheet-backdrop" id="affSheet" onclick="if(event.target===this)closeSheet('affSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title">สินค้าแนะนำปักตะกร้า</div>
+      <button class="btn btn-icon btn-sm" onclick="closeSheet('affSheet')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="affBody"></div>
+  </div>
+</div>
+
+<!-- Bottom Sheet: Edit Caption -->
+<div class="sheet-backdrop" id="editSheet" onclick="if(event.target===this)closeSheet('editSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title">แก้ไขพาดหัวและแคปชัน</div>
+      <button class="btn btn-icon btn-sm" onclick="closeSheet('editSheet')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="field"><label>หัวข้อ</label><input id="edTitle" class="input" /></div>
+      <div class="field"><label>แคปชัน</label><textarea id="edCap" class="input"></textarea></div>
+      <div class="field"><label>แฮชแท็ก</label><input id="edTags" class="input" /></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" onclick="closeSheet('editSheet')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEdit()">บันทึกการแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Sheet: Launch Studio Workflow -->
+<div class="sheet-backdrop" id="launchSheet" onclick="if(event.target===this)closeSheet('launchSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title">สั่งผลิตงานรอบใหม่ (v5.0)</div>
+      <button class="btn btn-icon btn-sm" onclick="closeSheet('launchSheet')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>ความยาวคลิป</label>
+        <select id="lnLen" class="input">
+          <option value="standard" selected>มาตรฐาน (1.5 – 2.2 นาที · แนะนำ)</option>
+          <option value="short">กระชับ (~1.2 นาที)</option>
+          <option value="deep">เจาะลึก (2.0 – 2.5 นาที)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>โหมดจำนวนผลิต</label>
+        <select id="lnPhase" class="input">
+          <option value="auto">อัตโนมัติตามสัปดาห์</option>
+          <option value="week1">สัปดาห์ 1 (ภาพ 2 + คลิป 4)</option>
+          <option value="week2">สัปดาห์ 2+ (ภาพ 4 + คลิป 5)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>สไตล์เสียงพากย์</label>
+        <select id="lnVoice" class="input">
+          <option value="auto">สลับอัตโนมัติ (4 สไตล์)</option>
+          <option value="documentary">สารคดีนุ่มลึก</option>
+          <option value="podcast_warm">พอดแคสต์อบอุ่น</option>
+          <option value="energetic">เล่าเรื่องพลังบวก</option>
+          <option value="calm_night">นักจิตวิทยายามค่ำ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>สร้างทับงานเดิมของวันนี้หรือไม่</label>
+        <select id="lnForce" class="input">
+          <option value="false">สร้างเฉพาะช่องที่ยังว่าง</option>
+          <option value="true">สร้างใหม่ทับของวันนี้ทั้งหมด</option>
+        </select>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" onclick="closeSheet('launchSheet')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="triggerWorkflow()">เริ่มผลิตงาน</button>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const CFG_KEY = 'clarity60_studio_v3_cfg';
-const THEME_KEY = 'clarity60_studio_theme';
+const CFG_KEY = 'clarity60_studio_cfg_v5';
+const POST_KEY = 'clarity60_post_status_v5';
+const THEME_KEY = 'clarity60_theme_v5';
+
 const state = {
-  cfg: { url: '', key: '', repo: 'clarity60/clarity60-auto-studio', token: '' },
-  settings: { phase_override: 'auto', launch_date: '', retention_days: 14 },
-  items: [],
-  postStatus: {},
-  queue: [],
-  plat: 'all',
-  archPlat: 'all',
-  lang: 'th',
+  view: 'today',
   date: bkkToday(),
+  plat: 'all',
   demo: true,
+  sb: null,
+  cfg: loadCfg(),
+  settings: { phase_override: 'auto', launch_date: bkkToday(), retention_days: 10 },
+  items: [],
+  queue: [],
+  postStatus: JSON.parse(localStorage.getItem(POST_KEY) || '{}'),
+  editId: null,
 };
 
 function bkkToday() {
-  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-}
-function esc(s = '') {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(window._t);
-  window._t = setTimeout(() => el.classList.remove('show'), 2800);
-}
-
-function initTheme() {
-  const saved = localStorage.getItem(THEME_KEY) || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
-}
-function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme');
-  const nxt = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', nxt);
-  localStorage.setItem(THEME_KEY, nxt);
-  document.getElementById('themeBtn').textContent = nxt === 'dark' ? '☀️' : '🌙';
-}
-
-function switchTab(tab) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(`view-${tab}`).classList.add('active');
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const now = new Date();
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
 }
 
 function loadCfg() {
   try {
-    const raw = localStorage.getItem(CFG_KEY) || localStorage.getItem('clarity60_studio_v2_cfg') || localStorage.getItem('clarity60_studio_cfg');
-    if (raw) {
-      const p = JSON.parse(raw);
-      state.cfg = {
-        url: p.url || p.supaUrl || p.supabaseUrl || '',
-        key: p.key || p.supaKey || p.supabaseKey || '',
-        repo: p.repo || p.ghRepo || p.githubRepo || 'clarity60/clarity60-auto-studio',
-        token: p.token || p.ghToken || p.githubToken || '',
-      };
-    }
-  } catch {}
-  document.getElementById('cfgUrl').value = state.cfg.url;
-  document.getElementById('cfgKey').value = state.cfg.key;
-  document.getElementById('cfgRepo').value = state.cfg.repo;
-  document.getElementById('cfgToken').value = state.cfg.token;
-  document.getElementById('datePicker').value = state.date;
-
-  const hr = new Date().getHours();
-  const greet = hr < 12 ? 'สวัสดีตอนเช้าครับ' : hr < 17 ? 'สวัสดีตอนบ่ายครับ' : 'สวัสดีตอนเย็นครับ';
-  document.getElementById('heroGreeting').textContent = `${greet} — Clarity60 Motion Studio`;
+    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || localStorage.getItem('clarity60_studio_cfg') || '{}');
+    return {
+      url: raw.url || '',
+      key: raw.key || '',
+      repo: raw.repo || 'clarity60/clarity60-auto-studio',
+      ghToken: raw.ghToken || '',
+      phase: raw.phase || 'auto',
+    };
+  } catch {
+    return { url: '', key: '', repo: 'clarity60/clarity60-auto-studio', ghToken: '', phase: 'auto' };
+  }
 }
 
-async function supa(path, opts = {}) {
-  const base = state.cfg.url.replace(/\/+$/, '');
-  const res = await fetch(`${base}/rest/v1/${path}`, {
-    ...opts,
-    headers: {
-      apikey: state.cfg.key,
-      Authorization: `Bearer ${state.cfg.key}`,
-      'Content-Type': 'application/json',
-      Prefer: opts.prefer || 'return=representation',
-      ...(opts.headers || {}),
-    },
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyText(txt, msg = 'คัดลอกเรียบร้อย') {
+  navigator.clipboard.writeText(txt || '').then(() => toast(msg)).catch(() => toast('ไม่สามารถคัดลอกได้'));
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0C0C0D' : '#F7F7F5');
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+function switchView(v) {
+  state.view = v;
+  ['today', 'queue', 'archive', 'settings'].forEach((id) => {
+    document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-  const txt = await res.text();
-  return txt ? JSON.parse(txt) : [];
+  document.querySelectorAll('[data-view]').forEach((el) => {
+    el.classList.toggle('active', el.getAttribute('data-view') === v);
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-function getDemo() {
-  const t = bkkToday();
-  return {
-    settings: { phase_override: 'auto', launch_date: t, retention_days: 14 },
-    items: [
-      {
-        id: 'd1', item_date: t, slot_code: 'IMG_1', item_type: 'image', visual_mode: 'sketch',
-        layout_style: 'myth_vs_fact', voice_persona: 'Infographic', visual_source: 'ai_editorial_art',
-        platforms: ['fb', 'ig'], title_th: 'ความเชื่อผิดเรื่องการดื่มกาแฟหลังตื่นนอน',
-        caption_th: 'รู้ไหมครับว่า 60 นาทีแรกหลังตื่นนอน สมองกำลังหลั่งคอร์ติซอลปลุกเราตามธรรมชาติอยู่แล้ว!\n\nลองเลื่อนกาแฟแก้วแรกออกไป 90 นาที แล้วคุณจะโฟกัสได้ยาวขึ้นทั้งบ่ายโดยไม่ใจสั่นครับ ✨',
-        hashtags_th: '#ความรู้รอบตัว #สุขภาพ #วิทยาศาสตร์ #Clarity60TH', file_size_mb: 0.65, is_archived_media: false, media_th_url: '',
-      },
-      {
-        id: 'd2', item_date: t, slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark',
-        layout_style: 'cinema_v3', voice_persona: 'สารคดีนุ่มลึก (Documentary)', visual_source: 'pexels_hd_video',
-        platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'], title_th: 'ทำไมสมองถึงล้างสารพิษได้เฉพาะตอนหลับลึก?',
-        caption_th: 'ตลอดทั้งวันที่เราคิดงาน สมองสะสมโปรตีนของเสียไว้เพียบ และระบบ Glymphatic จะเปิดทำงานเฉพาะตอนหลับลึกเท่านั้น!\n\nคืนนี้คุณตั้งใจจะเข้านอนกี่โมงครับ? คอมเมนต์บอกกันหน่อย 👇',
-        hashtags_th: '#สารคดีสั้น #วิทยาศาสตร์ #สมอง #การนอน #Clarity60TH', duration_th: 68.4, file_size_mb: 11.4, is_archived_media: false, media_th_url: '',
-      },
-    ],
-    postStatus: { 'd1:fb': true },
-    queue: [
-      { id: 'q1', topic_title: 'ทำไมการเดิน 10 นาทีหลังมื้ออาหารถึงเปลี่ยนระดับน้ำตาลในเลือดได้มหาศาล?', target_type: 'video', visual_mode: 'dark', voice_style: 'documentary', status: 'pending' },
-    ],
-  };
+function setPlat(p) {
+  state.plat = p;
+  document.querySelectorAll('#platChips .chip').forEach((c) => {
+    c.classList.toggle('active', c.getAttribute('data-plat') === p);
+  });
+  renderToday();
 }
 
-async function refreshAll() {
-  if (!state.cfg.url || !state.cfg.key) {
-    state.demo = true;
-    const d = getDemo();
-    state.settings = d.settings; state.items = d.items; state.postStatus = d.postStatus; state.queue = d.queue;
-    renderAll();
-    return;
-  }
-  try {
-    const [sets, items, statuses, queue] = await Promise.all([
-      supa('clarity60_settings?id=eq.1'),
-      supa('clarity60_daily_items?order=item_date.desc,slot_code.asc&limit=120'),
-      supa('clarity60_post_status?limit=500'),
-      supa('clarity60_topic_queue?order=created_at.desc&limit=50').catch(() => []),
-    ]);
-    state.demo = false;
-    state.settings = sets[0] || { phase_override: 'auto', launch_date: bkkToday(), retention_days: 14 };
-    state.items = items || [];
-    state.postStatus = {};
-    (statuses || []).forEach(r => { if (r.posted) state.postStatus[`${r.item_id}:${r.platform}`] = true; });
-    state.queue = queue || [];
-    document.getElementById('cfgPhase').value = state.settings.phase_override || 'auto';
-    renderAll();
-    toast('✅ ซิงก์ข้อมูลล่าสุดเรียบร้อย');
-  } catch (e) {
-    toast(`⚠️ เชื่อม Supabase ไม่ได้: ${e.message}`);
-  }
+function onDateChange(val) {
+  if (!val) return;
+  state.date = val;
+  renderToday();
 }
 
 function currentPhase() {
-  if (state.settings.phase_override === 'week1' || state.settings.phase_override === 'week2') return state.settings.phase_override;
-  const launch = state.settings.launch_date || bkkToday();
+  if (state.cfg.phase && state.cfg.phase !== 'auto') return state.cfg.phase;
+  if (state.settings?.phase_override && state.settings.phase_override !== 'auto') return state.settings.phase_override;
+  const launch = state.settings?.launch_date || bkkToday();
   const diff = Math.floor((new Date(bkkToday()) - new Date(launch)) / 86400000);
   return diff >= 7 ? 'week2' : 'week1';
 }
 
+function platName(p) {
+  return { fb: 'Facebook', ig: 'Instagram', tiktok_th: 'TikTok', yt_th: 'Shorts' }[p] || p;
+}
+
+function sourceLabel(src) {
+  return {
+    motion_studio_v5: 'Signature 24fps + SFX',
+    motion_studio: 'Motion 24fps',
+    editorial_svg_art: 'Editorial Vector',
+    ai_editorial_art: 'Editorial AI Art',
+    hybrid_pixabay_ai: 'Hybrid HD',
+  }[src] || 'Studio';
+}
+
+function fmtDur(sec) {
+  if (!sec) return '';
+  const s = Math.round(Number(sec));
+  const m = Math.floor(s / 60);
+  const r = String(s % 60).padStart(2, '0');
+  return `${m}:${r}`;
+}
+
+function getDemoData() {
+  const t = bkkToday();
+  return {
+    items: [
+      {
+        id: 'demo-v1', item_date: t, slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark',
+        visual_source: 'motion_studio_v5', voice_persona: 'สารคดีนุ่มลึก',
+        platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'],
+        title_th: 'ทำไมสมองถึงล้างสารพิษได้เฉพาะตอนหลับลึก?',
+        caption_th: 'ตลอดทั้งวันที่เราคิดงาน สมองสะสมโปรตีนของเสียไว้เพียบ และระบบ Glymphatic จะเปิดทำงานเฉพาะช่วงหลับลึกเท่านั้น\n\nคืนนี้คุณตั้งใจเข้านอนกี่โมงครับ คอมเมนต์บอกกันไว้ได้เลย',
+        hashtags_th: '#ความรู้รอบตัว #สมอง #การนอน #Clarity60TH',
+        duration_sec: 112, file_size_mb: 12.4, is_archived_media: false,
+        affiliate_products: [
+          { name: 'แว่นกรองแสงสีฟ้าก่อนนอน', search_keyword: 'แว่นกรองแสงสีฟ้า ใส่ก่อนนอน', reason: 'ช่วยลดแสงสีฟ้าที่ยับยั้งเมลาโทนินตามเนื้อหาคลิป' },
+          { name: 'ผ้าปิดตานอน 3D ไม่กดทับตา', search_keyword: 'ผ้าปิดตานอน 3D กันแสง 100%', reason: 'ช่วยให้เข้าสู่ช่วงหลับลึกได้ไวขึ้น' },
+          { name: 'แมกนีเซียม ไกลซิเนต', search_keyword: 'Magnesium Glycinate ช่วยหลับลึก', reason: 'แร่ธาตุช่วยผ่อนคลายระบบประสาทก่อนนอน' },
+        ],
+        pin_comment_th: 'ใครที่ตื่นมาแล้วรู้สึกไม่สดชื่น ลองเช็กพิกัดแว่นกรองแสงกับผ้าปิดตา 3D ที่ผมแนะนำไว้ในตะกร้าด้านล่างได้เลยครับ',
+      },
+      {
+        id: 'demo-i1', item_date: t, slot_code: 'IMG_1', item_type: 'image', visual_mode: 'sketch',
+        visual_source: 'editorial_svg_art', voice_persona: 'Infographic',
+        platforms: ['fb', 'ig'],
+        title_th: 'กฎ 90 นาที ก่อนดื่มกาแฟแก้วแรกของวัน',
+        caption_th: 'รู้ไหมว่า 60 นาทีแรกหลังตื่นนอน ร่างกายหลั่งคอร์ติซอลปลุกเราตามธรรมชาติอยู่แล้ว ลองเลื่อนกาแฟแก้วแรกออกไป 90 นาทีแล้วดูความต่างช่วงบ่ายครับ',
+        hashtags_th: '#สุขภาพ #กาแฟ #พัฒนาตัวเอง #Clarity60TH',
+        file_size_mb: 0.72, is_archived_media: false, affiliate_products: [],
+      },
+    ],
+    queue: [
+      { id: 'dq1', topic_title: 'ทำไมการเปลี่ยนสรรพนามเวลาคุยกับตัวเองถึงลดความเครียดได้ทันที', target_type: 'video', visual_mode: 'sketch', voice_style: 'podcast_warm', status: 'pending' },
+    ],
+  };
+}
+
+function initSupabase() {
+  if (state.cfg.url && state.cfg.key && window.supabase) {
+    state.sb = window.supabase.createClient(state.cfg.url, state.cfg.key);
+    state.demo = false;
+  } else {
+    state.sb = null;
+    state.demo = true;
+  }
+}
+
+async function loadData() {
+  initSupabase();
+  if (state.demo) {
+    const d = getDemoData();
+    state.items = d.items;
+    state.queue = d.queue;
+    renderAll();
+    return;
+  }
+  try {
+    const [itemsRes, setRes, qRes] = await Promise.all([
+      state.sb.from('clarity60_daily_items').select('*').order('item_date', { ascending: false }).order('slot_code', { ascending: true }).limit(180),
+      state.sb.from('clarity60_settings').select('*').eq('id', 1).maybeSingle(),
+      state.sb.from('clarity60_topic_queue').select('*').order('created_at', { ascending: false }).limit(60),
+    ]);
+    if (itemsRes.error) throw itemsRes.error;
+    state.items = itemsRes.data || [];
+    if (setRes.data) state.settings = setRes.data;
+    if (!qRes.error) state.queue = qRes.data || [];
+    renderAll();
+  } catch (err) {
+    toast('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + (err.message || 'ตรวจสอบคีย์'));
+    renderAll();
+  }
+}
+
 function renderAll() {
   const phase = currentPhase();
-  document.getElementById('heroStatusText').innerHTML = state.demo
-    ? `🟡 <strong>โหมดตัวอย่าง (Demo)</strong> — ไปที่แท็บ "ตั้งค่า" เพื่อเชื่อม Supabase ของคุณ`
-    : `🟢 เชื่อมต่อ Supabase แล้ว · โหมด <strong>${phase === 'week1' ? 'สัปดาห์ 1 (วอร์มช่อง: ภาพ 1 + คลิป 2)' : 'สัปดาห์ 2+ (เต็มระบบ: ภาพ 2 + คลิป 3)'}</strong>`;
+  const phaseText = phase === 'week1' ? 'สัปดาห์ 1 · ภาพ 2 + คลิป 4 ต่อวัน' : 'สัปดาห์ 2+ · ภาพ 4 + คลิป 5 ต่อวัน';
+  document.getElementById('phaseSummary').textContent = state.demo ? 'โหมดตัวอย่าง — ไปที่ตั้งค่าเพื่อเชื่อม Supabase ของคุณ' : phaseText;
+  document.getElementById('statPhaseShort').textContent = phase === 'week1' ? 'สัปดาห์ 1' : 'สัปดาห์ 2+';
 
-  const mb = state.items.filter(i => !i.is_archived_media).reduce((a, i) => a + Number(i.file_size_mb || 0), 0);
+  const connDot = document.getElementById('connDot');
+  const connText = document.getElementById('connText');
+  const mobConn = document.getElementById('mobConnLabel');
+  connDot.classList.toggle('live', !state.demo);
+  connText.textContent = state.demo ? 'โหมดตัวอย่าง (Demo)' : 'เชื่อมต่อ Supabase แล้ว';
+  mobConn.textContent = state.demo ? 'Demo Mode' : (phase === 'week1' ? 'สัปดาห์ 1 · เชื่อมต่อแล้ว' : 'สัปดาห์ 2+ · เชื่อมต่อแล้ว');
+
+  const mb = state.items.filter((i) => !i.is_archived_media).reduce((s, i) => s + Number(i.file_size_mb || 0), 0);
   document.getElementById('statStorage').textContent = mb.toFixed(1);
+  document.getElementById('sideStorageVal').textContent = mb.toFixed(1);
+  document.getElementById('sideStorageBar').style.width = Math.min(100, (mb / 1000) * 100).toFixed(1) + '%';
 
-  const postedDates = new Set();
-  state.items.forEach(item => {
-    if ((item.platforms || []).filter(p => !p.endsWith('_en')).some(p => state.postStatus[`${item.id}:${p}`])) postedDates.add(item.item_date);
+  // Streak calculation
+  const postedDays = new Set();
+  state.items.forEach((it) => {
+    (it.platforms || []).filter((p) => !p.endsWith('_en')).forEach((p) => {
+      if (state.postStatus[`${it.id}:${p}`]) postedDays.add(it.item_date);
+    });
   });
   let streak = 0;
-  let c = new Date(`${bkkToday()}T00:00:00Z`);
-  for (let i = 0; i < 60; i++) {
-    const s = c.toISOString().slice(0, 10);
-    if (postedDates.has(s)) { streak++; c.setUTCDate(c.getUTCDate() - 1); }
-    else if (i === 0) c.setUTCDate(c.getUTCDate() - 1);
-    else break;
+  for (let d = 0; d < 60; d++) {
+    const dt = new Date(Date.now() + 7 * 3600000 - d * 86400000).toISOString().slice(0, 10);
+    if (postedDays.has(dt)) streak++;
+    else if (d > 0) break;
   }
   document.getElementById('statStreak').textContent = streak;
 
-  document.getElementById('cntToday').textContent = state.items.filter(i => i.item_date === state.date).length;
-  document.getElementById('cntQueue').textContent = state.queue.filter(q => q.status === 'pending').length;
+  const todayCount = state.items.filter((i) => i.item_date === state.date).length;
+  const pendingQ = state.queue.filter((q) => q.status === 'pending').length;
+  document.getElementById('navTodayCount').textContent = todayCount;
+  document.getElementById('navQueueCount').textContent = pendingQ;
 
   renderToday();
   renderQueue();
-  renderTimetable();
   renderArchive();
 }
 
-function platName(p) {
-  return { fb: 'Facebook', ig: 'Instagram', tiktok_th: 'TikTok', yt_th: 'YouTube', tiktok_en: 'TikTok EN', yt_en: 'YouTube EN' }[p] || p;
-}
-function sourceLabel(s) {
-  return { motion_studio: '🎨 การ์ตูน & โมชัน 24fps',
-        editorial_svg_art: '🎨 ภาพประกอบเวกเตอร์',
-        hybrid_pixabay_ai: '🎬 Hybrid (Pixabay + AI)', pixabay_hd_video: '🎥 Pixabay HD Video', ai_cinema_art: '🎨 AI Cinema Art', ai_editorial_art: '🎨 AI Magazine Art' }[s] || '✨ Studio Card';
-}
-
 function cardHtml(item) {
-  const en = state.lang === 'en';
-  const title = (en && item.title_en) ? item.title_en : item.title_th;
-  const cap = (en && item.caption_en) ? item.caption_en : item.caption_th;
-  const tags = (en && item.hashtags_en) ? item.hashtags_en : item.hashtags_th;
-  const url = (en && item.media_en_url) ? item.media_en_url : item.media_th_url;
-  const dur = (en && item.duration_en) ? item.duration_en : item.duration_th;
-  const plats = (item.platforms || []).filter(p => en ? p.endsWith('_en') : !p.endsWith('_en'));
+  const isVid = item.item_type === 'video';
+  const url = item.media_th_url || '';
+  const coverUrl = item.cover_url_th || '';
+  const dur = fmtDur(item.duration_sec || item.duration_th);
+  const plats = (item.platforms || []).filter((p) => !p.endsWith('_en'));
+  const affList = Array.isArray(item.affiliate_products) ? item.affiliate_products : [];
 
-  const mediaStage = url
-    ? (item.item_type === 'video'
-        ? `<video src="${esc(url)}" preload="metadata" muted playsinline></video><div class="play-cta">▶ เล่นเต็มจอ</div>`
-        : `<img src="${esc(url)}" alt="${esc(title)}" loading="lazy" /><div class="play-cta">🔍 ดูภาพเต็ม</div>`)
-    : `<div style="color:#CBD5E1;text-align:center;padding:24px;">
-         <div style="font-size:34px;margin-bottom:8px;">${item.item_type === 'video' ? '🎬' : '🖼️'}</div>
-         <div style="font-size:12.5px;opacity:0.85;">${item.is_archived_media ? 'ล้างไฟล์สื่อหลัง 14 วันแล้ว (เก็บสคริปต์ถาวร)' : 'ตัวอย่าง — กดผลิตคลิปเพื่อดูไฟล์จริง'}</div>
-       </div>`;
+  let mediaEl = `<div style="color:#71717A;font-size:13px;">${item.is_archived_media ? 'ย้ายเข้าคลังถาวรแล้ว' : 'ไม่มีไฟล์พรีวิว'}</div>`;
+  if (url) {
+    if (isVid) {
+      mediaEl = coverUrl
+        ? `<img src="${esc(coverUrl)}" alt="" loading="lazy" /><div class="play-fab"><svg class="icon" viewBox="0 0 24 24" style="fill:#141413;stroke:none;margin-left:2px;"><polygon points="6,4 20,12 6,20"/></svg></div>`
+        : `<video src="${esc(url)}" muted playsinline preload="metadata"></video><div class="play-fab"><svg class="icon" viewBox="0 0 24 24" style="fill:#141413;stroke:none;margin-left:2px;"><polygon points="6,4 20,12 6,20"/></svg></div>`;
+    } else {
+      mediaEl = `<img src="${esc(url)}" alt="" loading="lazy" />`;
+    }
+  }
 
   return `
     <article class="studio-card">
-      <div class="stage-wrap" onclick="openPreview('${esc(item.id)}')">
-        ${mediaStage}
-        <div class="stage-badges">
-          <span class="badge ${item.item_type === 'video' ? 'b-indigo' : 'b-amber'}">${item.item_type === 'video' ? '🎬 คลิป 9:16' : '🖼️ ภาพ 4:5'}</span>
-          <span class="badge b-dark">${esc(item.slot_code)}${dur ? ' · ' + dur + 's' : ''}</span>
+      <div class="media-stage" onclick="openPreview('${esc(item.id)}')">
+        ${mediaEl}
+        <div class="stage-top">
+          <span class="pill">${isVid ? 'วิดีโอ 9:16' : 'ภาพ 4:5'}</span>
+          <span class="pill">${esc(item.slot_code)}${dur ? ' · ' + dur : ''}</span>
         </div>
       </div>
-      <div class="card-content">
-        <div class="meta-row">
-          <span class="meta-chip source">${sourceLabel(item.visual_source)}</span>
-          ${item.voice_persona && item.item_type === 'video' ? `<span class="meta-chip voice">🎙️ ${esc(item.voice_persona)}</span>` : ''}
-          ${item.topic_source === 'custom_queue' ? `<span class="meta-chip" style="background:var(--amber-soft);color:var(--amber);border:none;">🎯 หัวข้อที่คุณสั่ง</span>` : ''}
+      <div class="card-body">
+        <div class="meta-line">
+          <span class="tag-subtle">${sourceLabel(item.visual_source)}</span>
+          ${isVid && item.voice_persona ? `<span class="tag-subtle">${esc(item.voice_persona)}</span>` : ''}
+          ${item.topic_source === 'custom_queue' ? `<span class="tag-subtle tag-accent">หัวข้อจากคิว</span>` : ''}
         </div>
-        <div class="card-title">${esc(title)}</div>
-        <div class="copy-box">${esc(cap || '')}</div>
-        <div class="tags-line">${esc(tags || '')}</div>
-        <div class="action-row">
-          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','social')">📋 ก๊อป FB/IG</button>
-          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','tiktok')">🎵 ก๊อป TikTok</button>
-          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','yt')">▶️ ก๊อป Shorts</button>
-          <button class="btn btn-sm" onclick="openEdit('${esc(item.id)}')">✏️ แก้คำ</button>
-          ${url ? `<button class="btn btn-sm btn-emerald" onclick="dlFile('${esc(url)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}.${item.item_type === 'video' ? 'mp4' : 'png'}')">⬇️ โหลดไฟล์</button>` : ''}
+        <div class="card-title">${esc(item.title_th || 'ไม่มีชื่อเรื่อง')}</div>
+        <div class="caption-preview">${esc(item.caption_th || '')}</div>
+
+        ${affList.length ? `
+          <button class="aff-strip" onclick="openAffiliateSheet('${esc(item.id)}')">
+            <span class="aff-strip-left">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span>ตะกร้าแนะนำ (${affList.length})</span>
+              <span class="aff-strip-sub">· ${esc(affList[0].name || '')}</span>
+            </span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        ` : ''}
+
+        <div class="card-actions">
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','social')">ก๊อป FB/IG</button>
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','tiktok')">ก๊อป TikTok</button>
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','yt')">ก๊อป Shorts</button>
+          <button class="btn btn-sm" onclick="openEditSheet('${esc(item.id)}')">แก้คำ</button>
+          ${url ? `<button class="btn btn-sm btn-primary" onclick="dlFile('${esc(url)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}.${isVid ? 'mp4' : 'png'}')">โหลดไฟล์</button>` : ''}
+          ${coverUrl ? `<button class="btn btn-sm" onclick="dlFile('${esc(coverUrl)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}_cover.png')">โหลดปก</button>` : ''}
+          ${item.archive_url_th ? `<a class="btn btn-sm" href="${esc(item.archive_url_th)}" target="_blank" rel="noopener" style="text-decoration:none;">คลังถาวร</a>` : ''}
         </div>
-        <div class="check-row">
-          ${plats.map(p => {
+
+        <div class="plat-row">
+          ${plats.map((p) => {
             const done = !!state.postStatus[`${item.id}:${p}`];
-            return `<button class="plat-btn ${done ? 'done' : ''}" onclick="togglePost('${esc(item.id)}','${esc(p)}')">${done ? '✓' : '○'} ${platName(p)}</button>`;
+            return `<button class="plat-check ${done ? 'done' : ''}" onclick="togglePost('${esc(item.id)}','${esc(p)}')">${done ? '✓' : '○'} ${platName(p)}</button>`;
           }).join('')}
         </div>
       </div>
@@ -826,19 +1163,22 @@ function cardHtml(item) {
 }
 
 function renderToday() {
-  const list = state.items.filter(i => i.item_date === state.date);
+  const list = state.items.filter((i) => i.item_date === state.date);
   let total = 0, done = 0;
-  list.forEach(i => (i.platforms || []).filter(p => !p.endsWith('_en')).forEach(p => { total++; if (state.postStatus[`${i.id}:${p}`]) done++; }));
+  list.forEach((i) => (i.platforms || []).filter((p) => !p.endsWith('_en')).forEach((p) => {
+    total++;
+    if (state.postStatus[`${i.id}:${p}`]) done++;
+  }));
   document.getElementById('statPosted').textContent = done;
   document.getElementById('statTotal').textContent = `/ ${total} จุด`;
 
-  const shown = list.filter(i => state.plat === 'all' || (i.platforms || []).includes(state.plat));
+  const shown = list.filter((i) => state.plat === 'all' || (i.platforms || []).includes(state.plat));
   const grid = document.getElementById('todayGrid');
   if (!shown.length) {
-    grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">
-      <h3 style="font-size:18px;margin-bottom:8px;color:var(--text);">ยังไม่มีผลงานสำหรับวันที่ ${esc(state.date)}</h3>
-      <p style="font-size:14px;margin-bottom:18px;">ระบบจะผลิตอัตโนมัติทุกเช้า 05:00 น. หรือกดปุ่มด้านล่างเพื่อสั่งผลิตด้วย v3.0 Cinema ทันที</p>
-      <button class="btn btn-primary" onclick="openLaunchModal()">✨ สั่งผลิตคลิปวันนี้ทันที</button>
+    grid.innerHTML = `<div class="empty-state">
+      <div style="font-size:16px;font-weight:700;margin-bottom:6px;">ยังไม่มีผลงานสำหรับวันที่ ${esc(state.date)}</div>
+      <div style="font-size:13.5px;color:var(--text-2);margin-bottom:18px;">ระบบจะผลิตอัตโนมัติทุกเช้า 05:00 น. หรือกดสั่งผลิตทันทีด้านล่าง</div>
+      <button class="btn btn-primary" onclick="openLaunchSheet()">สั่งผลิตงานวันนี้ทันที</button>
     </div>`;
     return;
   }
@@ -847,262 +1187,282 @@ function renderToday() {
 
 function renderQueue() {
   const el = document.getElementById('queueList');
-  if (!state.queue.length) { el.innerHTML = '<div style="color:var(--text-3);font-size:13.5px;">ยังไม่มีหัวข้อในคิว</div>'; return; }
-  el.innerHTML = state.queue.map(q => `
+  if (!state.queue.length) {
+    el.innerHTML = `<div style="color:var(--text-3);font-size:13.5px;">ยังไม่มีหัวข้อในคิว</div>`;
+    return;
+  }
+  el.innerHTML = state.queue.map((q) => `
     <div class="list-row">
-      <div>
-        <div style="font-weight:800;font-size:14.5px;margin-bottom:4px;">${esc(q.topic_title)}</div>
+      <div style="min-width:0;">
+        <div style="font-weight:600;font-size:14.5px;margin-bottom:2px;">${esc(q.topic_title)}</div>
         <div style="font-size:12.5px;color:var(--text-2);">
-          ${q.target_type === 'video' ? '🎬 คลิป 9:16' : '🖼️ ภาพ 4:5'} · เสียง: ${esc(q.voice_style || 'auto')} ·
-          <strong style="color:${q.status === 'pending' ? 'var(--amber)' : 'var(--emerald)'}">${q.status === 'pending' ? 'รอผลิต' : 'ผลิตแล้ว'}</strong>
+          ${q.target_type === 'video' ? 'วิดีโอ 9:16' : 'ภาพ 4:5'} · เสียง: ${esc(q.voice_style || 'auto')} ·
+          <span style="color:${q.status === 'pending' ? 'var(--accent)' : 'var(--good)'};font-weight:600;">${q.status === 'pending' ? 'รอผลิต' : 'ผลิตแล้ว'}</span>
         </div>
       </div>
-      ${q.status === 'pending' ? `<button class="btn btn-sm btn-rose" onclick="delQueue('${esc(q.id)}')">ลบ</button>` : ''}
-    </div>
-  `).join('');
-}
-
-function renderTimetable() {
-  const p = currentPhase();
-  const rows = p === 'week1' ? [
-    { t: '07:30 น.', name: 'ภาพ Magazine Infographic (IMG_1)', ch: 'Facebook + Instagram', tip: 'เวลาคนเช็กฟีดตอนเช้า ยอดเซฟและแชร์สูง' },
-    { t: '12:00 น.', name: 'คลิปสารคดีสั้น 60–75 วิ (VID_1)', ch: 'FB Reels + IG Reels + TikTok + YouTube Shorts', tip: 'ลงพร้อมกันทั้ง 4 แพลตฟอร์มช่วงพักเที่ยง' },
-    { t: '19:30 น.', name: 'คลิปความรู้เสริม (VID_2)', ch: 'YouTube Shorts', tip: 'ช่วงไพรม์ไทม์คนไทยดู YouTube สูงสุด' },
-  ] : [
-    { t: '07:30 น.', name: 'ภาพ Infographic เช้า (IMG_1)', ch: 'Facebook + Instagram', tip: 'โหมด Dark Cinema กระตุ้นความอยากรู้' },
-    { t: '12:00 น.', name: 'คลิปสารคดีหลัก (VID_1)', ch: 'ครบทั้ง 4 ช่องทาง', tip: 'เวลาพักเที่ยงยอดดูทะลุไวที่สุด' },
-    { t: '16:30 น.', name: 'ภาพ Infographic บ่าย (IMG_2)', ch: 'Facebook + Instagram', tip: 'โหมด Warm Editorial อ่านง่ายสบายตา' },
-    { t: '18:30 น.', name: 'คลิปเย็นหลังเลิกงาน (VID_2)', ch: 'FB Reels + TikTok + YouTube Shorts', tip: 'ช่วงเดินทางกลับบ้าน' },
-    { t: '20:30 น.', name: 'คลิปก่อนนอน (VID_3)', ch: 'TikTok + YouTube Shorts', tip: 'ยอดดูจบคลิปและคอมเมนต์ดีที่สุด' },
-  ];
-  document.getElementById('timetableGrid').innerHTML = rows.map(r => `
-    <div class="time-card">
-      <div class="time-big">${r.t}</div>
-      <div style="font-weight:800;font-size:15px;margin:6px 0;">${r.name}</div>
-      <div style="font-size:12.5px;font-weight:700;color:var(--indigo);margin-bottom:6px;">${r.ch}</div>
-      <div style="font-size:12.5px;color:var(--text-2);line-height:1.5;">${r.tip}</div>
+      ${q.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="delQueue('${esc(q.id)}')">ลบ</button>` : ''}
     </div>
   `).join('');
 }
 
 function renderArchive() {
-  const q = (document.getElementById('archSearch').value || '').toLowerCase();
-  const rows = state.items.filter(i => {
-    if (state.archPlat !== 'all' && !(i.platforms || []).includes(state.archPlat)) return false;
-    if (!q) return true;
-    return `${i.title_th || ''} ${i.caption_th || ''} ${i.hashtags_th || ''} ${i.item_date || ''}`.toLowerCase().includes(q);
-  });
-  document.getElementById('archiveGrid').innerHTML = rows.length
-    ? rows.map(cardHtml).join('')
-    : '<div class="empty-box" style="grid-column:1/-1;">ไม่พบผลงานที่ค้นหา</div>';
+  const el = document.getElementById('archiveList');
+  if (!state.items.length) {
+    el.innerHTML = `<div style="color:var(--text-3);font-size:13.5px;">ยังไม่มีประวัติผลงาน</div>`;
+    return;
+  }
+  el.innerHTML = state.items.map((i) => `
+    <div class="list-row">
+      <div style="min-width:0;">
+        <div style="font-weight:600;font-size:14px;">${esc(i.title_th || i.slot_code)}</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px;">
+          ${esc(i.item_date)} · ${esc(i.slot_code)} · ${i.file_size_mb ? i.file_size_mb + ' MB · ' : ''}
+          ${i.is_archived_media ? '<span style="color:var(--text-3);">ลบจาก Supabase แล้ว</span>' : '<span style="color:var(--good);font-weight:600;">พร้อมโหลดเร็ว</span>'}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        ${i.media_th_url ? `<button class="btn btn-sm" onclick="openPreview('${esc(i.id)}')">ดู</button>` : ''}
+        ${i.archive_url_th ? `<a class="btn btn-sm" href="${esc(i.archive_url_th)}" target="_blank" rel="noopener" style="text-decoration:none;">คลังถาวร</a>` : ''}
+      </div>
+    </div>
+  `).join('');
 }
 
-function setPlat(p, btn) { state.plat = p; document.querySelectorAll('#platPills .pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderToday(); }
-function setArchPlat(p, btn) { state.archPlat = p; btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderArchive(); }
-function setLang(l) { state.lang = l; document.getElementById('btnTh').classList.toggle('active', l === 'th'); document.getElementById('btnEn').classList.toggle('active', l === 'en'); renderToday(); renderArchive(); }
-function onDateChange() { state.date = document.getElementById('datePicker').value || bkkToday(); renderToday(); }
-
-function copyPack(id, mode) {
-  const i = state.items.find(x => x.id === id);
-  if (!i) return;
-  const t = state.lang === 'en' && i.title_en ? i.title_en : i.title_th;
-  const c = state.lang === 'en' && i.caption_en ? i.caption_en : i.caption_th;
-  const h = state.lang === 'en' && i.hashtags_en ? i.hashtags_en : i.hashtags_th;
-  const out = mode === 'yt' ? `${t} #shorts\n\n${c}\n\n${h}` : `${t}\n\n${c}\n\n${h}`;
-  navigator.clipboard.writeText(out).then(() => toast('📋 คัดลอกพร้อมวางโพสต์แล้ว!'));
-}
-
-async function dlFile(url, name) {
-  toast('⬇️ กำลังดาวน์โหลดไฟล์...');
-  try {
-    const r = await fetch(url);
-    const b = await r.blob();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    toast(`✅ ดาวน์โหลด ${name} สำเร็จ`);
-  } catch { window.open(url, '_blank'); }
-}
-
-async function togglePost(id, plat) {
-  const k = `${id}:${plat}`;
-  const nxt = !state.postStatus[k];
-  state.postStatus[k] = nxt; renderAll();
-  if (state.demo) { toast(nxt ? '✅ ติ๊กโพสต์แล้ว (โหมดตัวอย่าง)' : 'ยกเลิกแล้ว'); return; }
-  try {
-    await supa('clarity60_post_status?on_conflict=item_id,platform', {
-      method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
-      body: JSON.stringify({ item_id: id, platform: plat, posted: nxt, posted_at: nxt ? new Date().toISOString() : null }),
-    });
-    toast(nxt ? `✅ บันทึกโพสต์ลง ${platName(plat)} แล้ว` : 'อัปเดตสถานะแล้ว');
-  } catch (e) { state.postStatus[k] = !nxt; renderAll(); toast(`⚠️ ผิดพลาด: ${e.message}`); }
+// ── Sheets & Actions ──────────────────────────────────────────────────────
+function openSheet(id) { document.getElementById(id).classList.add('open'); }
+function closeSheet(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('open');
+  if (id === 'previewSheet') document.getElementById('pvBody').innerHTML = '';
 }
 
 function openPreview(id) {
-  const i = state.items.find(x => x.id === id);
-  if (!i) return;
-  const url = (state.lang === 'en' && i.media_en_url) ? i.media_en_url : i.media_th_url;
-  document.getElementById('modalTitle').textContent = i.title_th;
-  document.getElementById('modalBody').innerHTML = `
-    <div style="background:#080C15;border-radius:16px;overflow:hidden;margin-bottom:16px;display:flex;justify-content:center;">
-      ${url ? (i.item_type === 'video' ? `<video src="${esc(url)}" controls autoplay style="max-height:62vh;max-width:100%;"></video>` : `<img src="${esc(url)}" style="max-height:62vh;max-width:100%;object-fit:contain;" />`) : '<div style="padding:44px;color:#94A3B8;">ยังไม่มีไฟล์สื่อในโหมดตัวอย่าง</div>'}
-    </div>
-    <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.68;color:var(--text-2);white-space:pre-wrap;">
-      <strong style="color:var(--indigo);display:block;margin-bottom:6px;">🎙️ สคริปต์เสียงพากย์ (${esc(i.voice_persona || 'Studio')}):</strong>
-      ${esc(i.script_th || i.caption_th || '')}
-    </div>
+  const item = state.items.find((x) => x.id === id);
+  if (!item || !item.media_th_url) return toast('ไฟล์นี้ย้ายเข้าคลังถาวรแล้ว กดปุ่ม "คลังถาวร" เพื่อดาวน์โหลด');
+  document.getElementById('pvTitle').textContent = item.title_th || item.slot_code;
+  const body = document.getElementById('pvBody');
+  body.innerHTML = item.item_type === 'video'
+    ? `<video src="${esc(item.media_th_url)}" controls autoplay playsinline style="max-height:70dvh;max-width:100%;border-radius:10px;"></video>`
+    : `<img src="${esc(item.media_th_url)}" style="max-height:72dvh;max-width:100%;border-radius:10px;object-fit:contain;" />`;
+  openSheet('previewSheet');
+}
+
+function openAffiliateSheet(id) {
+  const item = state.items.find((x) => x.id === id);
+  if (!item) return;
+  const list = Array.isArray(item.affiliate_products) ? item.affiliate_products : [];
+  const body = document.getElementById('affBody');
+  body.innerHTML = `
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;">คัดเลือกให้ตรงกับเนื้อหาคลิป: <strong>${esc(item.title_th || '')}</strong></div>
+    ${list.map((p, idx) => `
+      <div style="padding:12px 14px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--bg);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${idx + 1}. ${esc(p.name || '')}</div>
+            <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">${esc(p.reason || '')}</div>
+          </div>
+          <button class="btn btn-sm" onclick="copyText('${esc(p.search_keyword || p.name || '')}','ก๊อปคำค้นหาสินค้าแล้ว')">ก๊อปคำค้น</button>
+        </div>
+      </div>
+    `).join('')}
+    ${item.pin_comment_th ? `
+      <div style="margin-top:14px;padding:14px;border-radius:12px;background:var(--surface-2);">
+        <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:6px;">คอมเมนต์ปักหมุดแนะนำ (Soft-Sell)</div>
+        <div style="font-size:13.5px;margin-bottom:10px;line-height:1.55;">${esc(item.pin_comment_th)}</div>
+        <button class="btn btn-primary btn-sm" onclick="copyText('${esc(item.pin_comment_th)}','ก๊อปคอมเมนต์ปักหมุดแล้ว')">คัดลอกคอมเมนต์ปักหมุด</button>
+      </div>
+    ` : ''}
   `;
-  document.getElementById('modalBg').classList.add('open');
+  openSheet('affSheet');
 }
 
-function openEdit(id) {
-  const i = state.items.find(x => x.id === id);
-  if (!i) return;
-  document.getElementById('modalTitle').textContent = '✏️ แก้ไขแคปชั่น & แฮชแท็ก';
-  document.getElementById('modalBody').innerHTML = `
-    <div style="display:grid;gap:12px;">
-      <div class="field"><label>หัวข้อ</label><input id="eT" class="input" style="width:100%;" value="${esc(i.title_th)}" /></div>
-      <div class="field"><label>แคปชั่น</label><textarea id="eC" class="input" rows="5" style="width:100%;">${esc(i.caption_th || '')}</textarea></div>
-      <div class="field"><label>แฮชแท็ก</label><input id="eH" class="input" style="width:100%;" value="${esc(i.hashtags_th || '')}" /></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn" onclick="closeModal()">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveEdit('${esc(i.id)}')">💾 บันทึก</button>
-      </div>
-    </div>
-  `;
-  document.getElementById('modalBg').classList.add('open');
+function copyPack(id, target) {
+  const item = state.items.find((x) => x.id === id);
+  if (!item) return;
+  const title = item.title_th || '';
+  const cap = item.caption_th || '';
+  const tags = item.hashtags_th || '';
+  let text = `${cap}\n\n${tags}`.trim();
+  if (target === 'tiktok') text = `${title}\n${cap.split('\n')[0] || ''}\n${tags}`.trim();
+  if (target === 'yt') text = `${title}\n\n${cap}\n\n${tags}`.trim();
+  copyText(text, 'คัดลอกแคปชันพร้อมโพสต์แล้ว');
 }
 
-async function saveEdit(id) {
-  const i = state.items.find(x => x.id === id);
-  if (!i) return;
-  i.title_th = document.getElementById('eT').value.trim();
-  i.caption_th = document.getElementById('eC').value.trim();
-  i.hashtags_th = document.getElementById('eH').value.trim();
-  closeModal(); renderAll();
-  if (state.demo) { toast('✅ อัปเดตแล้ว (ตัวอย่าง)'); return; }
-  try {
-    await supa(`clarity60_daily_items?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ title_th: i.title_th, caption_th: i.caption_th, hashtags_th: i.hashtags_th, updated_at: new Date().toISOString() }) });
-    toast('✅ บันทึกการแก้ไขลง Supabase แล้ว');
-  } catch (e) { toast(`⚠️ บันทึกไม่ได้: ${e.message}`); }
+function openEditSheet(id) {
+  const item = state.items.find((x) => x.id === id);
+  if (!item) return;
+  state.editId = id;
+  document.getElementById('edTitle').value = item.title_th || '';
+  document.getElementById('edCap').value = item.caption_th || '';
+  document.getElementById('edTags').value = item.hashtags_th || '';
+  openSheet('editSheet');
 }
 
-function openLaunchModal() {
-  document.getElementById('modalTitle').textContent = '✨ สั่งผลิตคลิปด้วย v3.0 Cinema Engine';
-  document.getElementById('modalBody').innerHTML = `
-    <div style="display:grid;gap:14px;">
-      <div class="field">
-        <label>ความยาวคลิปเป้าหมาย</label>
-        <select id="runLen" class="input" style="width:100%;">
-          <option value="standard">🎬 มาตรฐานสารคดีเข้มข้น (60–75 วินาที) — แนะนำ</option>
-          <option value="deep">🧠 เจาะลึกจัดเต็ม (80–95 วินาที)</option>
-          <option value="short">⚡ กระชับไว (45–55 วินาที)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>สไตล์เสียงพากย์ (Gemini 3.8 Studio Acting)</label>
-        <select id="runVoice" class="input" style="width:100%;">
-          <option value="auto">🎙️ สลับ 4 สไตล์อัตโนมัติ (ไม่จำเจ)</option>
-          <option value="documentary">🎙️ สารคดีนุ่มลึก (Documentary)</option>
-          <option value="podcast_warm">🎙️ พอดแคสต์อบอุ่น (Warm Podcast)</option>
-          <option value="energetic">🎙️ เล่าเรื่องพลังบวก (Charismatic)</option>
-          <option value="calm_night">🎙️ นักจิตวิทยายามค่ำ (Calm Night)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>สร้างทับคลิปของวันนี้ที่มีอยู่แล้วหรือไม่?</label>
-        <select id="runForce" class="input" style="width:100%;">
-          <option value="true">ใช่ — สร้างใหม่แบบ v3.0 ทับของวันนี้เลย</option>
-          <option value="false">ไม่ — สร้างเฉพาะช่องที่ยังขาด</option>
-        </select>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-        <button class="btn" onclick="closeModal()">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="dispatchWorkflow()">🚀 เริ่มผลิตเดี๋ยวนี้</button>
-      </div>
-    </div>
-  `;
-  document.getElementById('modalBg').classList.add('open');
-}
-
-async function dispatchWorkflow() {
-  if (!state.cfg.repo || !state.cfg.token) {
-    closeModal(); switchTab('settings');
-    toast('⚙️ ใส่ GitHub Token ในหน้าตั้งค่าก่อนสั่งรันจากเว็บ (หรือไปกด Run workflow บน GitHub ได้เลย)');
-    return;
+async function saveEdit() {
+  const item = state.items.find((x) => x.id === state.editId);
+  if (!item) return;
+  const title_th = document.getElementById('edTitle').value.trim();
+  const caption_th = document.getElementById('edCap').value.trim();
+  const hashtags_th = document.getElementById('edTags').value.trim();
+  item.title_th = title_th; item.caption_th = caption_th; item.hashtags_th = hashtags_th;
+  if (!state.demo && state.sb) {
+    const { error } = await state.sb.from('clarity60_daily_items').update({ title_th, caption_th, hashtags_th }).eq('id', item.id);
+    if (error) return toast('บันทึกไม่สำเร็จ: ' + error.message);
   }
-  const clip_length = document.getElementById('runLen').value;
-  const voice_style = document.getElementById('runVoice').value;
-  const force_regenerate = document.getElementById('runForce').value;
-  closeModal();
+  closeSheet('editSheet');
+  renderToday();
+  toast('บันทึกข้อความเรียบร้อย');
+}
+
+function togglePost(id, plat) {
+  const k = `${id}:${plat}`;
+  state.postStatus[k] = !state.postStatus[k];
+  localStorage.setItem(POST_KEY, JSON.stringify(state.postStatus));
+  renderAll();
+}
+
+async function dlFile(url, filename) {
   try {
-    const r = await fetch(`https://api.github.com/repos/${state.cfg.repo}/actions/workflows/daily-autopilot.yml/dispatches`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${state.cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: 'main', inputs: { force_phase: 'auto', clip_length, voice_style, enable_en: 'false', ambient_music: 'true', force_regenerate } }),
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    toast('🚀 สั่งผลิตคลิป v3.0 Cinema แล้ว! รอประมาณ 4–6 นาทีแล้วกดรีเฟรชครับ');
-  } catch (e) { toast(`⚠️ สั่งรันไม่ได้: ${e.message}`); }
+    toast('กำลังเตรียมดาวน์โหลด...');
+    const res = await fetch(url);
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
 }
 
 async function addQueue() {
-  const topic_title = document.getElementById('qTitle').value.trim();
-  const target_type = document.getElementById('qType').value;
-  const visual_mode = document.getElementById('qMode').value;
-  const voice_style = document.getElementById('qVoice').value;
-  if (!topic_title) { toast('กรุณาพิมพ์หัวข้อก่อนครับ'); return; }
-  if (state.demo) { state.queue.unshift({ id: 'q' + Date.now(), topic_title, target_type, visual_mode, voice_style, status: 'pending' }); document.getElementById('qTitle').value = ''; renderAll(); toast('🎯 เพิ่มเข้าคิวแล้ว (ตัวอย่าง)'); return; }
-  try {
-    const [row] = await supa('clarity60_topic_queue', { method: 'POST', body: JSON.stringify({ topic_title, target_type, visual_mode, voice_style, status: 'pending' }) });
-    state.queue.unshift(row); document.getElementById('qTitle').value = ''; renderAll(); toast('🎯 เพิ่มเข้าคิวเรียบร้อย!');
-  } catch (e) { toast(`⚠️ เพิ่มคิวไม่ได้ (รัน supabase_upgrade_v3.sql ก่อน): ${e.message}`); }
+  const title = document.getElementById('qTitle').value.trim();
+  if (!title) return toast('กรุณาใส่ชื่อหัวข้อก่อนครับ');
+  const row = {
+    topic_title: title,
+    target_type: document.getElementById('qType').value,
+    visual_mode: document.getElementById('qMode').value,
+    voice_style: document.getElementById('qVoice').value,
+    status: 'pending',
+  };
+  if (state.demo) {
+    state.queue.unshift({ id: 'q-' + Date.now(), ...row });
+  } else {
+    const { data, error } = await state.sb.from('clarity60_topic_queue').insert(row).select().single();
+    if (error) return toast('เพิ่มคิวไม่สำเร็จ: ' + error.message);
+    state.queue.unshift(data);
+  }
+  document.getElementById('qTitle').value = '';
+  renderAll();
+  toast('เพิ่มหัวข้อเข้าคิวแล้ว');
 }
 
 async function delQueue(id) {
-  state.queue = state.queue.filter(q => q.id !== id); renderAll();
-  if (!state.demo) await supa(`clarity60_topic_queue?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
-  toast('🗑️ ลบออกจากคิวแล้ว');
-}
-
-async function saveSettings() {
-  state.cfg = {
-    url: document.getElementById('cfgUrl').value.trim().replace(/\/+$/, ''),
-    key: document.getElementById('cfgKey').value.trim(),
-    repo: document.getElementById('cfgRepo').value.trim(),
-    token: document.getElementById('cfgToken').value.trim(),
-  };
-  localStorage.setItem(CFG_KEY, JSON.stringify(state.cfg));
-  if (state.cfg.url && state.cfg.key) {
-    await supa('clarity60_settings?id=eq.1', { method: 'PATCH', body: JSON.stringify({ phase_override: document.getElementById('cfgPhase').value, updated_at: new Date().toISOString() }) }).catch(() => {});
+  if (!state.demo && state.sb) {
+    const { error } = await state.sb.from('clarity60_topic_queue').delete().eq('id', id);
+    if (error) return toast('ลบไม่สำเร็จ: ' + error.message);
   }
-  await refreshAll();
+  state.queue = state.queue.filter((q) => q.id !== id);
+  renderAll();
+  toast('ลบหัวข้อออกจากคิวแล้ว');
 }
 
-async function fetchRuns() {
-  if (!state.cfg.repo) { toast('ใส่ชื่อ GitHub Repo ก่อนครับ'); return; }
-  const headers = { Accept: 'application/vnd.github+json' };
-  if (state.cfg.token) headers.Authorization = `Bearer ${state.cfg.token}`;
+function openLaunchSheet() { openSheet('launchSheet'); }
+
+async function triggerWorkflow() {
+  if (!state.cfg.ghToken || !state.cfg.repo) {
+    closeSheet('launchSheet');
+    switchView('settings');
+    return toast('กรุณาใส่ GitHub Repo และ Token ในหน้าตั้งค่าก่อน');
+  }
   try {
-    const r = await fetch(`https://api.github.com/repos/${state.cfg.repo}/actions/workflows/daily-autopilot.yml/runs?per_page=5`, { headers });
-    const d = await r.json();
-    const runs = d.workflow_runs || [];
-    document.getElementById('runsBox').innerHTML = runs.length ? runs.map(x => `
+    const res = await fetch(`https://api.github.com/repos/${state.cfg.repo}/actions/workflows/daily-autopilot.yml/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${state.cfg.ghToken}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ref: 'main',
+        inputs: {
+          target_date: state.date,
+          force_phase: document.getElementById('lnPhase').value,
+          clip_length: document.getElementById('lnLen').value,
+          voice_style: document.getElementById('lnVoice').value,
+          force_regenerate: document.getElementById('lnForce').value,
+        },
+      }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    closeSheet('launchSheet');
+    toast('ส่งคำสั่งผลิตงานไปยัง GitHub Actions แล้ว');
+  } catch (err) {
+    toast('สั่งผลิตไม่สำเร็จ: ' + err.message);
+  }
+}
+
+async function fetchGhRuns() {
+  const box = document.getElementById('ghRunsBox');
+  if (!state.cfg.repo) return toast('กรุณาระบุ GitHub Repo');
+  box.textContent = 'กำลังดึงสถานะ...';
+  try {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (state.cfg.ghToken) headers.Authorization = `Bearer ${state.cfg.ghToken}`;
+    const res = await fetch(`https://api.github.com/repos/${state.cfg.repo}/actions/runs?per_page=5`, { headers });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const runs = data.workflow_runs || [];
+    if (!runs.length) { box.textContent = 'ยังไม่พบประวัติการรัน'; return; }
+    box.innerHTML = runs.map((r) => `
       <div class="list-row">
         <div>
-          <strong>#${x.run_number} · ${x.status !== 'completed' ? '⏳ กำลังผลิต...' : x.conclusion === 'success' ? '✅ สำเร็จ' : '❌ ผิดพลาด'}</strong>
-          <div style="font-size:12px;color:var(--text-3);">${new Date(x.created_at).toLocaleString('th-TH')}</div>
+          <div style="font-weight:600;color:var(--text);">#${r.run_number} · ${esc(r.name)}</div>
+          <div style="font-size:12px;color:var(--text-2);">${esc(r.status)} · ${esc(r.conclusion || 'กำลังทำงาน')}</div>
         </div>
-        <a class="btn btn-sm" href="${esc(x.html_url)}" target="_blank">ดู Log ↗</a>
+        <a class="btn btn-sm" href="${esc(r.html_url)}" target="_blank" rel="noopener" style="text-decoration:none;">ดู Log</a>
       </div>
-    `).join('') : 'ยังไม่มีประวัติการรัน';
-  } catch (e) { toast(`⚠️ ดึงประวัติไม่ได้: ${e.message}`); }
+    `).join('');
+  } catch (err) {
+    box.textContent = 'ดึงข้อมูลไม่สำเร็จ: ' + err.message;
+  }
 }
 
-function closeModal() { document.getElementById('modalBg').classList.remove('open'); document.getElementById('modalBody').innerHTML = ''; }
+function saveSettings() {
+  state.cfg = {
+    url: document.getElementById('cfgUrl').value.trim().replace(/\/$/, ''),
+    key: document.getElementById('cfgKey').value.trim(),
+    phase: document.getElementById('cfgPhase').value,
+    repo: document.getElementById('cfgRepo').value.trim(),
+    ghToken: document.getElementById('cfgGhToken').value.trim(),
+  };
+  localStorage.setItem(CFG_KEY, JSON.stringify(state.cfg));
+  toast('บันทึกการตั้งค่าแล้ว กำลังซิงก์ข้อมูล...');
+  loadData();
+}
 
-initTheme();
-loadCfg();
-refreshAll();
+// ── Bootstrap ─────────────────────────────────────────────────────────────
+(function boot() {
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  document.getElementById('datePicker').value = state.date;
+  document.getElementById('cfgUrl').value = state.cfg.url;
+  document.getElementById('cfgKey').value = state.cfg.key;
+  document.getElementById('cfgPhase').value = state.cfg.phase;
+  document.getElementById('cfgRepo').value = state.cfg.repo;
+  document.getElementById('cfgGhToken').value = state.cfg.ghToken;
+
+  const hr = new Date().getHours();
+  document.getElementById('greetingTitle').textContent =
+    hr < 12 ? 'สวัสดีตอนเช้า · สตูดิโอวันนี้' : hr < 17 ? 'สวัสดีตอนบ่าย · สตูดิโอวันนี้' : 'สวัสดีตอนเย็น · สตูดิโอวันนี้';
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  loadData();
+})();
 </script>
 </body>
 </html>

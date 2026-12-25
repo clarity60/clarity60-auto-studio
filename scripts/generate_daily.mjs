@@ -21,7 +21,7 @@ import { once } from 'node:events';
 import { promisify } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from 'playwright';
-import { renderInfographicHtml, renderCinemaOverlayHtml } from './templates.mjs';
+import { renderInfographicHtml, renderCinemaOverlayHtml, renderVideoCoverHtml } from './templates.mjs';
 import { buildMotionStudioHtml } from './motion_engine.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -507,25 +507,126 @@ async function uploadToStorage(localPath, storagePath, contentType) {
   return data.publicUrl;
 }
 
-async function runStorageCleanup(retentionDays) {
-  const cutoffDate = getBangkokDateStr(-retentionDays);
+/**
+ * FREE Permanent Cloud Archive via GitHub Releases (uses built-in GITHUB_TOKEN, zero extra secrets!)
+ * Stores monthly releases (archive-YYYY-MM) so media stays downloadable forever even after 10-day Supabase cleanup!
+ */
+async function archiveToGitHubRelease(localPath, assetName, targetDate) {
+  if (!ARCHIVE_TO_GITHUB || !GITHUB_TOKEN || !GITHUB_REPOSITORY) return null;
+  try {
+    const tag = `archive-${targetDate.slice(0, 7)}`;
+    const headers = {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+
+    // 1. Get or create monthly archive release
+    let release = null;
+    const getRes = await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${tag}`, { headers });
+    if (getRes.ok) {
+      release = await getRes.json();
+    } else {
+      const createRes = await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/releases`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tag_name: tag,
+          name: `Clarity60 Permanent Archive (${targetDate.slice(0, 7)})`,
+          body: 'Automated permanent media archive for Clarity60 Auto-Studio v5.0 (keeps Supabase Storage lean while preserving all videos & infographics forever).',
+          draft: false,
+          prerelease: false,
+        }),
+      });
+      if (createRes.ok) release = await createRes.json();
+    }
+    if (!release?.upload_url) return null;
+
+    // 2. Delete existing asset with same name if regenerating
+    const existingAsset = (release.assets || []).find((a) => a.name === assetName);
+    if (existingAsset?.id) {
+      await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/assets/${existingAsset.id}`, {
+        method: 'DELETE',
+        headers,
+      });
+    }
+
+    // 3. Upload file binary to GitHub Release
+    const uploadBase = release.upload_url.replace(/\{\?name,label\}$/, '');
+    const fileBuf = await fs.readFile(localPath);
+    const contentType = assetName.endsWith('.mp4') ? 'video/mp4' : 'image/png';
+    const upRes = await fetch(`${uploadBase}?name=${encodeURIComponent(assetName)}`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': contentType },
+      body: fileBuf,
+    });
+    if (!upRes.ok) return null;
+    const uploaded = await upRes.json();
+    console.log(`📦 Permanent GitHub Archive saved: ${assetName}`);
+    return uploaded.browser_download_url || null;
+  } catch (err) {
+    console.warn(`⚠️ GitHub Archive skipped (${assetName}): ${err.message}`);
+    return null;
+  }
+}
+
+async function runStorageCleanup(retentionDays = 10) {
+  const effectiveDays = Math.min(Math.max(Number(retentionDays) || 10, 3), 10);
+  const cutoffDate = getBangkokDateStr(-effectiveDays);
+
+  // Step 1: Clean items older than retentionDays (default 10 days)
   const { data: oldRows, error } = await supabase
     .from('clarity60_daily_items')
-    .select('id, item_date, slot_code, media_th_path, media_en_path')
+    .select('id, item_date, slot_code, media_th_path, media_en_path, cover_storage_path')
     .eq('is_archived_media', false)
     .lt('item_date', cutoffDate);
 
-  if (error || !oldRows || oldRows.length === 0) return;
-  const pathsToDelete = [];
-  for (const row of oldRows) {
-    if (row.media_th_path) pathsToDelete.push(row.media_th_path);
-    if (row.media_en_path) pathsToDelete.push(row.media_en_path);
+  if (!error && oldRows && oldRows.length > 0) {
+    const pathsToDelete = [];
+    for (const row of oldRows) {
+      if (row.media_th_path) pathsToDelete.push(row.media_th_path);
+      if (row.media_en_path) pathsToDelete.push(row.media_en_path);
+      if (row.cover_storage_path) pathsToDelete.push(row.cover_storage_path);
+    }
+    if (pathsToDelete.length > 0) await supabase.storage.from(BUCKET).remove(pathsToDelete);
+    await supabase.from('clarity60_daily_items').update({
+      is_archived_media: true, media_th_url: null, media_en_url: null, cover_url_th: null, status: 'archived', updated_at: new Date().toISOString(),
+    }).in('id', oldRows.map((r) => r.id));
+    console.log(`🧹 10-Day Cleanup: Archived ${oldRows.length} items & freed ${pathsToDelete.length} Supabase files.`);
   }
-  if (pathsToDelete.length > 0) await supabase.storage.from(BUCKET).remove(pathsToDelete);
-  await supabase.from('clarity60_daily_items').update({
-    is_archived_media: true, media_th_url: null, media_en_url: null, status: 'archived', updated_at: new Date().toISOString(),
-  }).in('id', oldRows.map((r) => r.id));
-  console.log(`🧹 Archived ${oldRows.length} old items & freed ${pathsToDelete.length} files.`);
+
+  // Step 2: 820 MB Smart Safety Valve (never hits Supabase 1,000 MB free limit!)
+  const { data: activeRows } = await supabase
+    .from('clarity60_daily_items')
+    .select('id, item_date, media_th_path, media_en_path, cover_storage_path, file_size_mb')
+    .eq('is_archived_media', false)
+    .order('item_date', { ascending: true });
+
+  if (!activeRows || activeRows.length === 0) return;
+  let totalMb = activeRows.reduce((sum, r) => sum + (Number(r.file_size_mb) || 0), 0);
+  if (totalMb <= 820) {
+    console.log(`💾 Supabase Storage healthy: ${totalMb.toFixed(1)} MB / 1,000 MB`);
+    return;
+  }
+
+  // Prune oldest active dates until under 740 MB
+  const toPruneIds = [];
+  const toPrunePaths = [];
+  for (const row of activeRows) {
+    if (totalMb <= 740) break;
+    toPruneIds.push(row.id);
+    if (row.media_th_path) toPrunePaths.push(row.media_th_path);
+    if (row.media_en_path) toPrunePaths.push(row.media_en_path);
+    if (row.cover_storage_path) toPrunePaths.push(row.cover_storage_path);
+    totalMb -= (Number(row.file_size_mb) || 0);
+  }
+  if (toPrunePaths.length > 0) await supabase.storage.from(BUCKET).remove(toPrunePaths);
+  if (toPruneIds.length > 0) {
+    await supabase.from('clarity60_daily_items').update({
+      is_archived_media: true, media_th_url: null, media_en_url: null, cover_url_th: null, status: 'archived', updated_at: new Date().toISOString(),
+    }).in('id', toPruneIds);
+    console.log(`🛡️ Safety Valve: Freed ${toPrunePaths.length} oldest files -> Storage now ~${totalMb.toFixed(1)} MB (permanent links remain in GitHub Archive!).`);
+  }
 }
 
 async function pullNextCustomTopic(targetType) {
@@ -551,18 +652,27 @@ function pickInfographicLayout(targetDate, slotCode) {
 
 function getDailySlotPlan(phase) {
   if (phase === 'week1') {
+    // Week 1: 2 Infographics + 4 Videos / day
     return [
       { slot_code: 'IMG_1', item_type: 'image', visual_mode: 'sketch', platforms: ['fb', 'ig'] },
-      { slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'] },
-      { slot_code: 'VID_2', item_type: 'video', visual_mode: 'sketch', platforms: ['yt_th', 'yt_en'] },
+      { slot_code: 'IMG_2', item_type: 'image', visual_mode: 'dark', platforms: ['fb', 'ig'] },
+      { slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'] },
+      { slot_code: 'VID_2', item_type: 'video', visual_mode: 'sketch', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'] },
+      { slot_code: 'VID_3', item_type: 'video', visual_mode: 'dark', platforms: ['tiktok_th', 'yt_th'] },
+      { slot_code: 'VID_4', item_type: 'video', visual_mode: 'sketch', platforms: ['fb', 'tiktok_th', 'yt_th'] },
     ];
   }
+  // Week 2+: 4 Infographics + 5 Videos / day
   return [
     { slot_code: 'IMG_1', item_type: 'image', visual_mode: 'dark', platforms: ['fb', 'ig'] },
     { slot_code: 'IMG_2', item_type: 'image', visual_mode: 'sketch', platforms: ['fb', 'ig'] },
-    { slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'] },
-    { slot_code: 'VID_2', item_type: 'video', visual_mode: 'sketch', platforms: ['fb', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'] },
-    { slot_code: 'VID_3', item_type: 'video', visual_mode: 'dark', platforms: ['tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'] },
+    { slot_code: 'IMG_3', item_type: 'image', visual_mode: 'dark', platforms: ['fb', 'ig'] },
+    { slot_code: 'IMG_4', item_type: 'image', visual_mode: 'sketch', platforms: ['fb', 'ig'] },
+    { slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'] },
+    { slot_code: 'VID_2', item_type: 'video', visual_mode: 'sketch', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'] },
+    { slot_code: 'VID_3', item_type: 'video', visual_mode: 'dark', platforms: ['fb', 'tiktok_th', 'yt_th'] },
+    { slot_code: 'VID_4', item_type: 'video', visual_mode: 'sketch', platforms: ['tiktok_th', 'yt_th'] },
+    { slot_code: 'VID_5', item_type: 'video', visual_mode: 'dark', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'] },
   ];
 }
 
@@ -633,6 +743,7 @@ Return strict JSON:
   const stat = await fs.stat(pngPath);
   const storagePath = `${targetDate}/${slot.slot_code}_th.png`;
   const publicUrl = await uploadToStorage(pngPath, storagePath, 'image/png');
+  const archiveUrl = await archiveToGitHubRelease(pngPath, `${targetDate}_${slot.slot_code}_th.png`, targetDate);
 
   const { error } = await supabase.from('clarity60_daily_items').upsert({
     item_date: targetDate,
@@ -651,6 +762,7 @@ Return strict JSON:
     hashtags_th: data.hashtags_th,
     media_th_url: publicUrl,
     media_th_path: storagePath,
+    archive_url_th: archiveUrl,
     file_size_mb: Number((stat.size / (1024 * 1024)).toFixed(2)),
     is_archived_media: false,
     status: 'ready',
@@ -664,33 +776,45 @@ Return strict JSON:
 }
 
 /**
- * Render True 24fps 1080x1920 Animated Cartoon & Motion-Graphics Video
- * Streams deterministic HTML5 Canvas JPEG frames directly into FFmpeg stdin pipe!
- * Zero copyright risk, zero static slideshows, locked strictly to audioDuration + 1.2s.
+ * Render True 24fps 1080x1920 Animated Cartoon & Motion-Graphics Video (v5.0 Signature Edition)
+ * Includes: 2.0s Signature Intro + 3.5s Signature Outro + Procedural Studio SFX (Intro Swell, Scene Whooshes, Outro Chime)
+ * + Dynamic Ambient Pad + Voiceover locked strictly after Intro with ZERO truncation!
  */
 async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDuration, outMp4, ambientMusic = true }) {
   const fps = 24;
-  const totalDuration = Number((audioDuration + 1.2).toFixed(2));
-  const totalFrames = Math.max(24, Math.ceil(totalDuration * fps));
+  const introDur = 2.0;
+  const outroDur = 3.5;
+  const contentDuration = Number((audioDuration + 0.8).toFixed(2));
+  const totalDuration = Number((introDur + contentDuration + outroDur).toFixed(2));
+  const totalFrames = Math.max(48, Math.ceil(totalDuration * fps));
 
-  // Distribute scene durations proportionally to narration length so visuals & subtitles stay 100% synced!
+  // Distribute scene durations proportionally to narration length
   const scenes = motionSpec.scenes || [];
-  const weights = scenes.map((s) => Math.max(18, String(s.narration || s.headline || '').length));
+  const weights = scenes.map((s) => Math.max(20, String(s.narration || s.headline || '').length));
   const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
   let usedTime = 0;
+  const sceneStartTimes = [];
   const timedScenes = scenes.map((s, idx) => {
+    sceneStartTimes.push(Number((introDur + usedTime).toFixed(2)));
     const dur = idx === scenes.length - 1
-      ? Math.max(3, Number((totalDuration - usedTime).toFixed(3)))
-      : Math.max(3.5, Number(((weights[idx] / totalWeight) * totalDuration).toFixed(3)));
+      ? Math.max(3.5, Number((contentDuration - usedTime).toFixed(3)))
+      : Math.max(4.0, Number(((weights[idx] / totalWeight) * contentDuration).toFixed(3)));
     usedTime += dur;
     return { ...s, duration: dur };
   });
 
-  const html = buildMotionStudioHtml({ ...motionSpec, scenes: timedScenes });
+  const html = buildMotionStudioHtml({
+    ...motionSpec,
+    introDur,
+    outroDur,
+    hasAffiliate: true,
+    scenes: timedScenes,
+  });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
 
+  // Build FFmpeg Audio Graph: Voiceover (delayed by introDur) + Intro Swell + Scene Transition Chimes + Outro Chime + Ambient Pad
   const ffmpegArgs = [
     '-y',
     '-f', 'image2pipe',
@@ -700,27 +824,63 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
     '-i', mp3Path,
   ];
 
-  if (ambientMusic) {
-    const padDur = (totalDuration + 1).toFixed(2);
-    ffmpegArgs.push(
-      '-f', 'lavfi', '-i', `sine=frequency=196:duration=${padDur}`,
-      '-f', 'lavfi', '-i', `sine=frequency=293.66:duration=${padDur}`,
-      '-filter_complex',
-      `[2:a]volume=0.022,lowpass=f=420[p1];[3:a]volume=0.016,lowpass=f=480[p2];[p1][p2]amix=inputs=2:duration=shortest,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(1, totalDuration - 1.5).toFixed(2)}:d=1.5[pad];[1:a][pad]amix=inputs=2:duration=first:dropout_transition=2[aout]`,
-      '-map', '0:v:0',
-      '-map', '[aout]'
-    );
-  } else {
-    ffmpegArgs.push('-map', '0:v:0', '-map', '1:a:0');
+  const introDelayMs = Math.round(introDur * 1000);
+  const outroDelayMs = Math.round((introDur + contentDuration) * 1000);
+  const padDur = (totalDuration + 1).toFixed(2);
+  const baseFreq1 = motionSpec.mode === 'sketch' ? 220 : 174.61;
+  const baseFreq2 = motionSpec.mode === 'sketch' ? 329.63 : 261.63;
+
+  // Input 2: Intro warm shimmer swell (0.9s)
+  // Input 3: Outro signature chime (1.4s)
+  // Input 4 & 5: Soft ambient chord pad
+  ffmpegArgs.push(
+    '-f', 'lavfi', '-i', 'sine=frequency=523.25:duration=0.75',
+    '-f', 'lavfi', '-i', 'sine=frequency=659.25:duration=1.2',
+    '-f', 'lavfi', '-i', `sine=frequency=${baseFreq1}:duration=${padDur}`,
+    '-f', 'lavfi', '-i', `sine=frequency=${baseFreq2}:duration=${padDur}`
+  );
+
+  // Add subtle soft pop/tick SFX on up to 6 scene transitions (indices 6..)
+  const transitionMs = sceneStartTimes.slice(1, 7).map((sec) => Math.round(sec * 1000));
+  for (let i = 0; i < transitionMs.length; i++) {
+    const freq = i % 2 === 0 ? 440 : 587.33;
+    ffmpegArgs.push('-f', 'lavfi', '-i', `sine=frequency=${freq}:duration=0.14`);
   }
 
+  const filterParts = [
+    `[1:a]adelay=${introDelayMs}|${introDelayMs},apad=pad_dur=${(outroDur + 1).toFixed(1)}[vo]`,
+    `[2:a]volume=0.12,afade=t=in:st=0:d=0.18,afade=t=out:st=0.25:d=0.5[intro_sfx]`,
+    `[3:a]volume=0.11,afade=t=in:st=0:d=0.05,afade=t=out:st=0.2:d=1.0,adelay=${outroDelayMs}|${outroDelayMs}[outro_sfx]`,
+  ];
+
+  const mixInputs = ['[vo]', '[intro_sfx]', '[outro_sfx]'];
+  if (ambientMusic) {
+    filterParts.push(
+      `[4:a]volume=0.020,lowpass=f=420[p1]`,
+      `[5:a]volume=0.014,lowpass=f=480[p2]`,
+      `[p1][p2]amix=inputs=2:duration=shortest,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(1, totalDuration - 1.8).toFixed(2)}:d=1.8[pad]`
+    );
+    mixInputs.push('[pad]');
+  }
+
+  transitionMs.forEach((ms, idx) => {
+    const inIdx = 6 + idx;
+    filterParts.push(`[${inIdx}:a]volume=0.08,afade=t=in:st=0:d=0.02,afade=t=out:st=0.04:d=0.10,adelay=${ms}|${ms}[tr${idx}]`);
+    mixInputs.push(`[tr${idx}]`);
+  });
+
+  filterParts.push(`${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95[aout]`);
+
   ffmpegArgs.push(
+    '-filter_complex', filterParts.join(';'),
+    '-map', '0:v:0',
+    '-map', '[aout]',
     '-c:v', 'libx264',
     '-preset', 'veryfast',
-    '-crf', '21',
+    '-crf', '23',
     '-pix_fmt', 'yuv420p',
     '-c:a', 'aac',
-    '-b:a', '192k',
+    '-b:a', '160k',
     '-movflags', '+faststart',
     '-t', String(totalDuration),
     outMp4
@@ -738,7 +898,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   });
 
   try {
-    console.log(`🎨 Rendering 24fps Motion & Cartoon Studio (${totalFrames} frames / ${totalDuration}s)...`);
+    console.log(`🎨 Rendering v5.0 Signature 24fps Video + SFX (${totalFrames} frames / ${totalDuration}s)...`);
     for (let f = 0; f < totalFrames; f++) {
       const t = f / fps;
       const dataUrl = await page.evaluate((timeSec) => window.renderFrameDataUrl(timeSec, false), t);
@@ -747,7 +907,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
       if (!ff.stdin.write(buf)) {
         await once(ff.stdin, 'drain');
       }
-      if ((f + 1) % 300 === 0 || f === totalFrames - 1) {
+      if ((f + 1) % 400 === 0 || f === totalFrames - 1) {
         console.log(`   🎞️ Rendered ${f + 1}/${totalFrames} frames...`);
       }
     }
@@ -766,11 +926,12 @@ async function generateVideoSlot(slot, targetDate, phase, recentTitles, browser,
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const persona = pickVoicePersona(slot.slot_code, activeMode, customTopic?.voice_style);
 
+  // Target 1.5 - 2.5 minutes (strictly > 60s and < 180s) for max TikTok Creator Rewards, Reels & Shorts RPM!
   const lengthSpec = CLIP_LENGTH === 'deep'
-    ? { sec: '75 to 90 seconds', perSceneChars: '190 to 230 Thai characters per scene (7 scenes = ~1,450 chars total)' }
+    ? { scenes: 10, sec: '130 to 165 seconds (~2 to 2.5 minutes)', perSceneChars: '230 to 270 Thai characters per scene' }
     : CLIP_LENGTH === 'short'
-      ? { sec: '45 to 55 seconds', perSceneChars: '115 to 145 Thai characters per scene (7 scenes = ~900 chars total)' }
-      : { sec: '58 to 72 seconds', perSceneChars: '150 to 185 Thai characters per scene (7 scenes = ~1,180 chars total)' };
+      ? { scenes: 7, sec: '68 to 85 seconds (~1.2 minutes)', perSceneChars: '175 to 210 Thai characters per scene' }
+      : { scenes: 9, sec: '90 to 135 seconds (~1.5 to 2.2 minutes)', perSceneChars: '190 to 230 Thai characters per scene' };
 
   const topicDomain = activeMode === 'dark'
     ? 'Mind-Blowing Human Brain & Body Science, Sleep Neuroscience, Hidden Physics of Everyday Life, or Longevity Research'
@@ -778,36 +939,41 @@ async function generateVideoSlot(slot, targetDate, phase, recentTitles, browser,
 
   const topicDirective = customTopic
     ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
-    : `Create ONE gripping, deeply researched, counter-intuitive animated explainer topic in: ${topicDomain}. Avoid repeating: ${JSON.stringify(recentTitles.slice(0, 30))}.`;
+    : `Create ONE gripping, deeply researched, counter-intuitive animated explainer topic in: ${topicDomain}. Avoid repeating: ${JSON.stringify(recentTitles.slice(0, 40))}.`;
 
-  const prompt = `You are an elite Kurzgesagt + Vox + TED-Ed Motion Director and Thai scriptwriter for Clarity60 TH.
+  const prompt = `You are an elite Kurzgesagt + Vox + TED-Ed Motion Director, Thai scriptwriter, and Affiliate Strategist for Clarity60 TH.
 ${topicDirective}
 
-CRITICAL STORYBOARD & ANIMATION RULES:
-- Target spoken duration: **${lengthSpec.sec}** across **EXACTLY 7 animated scenes**.
-- Each scene's "narration" MUST be natural, warm, human spoken Thai of **${lengthSpec.perSceneChars}** (no bullet markers, no stage directions). When all 7 narrations are joined, they must flow seamlessly as one captivating mini-documentary!
-- Choose a DIVERSE "visual_type" for each of the 7 scenes (NEVER use the same visual_type twice in a row!) from these exact 10 animated modules:
-  1. "character_story" (Animated cartoon mascot with blinking eyes, talking mouth, speech bubble — set "mood": "happy"|"thinking"|"shocked"|"stressed"|"eureka")
-  2. "brain_dopamine" (Animated cartoon brain with firing neural synapses + live meter — set "meter_percent": 65..95)
+CRITICAL STORYBOARD, DURATION & AFFILIATE RULES:
+- Target spoken duration: **${lengthSpec.sec}** across **EXACTLY ${lengthSpec.scenes} animated scenes** (must NEVER be shorter than 65 seconds and NEVER longer than 165 seconds).
+- Each scene's "narration" MUST be natural, warm, human spoken Thai of **${lengthSpec.perSceneChars}** (no bullet markers, no stage directions, DO NOT mention LINE or any external chat app).
+- Choose a DIVERSE "visual_type" for each scene (NEVER repeat the same visual_type back-to-back!) from these exact 10 animated modules:
+  1. "character_story" (Animated cartoon mascot — set "mood": "happy"|"thinking"|"shocked"|"stressed"|"eureka")
+  2. "brain_dopamine" (Animated cartoon brain with firing neural synapses — set "meter_percent": 65..95)
   3. "animated_chart" (Vox-style growing bar chart — MUST include "chart_bars": [{"label":"<=10 chars","value":number,"unit":"%"} x 3])
   4. "vs_split" (Animated Myth vs Fact split battle — MUST include "compare_left" and "compare_right" <=34 chars each)
   5. "habit_loop" (Animated rotating 4-step orbital cycle — MUST include "steps": [3 or 4 short Thai labels <=10 chars])
   6. "eureka_reveal" (Animated glowing lightbulb + shockwave + key stat — set "stat" <=18 chars)
   7. "energy_battery" (Animated sloshing liquid battery meter — set "meter_percent": 15..95)
   8. "phone_trap" (Animated smartphone scrolling feed with popping notifications)
-  9. "action_stairs" (Animated 3-step ascending staircase with hopping orb — MUST include "steps": [3 actionable Thai steps <=22 chars])
+  9. "action_stairs" (Animated 3-step ascending staircase — MUST include "steps": [3 actionable Thai steps <=22 chars])
   10. "quote_spotlight" (Cinematic spotlight card + animated mini-mascot)
-- Scene 0 should be "character_story" (mood: "shocked" or "thinking") to hook viewers immediately, and Scene 6 should be "action_stairs" or "character_story" (mood: "eureka" or "happy")!
-- Also include "broll_query": 1-2 simple English words for optional Pixabay stock video mode.
+- Scene 0 MUST be "character_story" (mood: "shocked" or "thinking") to hook viewers immediately, and the final scene MUST be "action_stairs" or "character_story" (mood: "eureka" or "happy")!
+- **SMART AFFILIATE BASKET (CRITICAL)**: Recommend **3 high-converting physical products or books** sold on TikTok Shop / Shopee Thailand that DIRECTLY solve the problem discussed in this video (never random/unrelated items!), plus a natural Thai soft-sell pinned comment ("pin_comment_th") that points viewers to the basket without sounding pushy.
 
 Return strict JSON:
 {
   "title_th": "Compelling Thai title (<=38 chars)",
   "title_en": "Compelling English title (<=38 chars)",
+  "cover_hook_th": "Short punchy subtitle for 9:16 cover thumbnail (<=36 chars)",
   "caption_th": "Engaging Thai social caption (4 lines + thought-provoking question for comments)",
   "hashtags_th": "#ความรู้รอบตัว #จิตวิทยา #วิทยาศาสตร์ #แอนิเมชันความรู้ #Clarity60TH",
-  "caption_en": "Engaging English social caption",
-  "hashtags_en": "#science #psychology #animation #clarity60",
+  "affiliate_products": [
+    { "name": "ชื่อสินค้าที่ตรงเนื้อหา", "search_keyword": "คำค้นหาใน TikTok Shop / Shopee", "reason": "เหตุผลสั้นๆ ที่คนดูคลิปนี้จะกดซื้อ" },
+    { "name": "...", "search_keyword": "...", "reason": "..." },
+    { "name": "...", "search_keyword": "...", "reason": "..." }
+  ],
+  "pin_comment_th": "ประโยคคอมเมนต์ปักหมุดเนียนๆ ชี้เป้าตะกร้าที่ตรงกับเรื่องในคลิป",
   "scenes_th": [
     {
       "beat_label": "ตอนที่ 1 • เปิดประเด็น",
@@ -821,26 +987,23 @@ Return strict JSON:
       "chart_bars": [{"label":"เดิม","value":25,"unit":"%"},{"label":"ปรับ","value":68,"unit":"%"},{"label":"ใหม่","value":92,"unit":"%"}],
       "compare_left": "ความเชื่อเดิม",
       "compare_right": "ความจริงใหม่",
-      "steps": ["ขั้นที่ 1", "ขั้นที่ 2", "ขั้นที่ 3"],
-      "broll_query": "thinking person"
+      "steps": ["ขั้นที่ 1", "ขั้นที่ 2", "ขั้นที่ 3"]
     }
   ]
 }`;
 
   const data = await callGeminiJson(prompt);
-  const rawScenes = (data.scenes_th || []).slice(0, 7);
+  const rawScenes = (data.scenes_th || []).slice(0, lengthSpec.scenes);
   if (rawScenes.length === 0) throw new Error('Gemini returned empty scenes_th');
 
-  // Join per-scene narrations so audio & animated scenes stay 100% locked together!
   const fullScriptTh = rawScenes.map((s) => String(s.narration || '').trim()).filter(Boolean).join(' ');
-  const results = {};
   const prefix = `${slot.slot_code}_th`;
 
   // 1. Generate Studio-Grade Expressive Voiceover FIRST
   const { mp3Path } = await generateStudioVoice(fullScriptTh, 'th', persona, workDir, prefix);
   const audioDuration = await getAudioDuration(mp3Path);
 
-  // 2. Render True 24fps Animated Cartoon & Motion-Graphics Video
+  // 2. Render True 24fps v5.0 Signature Video (Intro + 9 Animated Scenes + SFX + Outro)
   const outMp4 = path.join(workDir, `${prefix}.mp4`);
   const { totalDuration, sizeMb } = await renderMotionStudioVideo({
     browser,
@@ -855,47 +1018,67 @@ Return strict JSON:
     ambientMusic: AMBIENT_MUSIC,
   });
 
-  // 3. Upload to Supabase Storage
-  const storagePath = `${targetDate}/${prefix}.mp4`;
-  const publicUrl = await uploadToStorage(outMp4, storagePath, 'video/mp4');
-  results.th = { publicUrl, storagePath, totalDuration, sizeMb };
+  // 3. Render High-CTR 9:16 Viral Cover Thumbnail
+  const mins = Math.floor(totalDuration / 60);
+  const secs = String(Math.round(totalDuration % 60)).padStart(2, '0');
+  const coverHtml = renderVideoCoverHtml({
+    mode: activeMode,
+    title: data.title_th,
+    hookLine: data.cover_hook_th || rawScenes[0]?.visual_badge || '',
+    durationLabel: `${mins}:${secs}`,
+    badge: 'Clarity60 TH',
+  });
+  const coverPngPath = path.join(workDir, `${prefix}_cover.png`);
+  await renderPngFromHtml(browser, coverHtml, 1080, 1920, coverPngPath, false);
 
+  // 4. Upload Video + Cover to Supabase Storage (10-day active window)
+  const storagePath = `${targetDate}/${prefix}.mp4`;
+  const coverStoragePath = `${targetDate}/${prefix}_cover.png`;
+  const publicUrl = await uploadToStorage(outMp4, storagePath, 'video/mp4');
+  const coverPublicUrl = await uploadToStorage(coverPngPath, coverStoragePath, 'image/png');
+
+  // 5. Save FREE Permanent Backup to GitHub Releases (never eats Supabase space!)
+  const archiveUrl = await archiveToGitHubRelease(outMp4, `${targetDate}_${prefix}.mp4`, targetDate);
+
+  // 6. Save full metadata + AI Affiliate Basket to Supabase DB (using verified column names!)
   const { error } = await supabase.from('clarity60_daily_items').upsert({
     item_date: targetDate,
     slot_code: slot.slot_code,
     item_type: 'video',
     visual_mode: activeMode,
-    layout_style: 'motion_v4',
+    layout_style: 'signature_v5',
     topic_source: customTopic ? 'custom_queue' : 'auto',
     voice_persona: persona.label,
-    visual_source: 'motion_studio',
+    visual_source: 'motion_studio_v5',
     phase,
     platforms: slot.platforms,
     title_th: data.title_th,
     title_en: data.title_en || data.title_th,
     script_th: fullScriptTh,
-    script_en: '',
     caption_th: data.caption_th,
-    caption_en: data.caption_en || '',
     hashtags_th: data.hashtags_th,
-    hashtags_en: data.hashtags_en || '',
-    media_url_th: results.th.publicUrl,
-    media_url_en: null,
-    storage_path_th: results.th.storagePath,
-    storage_path_en: null,
-    duration_sec: results.th.totalDuration,
-    file_size_mb: results.th.sizeMb,
+    media_th_url: publicUrl,
+    media_th_path: storagePath,
+    cover_url_th: coverPublicUrl,
+    cover_storage_path: coverStoragePath,
+    archive_url_th: archiveUrl,
+    affiliate_products: Array.isArray(data.affiliate_products) ? data.affiliate_products.slice(0, 3) : [],
+    pin_comment_th: data.pin_comment_th || '',
+    duration_sec: totalDuration,
+    file_size_mb: sizeMb,
+    is_archived_media: false,
     status: 'ready',
+    updated_at: new Date().toISOString(),
   }, { onConflict: 'item_date,slot_code' });
 
   if (error) throw new Error(`Supabase upsert failed: ${error.message}`);
   if (customTopic) await markCustomTopicUsed(customTopic.id, targetDate);
-  console.log(`✅ Built v4.0 Motion & Cartoon Video ${slot.slot_code} (${activeMode} | ${persona.label}): ${results.th.totalDuration}s (${results.th.sizeMb} MB)`);
+  console.log(`✅ Built v5.0 Signature Video ${slot.slot_code} (${activeMode} | ${persona.label}): ${totalDuration}s (${sizeMb} MB) + Cover + Affiliate Picks`);
 }
 
 async function main() {
   const { data: settings } = await supabase.from('clarity60_settings').select('*').eq('id', 1).single();
-  const retentionDays = settings?.retention_days || 14;
+  const retentionDays = Math.min(settings?.retention_days || 10, 10);
   if (CLEANUP_ONLY) { await runStorageCleanup(retentionDays); return; }
 
   const targetDate = process.env.TARGET_DATE || getBangkokDateStr(0);
@@ -907,7 +1090,7 @@ async function main() {
   else if (settings?.phase_override === 'week1' || settings?.phase_override === 'week2') phase = settings.phase_override;
   else phase = daysSinceLaunch >= 7 ? 'week2' : 'week1';
 
-  console.log(`🎨 Clarity60 v4.0 Motion & Cartoon Studio | Date: ${targetDate} | Phase: ${phase} | Length: ${CLIP_LENGTH} | VisualMode: ${VISUAL_SOURCE_MODE}`);
+  console.log(`🚀 Clarity60 v5.0 Ultimate Signature Edition | Date: ${targetDate} | Phase: ${phase} | Length: ${CLIP_LENGTH} | Archive: ${ARCHIVE_TO_GITHUB ? 'GitHub Releases ON' : 'OFF'}`);
 
   const slotPlan = getDailySlotPlan(phase);
   const { data: existingRows } = await supabase.from('clarity60_daily_items').select('slot_code, status').eq('item_date', targetDate);

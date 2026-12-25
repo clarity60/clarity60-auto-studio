@@ -1282,34 +1282,203 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
   ctx.globalAlpha = 1;
 }
 
-// ─── Main Deterministic Frame Renderer ───────────────────────────────────────
+
+// ─── v5.0 Signature Brand Intro (2.0s) & Signature Outro (3.5s) ──────────────
+const INTRO_DUR = Number(SPEC.introDur ?? 2.0);
+const OUTRO_DUR = Number(SPEC.outroDur ?? 3.5);
+const CONTENT_DUR = SCENES.reduce((a, s) => a + (s.duration || 10), 0);
+
+function drawPrismLogo(c, cx, cy, size, rot = 0) {
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(rot);
+  // Outer glow ring
+  c.beginPath();
+  c.arc(0, 0, size * 0.62, 0, Math.PI * 2);
+  c.strokeStyle = isSketch ? '#1E293B' : '#FFFFFF';
+  c.lineWidth = Math.max(4, size * 0.045);
+  c.stroke();
+  // Golden triangle prism
+  c.beginPath();
+  c.moveTo(0, -size * 0.42);
+  c.lineTo(size * 0.38, size * 0.28);
+  c.lineTo(-size * 0.38, size * 0.28);
+  c.closePath();
+  c.strokeStyle = T.accent;
+  c.lineWidth = Math.max(5, size * 0.055);
+  c.lineJoin = 'round';
+  c.stroke();
+  // Inner prism triangle
+  c.beginPath();
+  c.moveTo(0, -size * 0.22);
+  c.lineTo(size * 0.2, size * 0.16);
+  c.lineTo(-size * 0.2, size * 0.16);
+  c.closePath();
+  c.fillStyle = T.accent;
+  c.globalAlpha = 0.28;
+  c.fill();
+  c.globalAlpha = 1;
+  c.restore();
+}
+
+function drawSignatureIntro(t) {
+  drawBackground(t);
+  const p = clamp(t / Math.max(0.1, INTRO_DUR));
+  const logoPop = easeOutBack(clamp(t / 0.55));
+  const titlePop = easeOutBack(clamp((t - 0.22) / 0.55));
+  const exitAlpha = t > INTRO_DUR - 0.28 ? clamp((INTRO_DUR - t) / 0.28) : 1;
+
+  ctx.save();
+  ctx.globalAlpha = exitAlpha;
+
+  // Expanding shockwave ring
+  ctx.beginPath();
+  ctx.arc(W / 2, 680, 110 + easeOutQuart(p) * 340, 0, Math.PI * 2);
+  ctx.strokeStyle = isSketch ? 'rgba(234,88,12,' + (1 - p) * 0.45 + ')' : 'rgba(245,158,11,' + (1 - p) * 0.55 + ')';
+  ctx.lineWidth = 8;
+  ctx.stroke();
+
+  // Animated Clarity60 Prism Logo
+  ctx.save();
+  ctx.translate(W / 2, 680);
+  ctx.scale(logoPop, logoPop);
+  drawPrismLogo(ctx, 0, 0, 220, (1 - easeOutCubic(clamp(t / 0.7))) * -0.45);
+  ctx.restore();
+
+  // Brand Tag Pill
+  ctx.save();
+  ctx.translate(W / 2, 875);
+  ctx.scale(titlePop, titlePop);
+  drawCard(ctx, -260, -34, 520, 68, 34, T.accent, null, 0, true);
+  ctx.font = '900 32px ' + FONT_FAM;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('CLARITY60 TH • รู้ให้ชัดใน 2 นาที', 0, 2);
+  ctx.restore();
+
+  // Episode Title Flash
+  ctx.save();
+  ctx.translate(W / 2, 1080 + (1 - easeOutCubic(clamp((t - 0.25) / 0.5))) * 45);
+  ctx.scale(titlePop, titlePop);
+  ctx.font = '900 68px ' + FONT_FAM;
+  ctx.fillStyle = T.textMain;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const tLines = wrapTextLines(ctx, SPEC.title || 'Clarity60 TH', 920).slice(0, 3);
+  tLines.forEach((ln, idx) => {
+    ctx.fillStyle = idx === 1 ? T.accent : T.textMain;
+    ctx.fillText(ln, 0, (idx - (tLines.length - 1) / 2) * 86);
+  });
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawSignatureOutro(localT) {
+  drawBackground(CONTENT_DUR + INTRO_DUR + localT);
+  const pop = easeOutBack(clamp(localT / 0.55));
+  const ctaPop = easeOutBack(clamp((localT - 0.35) / 0.55));
+
+  // Top Prism Logo spinning gently
+  ctx.save();
+  ctx.translate(W / 2, 340);
+  ctx.scale(pop, pop);
+  drawPrismLogo(ctx, 0, 0, 175, Math.sin(localT * 1.4) * 0.12);
+  ctx.restore();
+
+  // Mascot waving goodbye happily!
+  drawCartoonMascot(ctx, W / 2, 745, 1.15 * pop, localT, 'happy', false);
+
+  // Signature Slogan Card
+  ctx.save();
+  ctx.translate(W / 2, 1140);
+  ctx.scale(pop, pop);
+  drawCard(ctx, -430, -105, 860, 210, 40, T.cardBg, T.accent, 5, true);
+  ctx.font = '900 54px ' + FONT_FAM;
+  ctx.fillStyle = T.textMain;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('เข้าใจชีวิตให้ชัดขึ้นทุกวัน', 0, -28);
+  ctx.font = '800 38px ' + FONT_FAM;
+  ctx.fillStyle = T.accent;
+  ctx.fillText('กดติดตาม @clarity60th ไว้เลยครับ', 0, 42);
+  ctx.restore();
+
+  // Smart Basket / Pinned Comment Pointer (NO uncreated LINE link!)
+  if (SPEC.hasAffiliate !== false) {
+    const bounce = Math.sin(localT * 6) * 8;
+    ctx.save();
+    ctx.translate(W / 2, 1410 + bounce);
+    ctx.scale(ctaPop, ctaPop);
+    drawCard(ctx, -390, -52, 780, 104, 52, T.good, '#FFFFFF', 4, true);
+    ctx.font = '900 34px ' + FONT_FAM;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🛒 พิกัดของแนะนำ อยู่ในตะกร้า / คอมเมนต์ครับ', 0, 2);
+    ctx.restore();
+  }
+}
+
+function drawCinematicVignette() {
+  if (!isSketch) {
+    const vg = ctx.createRadialGradient(W / 2, H / 2, 540, W / 2, H / 2, 1280);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(2,6,18,0.52)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ─── Main Deterministic Frame Renderer (v5.0 Signature Edition) ──────────────
 window.renderFrame = function(globalT, overlayOnly = false) {
   ctx.clearRect(0, 0, W, H);
 
-  // Locate active scene
+  // 1. Signature Brand Intro Bumper
+  if (!overlayOnly && INTRO_DUR > 0 && globalT < INTRO_DUR) {
+    drawSignatureIntro(globalT);
+    drawCinematicVignette();
+    return;
+  }
+
+  // 2. Signature Brand Outro Card
+  const contentT = Math.max(0, globalT - INTRO_DUR);
+  if (!overlayOnly && OUTRO_DUR > 0 && contentT >= CONTENT_DUR) {
+    drawSignatureOutro(contentT - CONTENT_DUR);
+    drawCinematicVignette();
+    return;
+  }
+
+  // 3. Locate active storytelling scene
   let acc = 0;
   let activeIdx = SCENES.length - 1;
   let localT = 0;
   for (let i = 0; i < SCENES.length; i++) {
-    const d = SCENES[i].duration || 8;
-    if (globalT < acc + d || i === SCENES.length - 1) {
+    const d = SCENES[i].duration || 10;
+    if (contentT < acc + d || i === SCENES.length - 1) {
       activeIdx = i;
-      localT = Math.max(0, globalT - acc);
+      localT = Math.max(0, contentT - acc);
       break;
     }
     acc += d;
   }
   const scene = SCENES[activeIdx];
-  const dur = scene.duration || 8;
+  const dur = scene.duration || 10;
 
   if (!overlayOnly) {
     drawBackground(globalT);
-    // Smooth scene entrance/exit alpha
-    const fadeOut = dur - localT < 0.25 ? clamp((dur - localT) / 0.25) : 1;
+    // Cinema Camera Motion: smooth slow push-in + subtle horizontal drift + transition slide
+    const sProg = clamp(localT / Math.max(0.5, dur));
+    const enterSlide = (1 - easeOutQuart(clamp(localT / 0.35))) * 55;
+    const fadeOut = dur - localT < 0.22 ? clamp((dur - localT) / 0.22) : 1;
+    const camScale = 1.0 + 0.035 * sProg;
+    const camPanX = (activeIdx % 2 === 0 ? 1 : -1) * (sProg - 0.5) * 24;
+
     ctx.save();
     ctx.globalAlpha = fadeOut;
+    ctx.translate(W / 2 + camPanX, 580 + enterSlide);
+    ctx.scale(camScale, camScale);
+    ctx.translate(-W / 2, -580);
     renderSceneVisual(scene, localT, dur);
     ctx.restore();
+    drawCinematicVignette();
   }
 
   drawMotionHud(scene, activeIdx, localT, dur, globalT);
