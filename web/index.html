@@ -366,7 +366,7 @@
           <polygon points="32,12 50,45 14,45" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div class="brand-name">Clarity60 Studio <span class="v3-chip">v3.0 CINEMA</span></div>
+      <div class="brand-name">Clarity60 Studio <span class="v3-chip">v4.0 MOTION</span></div>
     </div>
 
     <nav class="nav-tabs">
@@ -390,7 +390,7 @@
   <section id="view-today" class="view active">
     <div class="hero-card">
       <div>
-        <div class="hero-title" id="heroGreeting">สวัสดีครับ — Clarity60 Cinema Studio พร้อมลุย</div>
+        <div class="hero-title" id="heroGreeting">สวัสดีครับ — Clarity60 Motion Studio พร้อมลุย</div>
         <div class="hero-sub" id="heroStatusText">กำลังเชื่อมต่อ Supabase...</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
           <a class="btn btn-sm" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">📘 Meta Business Suite</a>
@@ -647,7 +647,7 @@ function loadCfg() {
 
   const hr = new Date().getHours();
   const greet = hr < 12 ? 'สวัสดีตอนเช้าครับ' : hr < 17 ? 'สวัสดีตอนบ่ายครับ' : 'สวัสดีตอนเย็นครับ';
-  document.getElementById('heroGreeting').textContent = `${greet} — Clarity60 Cinema Studio`;
+  document.getElementById('heroGreeting').textContent = `${greet} — Clarity60 Motion Studio`;
 }
 
 async function supa(path, opts = {}) {
@@ -766,7 +766,9 @@ function platName(p) {
   return { fb: 'Facebook', ig: 'Instagram', tiktok_th: 'TikTok', yt_th: 'YouTube', tiktok_en: 'TikTok EN', yt_en: 'YouTube EN' }[p] || p;
 }
 function sourceLabel(s) {
-  return { hybrid_pixabay_ai: '🎬 Hybrid (Pixabay + AI)', pixabay_hd_video: '🎥 Pixabay HD Video', ai_cinema_art: '🎨 AI Cinema Art', ai_editorial_art: '🎨 AI Magazine Art' }[s] || '✨ Studio Card';
+  return { motion_studio: '🎨 การ์ตูน & โมชัน 24fps',
+        editorial_svg_art: '🎨 ภาพประกอบเวกเตอร์',
+        hybrid_pixabay_ai: '🎬 Hybrid (Pixabay + AI)', pixabay_hd_video: '🎥 Pixabay HD Video', ai_cinema_art: '🎨 AI Cinema Art', ai_editorial_art: '🎨 AI Magazine Art' }[s] || '✨ Studio Card';
 }
 
 function cardHtml(item) {

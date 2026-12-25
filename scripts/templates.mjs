@@ -29,6 +29,89 @@ function getLogoSvg(mode, size = 44) {
 /**
  * Render 4:5 Magazine-Grade Infographic Card (1080 x 1350) with optional bespoke AI Hero Banner
  */
+
+function buildEditorialHeroSvg(mode, layoutStyle) {
+  const isDark = mode === 'dark';
+  const bg1 = isDark ? '#111A3A' : '#FFF1DC';
+  const bg2 = isDark ? '#1D2B58' : '#FFE4C4';
+  const accent = isDark ? '#F59E0B' : '#EA580C';
+  const cyan = isDark ? '#38BDF8' : '#0284C7';
+  const mint = isDark ? '#34D399' : '#059669';
+  const ink = isDark ? '#0F172A' : '#1E293B';
+  const stroke = isDark ? '#FFFFFF' : '#1E293B';
+
+  const artCore = layoutStyle === 'myth_vs_fact'
+    ? `
+      <g transform="translate(260,125)">
+        <rect x="-150" y="-70" width="240" height="140" rx="26" fill="${isDark ? '#2B1528' : '#FFE4E6'}" stroke="#F43F5E" stroke-width="5"/>
+        <circle cx="-85" cy="0" r="34" fill="#F43F5E"/>
+        <path d="M-98 -13 L-72 13 M-72 -13 L-98 13" stroke="#FFF" stroke-width="7" stroke-linecap="round"/>
+        <rect x="-35" y="-22" width="102" height="16" rx="8" fill="#F43F5E" opacity="0.7"/>
+        <rect x="-35" y="10" width="76" height="14" rx="7" fill="#F43F5E" opacity="0.4"/>
+      </g>
+      <circle cx="480" cy="125" r="36" fill="${accent}" stroke="${stroke}" stroke-width="5"/>
+      <text x="480" y="136" text-anchor="middle" font-size="28" font-weight="900" fill="#FFF" font-family="sans-serif">VS</text>
+      <g transform="translate(700,125)">
+        <rect x="-90" y="-70" width="240" height="140" rx="26" fill="${isDark ? '#0D2E2A' : '#DCFCE7'}" stroke="${mint}" stroke-width="5"/>
+        <circle cx="-25" cy="0" r="34" fill="${mint}"/>
+        <path d="M-40 0 L-29 12 L-8 -12" stroke="#FFF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="25" y="-22" width="102" height="16" rx="8" fill="${mint}" opacity="0.8"/>
+        <rect x="25" y="10" width="84" height="14" rx="7" fill="${mint}" opacity="0.45"/>
+      </g>`
+    : layoutStyle === 'timeline'
+    ? `
+      <line x1="160" y1="130" x2="800" y2="130" stroke="${cyan}" stroke-width="8" stroke-dasharray="16 12" stroke-linecap="round"/>
+      <g transform="translate(220,130)">
+        <circle r="44" fill="${cyan}" stroke="${stroke}" stroke-width="5"/>
+        <text y="12" text-anchor="middle" font-size="34" font-weight="900" fill="#FFF" font-family="sans-serif">1</text>
+      </g>
+      <g transform="translate(480,130)">
+        <circle r="54" fill="${accent}" stroke="${stroke}" stroke-width="5"/>
+        <text y="13" text-anchor="middle" font-size="38" font-weight="900" fill="#FFF" font-family="sans-serif">2</text>
+      </g>
+      <g transform="translate(740,130)">
+        <circle r="44" fill="${mint}" stroke="${stroke}" stroke-width="5"/>
+        <path d="M-16 0 L-4 14 L18 -14" stroke="#FFF" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`
+    : `
+      <!-- Cute Mascot + Glowing Brain & Lightbulb Editorial Art -->
+      <g transform="translate(290,140)">
+        <circle cx="0" cy="-12" r="56" fill="#FDE0C1" stroke="${ink}" stroke-width="5"/>
+        <path d="M-56 -24 A58 58 0 0 1 56 -24 Q20 -58 -12 -46 Q-36 -58 -56 -24 Z" fill="#1E293B"/>
+        <circle cx="-20" cy="-12" r="7" fill="#1E293B"/><circle cx="20" cy="-12" r="7" fill="#1E293B"/>
+        <path d="M-14 10 Q0 24 14 10" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M-52 88 Q-54 36 0 36 Q54 36 52 88 Z" fill="${cyan}" stroke="${ink}" stroke-width="5"/>
+      </g>
+      <g transform="translate(530,122)">
+        <circle r="72" fill="${accent}" opacity="0.22"/>
+        <circle r="46" fill="#FEF08A" stroke="${ink}" stroke-width="5"/>
+        <rect x="-18" y="42" width="36" height="20" rx="7" fill="#94A3B8" stroke="${ink}" stroke-width="4"/>
+        <path d="M-14 26 L-8 -6 L0 6 L8 -6 L14 26" stroke="#EA580C" stroke-width="5" fill="none" stroke-linejoin="round"/>
+        <line x1="0" y1="-64" x2="0" y2="-84" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="-58" y1="-34" x2="-74" y2="-46" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="58" y1="-34" x2="74" y2="-46" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(745,130)">
+        <rect x="-78" y="18" width="36" height="58" rx="10" fill="${cyan}" stroke="${ink}" stroke-width="4"/>
+        <rect x="-24" y="-12" width="36" height="88" rx="10" fill="#A78BFA" stroke="${ink}" stroke-width="4"/>
+        <rect x="30" y="-48" width="36" height="124" rx="10" fill="${mint}" stroke="${ink}" stroke-width="4"/>
+      </g>`;
+
+  return `<svg viewBox="0 0 960 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg1}"/>
+        <stop offset="100%" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="960" height="240" fill="url(#hg)"/>
+    <circle cx="95" cy="48" r="18" fill="${accent}" opacity="0.25"/>
+    <circle cx="875" cy="52" r="24" fill="${cyan}" opacity="0.25"/>
+    <circle cx="845" cy="195" r="14" fill="${mint}" opacity="0.35"/>
+    ${artCore}
+  </svg>`;
+}
+
 export function renderInfographicHtml({
   mode = 'dark',
   layoutStyle = 'editorial',
@@ -48,7 +131,7 @@ export function renderInfographicHtml({
   const accent = isDark ? '#F59E0B' : '#EA580C';
   const cardBg = isDark ? 'rgba(15,23,42,0.82)' : '#FFFFFF';
   const cardBorder = isDark ? 'rgba(245,158,11,0.28)' : '#18181B';
-  const hasHero = Boolean(heroImageDataUrl);
+  const hasHero = true; // Always show either AI artwork OR rich custom vector editorial illustration!
 
   let bodyMarkup = '';
   if (layoutStyle === 'myth_vs_fact') {
@@ -207,7 +290,7 @@ export function renderInfographicHtml({
       <div class="brand">${getLogoSvg(mode, 40)} <div>${escapeHtml(brandLabel.replace('60', ''))}<span>60</span></div></div>
       <div class="badge">${escapeHtml(badge || '60-SEC INSIGHT')}</div>
     </div>
-    ${hasHero ? `<div class="hero-art"><img src="${heroImageDataUrl}" alt="Editorial Artwork" /></div>` : ''}
+    ${heroImageDataUrl ? `<div class="hero-art"><img src="${heroImageDataUrl}" alt="Editorial Artwork" /></div>` : `<div class="hero-art">${buildEditorialHeroSvg(mode, layoutStyle)}</div>`}
     <div class="headline">${escapeHtml(headline)}</div>
     <div class="accent-line"></div>
     <div class="subtitle">${escapeHtml(subtitle || '')}</div>
