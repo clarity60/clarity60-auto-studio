@@ -1,13 +1,7 @@
 /**
- * Clarity60 Auto-Studio v2.0 Pro — Multi-Layout Visual Template Engine
- * Visual Modes:
- *   1) 'dark'   -> Dark-Mode Editorial (#0B0F17 + #F59E0B Amber Gold) for Science / Brain / How Things Work
- *   2) 'sketch' -> Minimalist Sketch / Whiteboard (#F7F4EE Warm Paper + #EA580C Burnt Orange) for Psychology / Habits / Finance
- *
- * Infographic Layouts (4:5, 1080x1350):
- *   - 'editorial'    : 3-point numbered editorial cards
- *   - 'myth_vs_fact' : High-contrast Myth (✕) vs Fact (✓) viral save/share comparison
- *   - 'timeline'     : Connected 3-step vertical spine process
+ * Clarity60 Auto-Studio v3.0 Cinema Pro — Editorial Overlay & Magazine Infographic Templates
+ * - Infographics (4:5, 1080x1350): Embeds bespoke AI editorial hero artwork + 3 layouts ('editorial' | 'myth_vs_fact' | 'timeline')
+ * - Cinema Video Overlays (9:16, 1080x1920): Transparent PNG composited directly over REAL HD B-Roll video or AI Cinema Artwork!
  */
 
 function escapeHtml(str = '') {
@@ -19,7 +13,7 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
-function getLogoSvg(mode, size = 46) {
+function getLogoSvg(mode, size = 44) {
   const strokeMain = mode === 'dark' ? '#FFFFFF' : '#18181B';
   const accent = mode === 'dark' ? '#F59E0B' : '#EA580C';
   return `
@@ -32,27 +26,8 @@ function getLogoSvg(mode, size = 46) {
   `;
 }
 
-function getSceneIconSvg(iconName, mode, size = 128) {
-  const accent = mode === 'dark' ? '#F59E0B' : '#EA580C';
-  const stroke = mode === 'dark' ? '#E2E8F0' : '#18181B';
-  const icons = {
-    brain: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M24 14c-6 0-10 4-10 10 0 2 .6 3.8 1.6 5.2C13.4 31 12 33.8 12 37c0 6 4.5 10.5 10.5 10.5H28V14h-4z" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/><path d="M40 14c6 0 10 4 10 10 0 2-.6 3.8-1.6 5.2 2.2 1.8 3.6 4.6 3.6 7.8 0 6-4.5 10.5-10.5 10.5H36V14h4z" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/><path d="M22 26c3 0 5 2 5 5M42 26c-3 0-5 2-5 5M20 38c3 0 6-1.5 7-4M44 38c-3 0-6-1.5-7-4" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-    clock: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" stroke="${stroke}" stroke-width="2.8"/><circle cx="32" cy="34" r="16" stroke="${accent}" stroke-width="2" stroke-dasharray="4 4"/><path d="M32 22v12l8 5" stroke="${accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 9h12M32 9v4" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/></svg>`,
-    spark: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M32 8l5.5 16.5L54 30l-16.5 5.5L32 52l-5.5-16.5L10 30l16.5-5.5L32 8z" stroke="${accent}" stroke-width="2.8" stroke-linejoin="round"/><circle cx="32" cy="30" r="5" fill="${stroke}"/></svg>`,
-    chart: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M12 50h40" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/><rect x="16" y="34" width="8" height="16" rx="2" stroke="${stroke}" stroke-width="2.5"/><rect x="28" y="24" width="8" height="26" rx="2" stroke="${stroke}" stroke-width="2.5"/><rect x="40" y="14" width="8" height="36" rx="2" stroke="${accent}" stroke-width="2.8"/><path d="M16 26l12-8 14-8" stroke="${accent}" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-    check: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="${accent}" stroke-width="2.8"/><path d="M22 33l7 7 14-16" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    globe: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="${stroke}" stroke-width="2.8"/><ellipse cx="32" cy="32" rx="10" ry="22" stroke="${accent}" stroke-width="2.4"/><path d="M11 26h42M11 38h42" stroke="${stroke}" stroke-width="2"/></svg>`,
-    heart: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M32 52S12 39.5 12 24.5C12 17.6 17.4 12 24 12c3.8 0 7.2 1.9 8 4.8.8-2.9 4.2-4.8 8-4.8 6.6 0 12 5.6 12 12.5C52 39.5 32 52 32 52z" stroke="${accent}" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 30h6l3-6 4 11 3-5h8" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    bolt: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><polygon points="35,8 14,36 31,36 28,56 50,27 33,27" stroke="${accent}" stroke-width="2.8" stroke-linejoin="round"/><circle cx="32" cy="32" r="24" stroke="${stroke}" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.5"/></svg>`,
-    shield: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M32 10l18 7v14c0 12-7.5 19.5-18 23-10.5-3.5-18-11-18-23V17l18-7z" stroke="${stroke}" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 32l5 5 11-11" stroke="${accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    coin: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="${accent}" stroke-width="2.8"/><circle cx="32" cy="32" r="16" stroke="${stroke}" stroke-width="1.8" stroke-dasharray="4 4"/><path d="M32 20v24M37 25c0-2.5-2.2-4-5-4s-5 1.5-5 4 2.2 3.8 5 4.5 5 2 5 4.5-2.2 4-5 4-5-1.5-5-4" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-  };
-  return icons[iconName] || icons.spark;
-}
-
 /**
- * Render 4:5 Infographic Image Card (1080 x 1350) for Facebook & Instagram
- * Supports layoutStyle: 'editorial' | 'myth_vs_fact' | 'timeline'
+ * Render 4:5 Magazine-Grade Infographic Card (1080 x 1350) with optional bespoke AI Hero Banner
  */
 export function renderInfographicHtml({
   mode = 'dark',
@@ -62,25 +37,26 @@ export function renderInfographicHtml({
   subtitle,
   points = [],
   takeaway,
+  heroImageDataUrl = '',
   brandLabel = 'Clarity60 TH',
 }) {
   const isDark = mode === 'dark';
-  const bg = isDark ? '#080C14' : '#F7F4EE';
-  const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(24,24,27,0.05)';
+  const bg = isDark ? '#090D16' : '#FAF7F2';
+  const gridColor = isDark ? 'rgba(255,255,255,0.035)' : 'rgba(24,24,27,0.045)';
   const textMain = isDark ? '#F8FAFC' : '#18181B';
   const textSub = isDark ? '#94A3B8' : '#52525B';
   const accent = isDark ? '#F59E0B' : '#EA580C';
-  const cardBg = isDark ? 'rgba(15,23,42,0.78)' : '#FFFFFF';
+  const cardBg = isDark ? 'rgba(15,23,42,0.82)' : '#FFFFFF';
   const cardBorder = isDark ? 'rgba(245,158,11,0.28)' : '#18181B';
+  const hasHero = Boolean(heroImageDataUrl);
 
   let bodyMarkup = '';
-
   if (layoutStyle === 'myth_vs_fact') {
     const p1 = points[0] || { title: 'ความเชื่อที่พบบ่อย', desc: '' };
     const p2 = points[1] || { title: 'ความจริงทางวิทยาศาสตร์', desc: '' };
     const p3 = points[2] || { title: 'วิธีปรับใช้ทันที', desc: '' };
     bodyMarkup = `
-      <div class="mvf-grid">
+      <div class="stack">
         <div class="mvf-card mvf-myth">
           <div class="mvf-tag myth-tag">✕ ความเชื่อที่ผิด (MYTH)</div>
           <div class="point-title">${escapeHtml(p1.title)}</div>
@@ -115,11 +91,11 @@ export function renderInfographicHtml({
     `;
   } else {
     bodyMarkup = `
-      <div class="points">
+      <div class="stack">
         ${points.slice(0, 3).map((pt, idx) => `
           <div class="point-card">
             <div class="point-num">0${idx + 1}</div>
-            <div class="point-body">
+            <div>
               <div class="point-title">${escapeHtml(pt.title || '')}</div>
               <div class="point-desc">${escapeHtml(pt.desc || '')}</div>
             </div>
@@ -136,114 +112,105 @@ export function renderInfographicHtml({
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    width: 1080px;
-    height: 1350px;
+    width: 1080px; height: 1350px;
     background-color: ${bg};
     background-image:
-      ${isDark ? 'radial-gradient(circle at 82% 14%, rgba(245,158,11,0.14), transparent 46%), radial-gradient(circle at 12% 88%, rgba(56,189,248,0.08), transparent 45%),' : ''}
+      ${isDark ? 'radial-gradient(circle at 84% 12%, rgba(245,158,11,0.16), transparent 45%),' : ''}
       linear-gradient(${gridColor} 1px, transparent 1px),
       linear-gradient(90deg, ${gridColor} 1px, transparent 1px);
-    background-size: ${isDark ? '100% 100%, 100% 100%, 48px 48px, 48px 48px' : '48px 48px, 48px 48px'};
+    background-size: ${isDark ? '100% 100%, 48px 48px, 48px 48px' : '48px 48px, 48px 48px'};
     color: ${textMain};
     font-family: 'Noto Sans Thai', 'Noto Sans', 'Loma', sans-serif;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 60px 66px;
-    overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 58px; overflow: hidden;
   }
-  .top-bar { display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; }
   .brand span { color: ${accent}; }
   .badge {
-    padding: 10px 22px; border-radius: 999px; border: 2px solid ${accent};
-    color: ${accent}; font-size: 21px; font-weight: 800;
+    padding: 8px 20px; border-radius: 999px; border: 2px solid ${accent};
+    color: ${accent}; font-size: 20px; font-weight: 800;
     background: ${isDark ? 'rgba(245,158,11,0.12)' : 'rgba(234,88,12,0.08)'};
   }
-  .hero { margin-top: 24px; }
-  .headline { font-size: 60px; font-weight: 900; line-height: 1.2; letter-spacing: -0.02em; color: ${textMain}; }
-  .accent-line { width: 112px; height: 7px; background: ${accent}; border-radius: 99px; margin: 20px 0 16px; }
-  .subtitle { font-size: 28px; line-height: 1.45; color: ${textSub}; font-weight: 500; }
+  .hero-art {
+    width: 100%; height: 245px; border-radius: 22px; overflow: hidden;
+    margin-bottom: 18px; position: relative;
+    border: ${isDark ? '1.5px solid rgba(255,255,255,0.14)' : '2.5px solid #18181B'};
+    ${isDark ? 'box-shadow: 0 18px 40px rgba(0,0,0,0.45);' : 'box-shadow: 6px 6px 0px #18181B;'}
+  }
+  .hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .headline { font-size: ${hasHero ? '48px' : '58px'}; font-weight: 900; line-height: 1.18; color: ${textMain}; }
+  .accent-line { width: 96px; height: 6px; background: ${accent}; border-radius: 99px; margin: 14px 0 12px; }
+  .subtitle { font-size: ${hasHero ? '24px' : '28px'}; line-height: 1.42; color: ${textSub}; font-weight: 500; }
 
-  .points, .mvf-grid { display: flex; flex-direction: column; gap: 20px; margin: 24px 0; }
+  .stack { display: flex; flex-direction: column; gap: ${hasHero ? '14px' : '20px'}; margin: 16px 0; }
   .point-card {
-    display: flex; align-items: flex-start; gap: 24px;
+    display: flex; align-items: flex-start; gap: 20px;
     background: ${cardBg};
     border: ${isDark ? '1.5px' : '2.5px'} solid ${cardBorder};
-    border-radius: ${isDark ? '24px' : '18px'};
-    padding: 25px 30px;
-    ${isDark ? 'box-shadow: 0 12px 32px rgba(0,0,0,0.35);' : 'box-shadow: 6px 6px 0px #18181B;'}
+    border-radius: ${isDark ? '20px' : '16px'};
+    padding: ${hasHero ? '18px 24px' : '24px 28px'};
+    ${isDark ? '' : 'box-shadow: 5px 5px 0px #18181B;'}
   }
-  .point-num { font-size: 34px; font-weight: 900; color: ${accent}; min-width: 54px; line-height: 1.2; }
-  .point-title { font-size: 31px; font-weight: 800; color: ${textMain}; margin-bottom: 6px; line-height: 1.3; }
-  .point-desc { font-size: 25px; color: ${textSub}; line-height: 1.45; }
+  .point-num { font-size: 30px; font-weight: 900; color: ${accent}; min-width: 48px; }
+  .point-title { font-size: ${hasHero ? '26px' : '30px'}; font-weight: 800; color: ${textMain}; margin-bottom: 4px; line-height: 1.28; }
+  .point-desc { font-size: ${hasHero ? '22px' : '25px'}; color: ${textSub}; line-height: 1.42; }
 
-  /* Myth vs Fact Layout */
   .mvf-card {
-    background: ${cardBg};
-    border-radius: ${isDark ? '22px' : '18px'};
-    padding: 22px 28px;
+    background: ${cardBg}; border-radius: 18px; padding: ${hasHero ? '16px 22px' : '22px 26px'};
     border-left: 8px solid ${accent};
     border-top: ${isDark ? '1.5px' : '2.5px'} solid ${isDark ? 'rgba(255,255,255,0.1)' : '#18181B'};
     border-right: ${isDark ? '1.5px' : '2.5px'} solid ${isDark ? 'rgba(255,255,255,0.1)' : '#18181B'};
     border-bottom: ${isDark ? '1.5px' : '2.5px'} solid ${isDark ? 'rgba(255,255,255,0.1)' : '#18181B'};
-    ${isDark ? '' : 'box-shadow: 6px 6px 0px #18181B;'}
+    ${isDark ? '' : 'box-shadow: 5px 5px 0px #18181B;'}
   }
   .mvf-myth { border-left-color: #EF4444; }
   .mvf-fact { border-left-color: #10B981; }
   .mvf-action { border-left-color: ${accent}; }
-  .mvf-tag { font-size: 20px; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .mvf-tag { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
   .myth-tag { color: #EF4444; }
   .fact-tag { color: #10B981; }
   .action-tag { color: ${accent}; }
 
-  /* Timeline Layout */
-  .timeline-wrap { position: relative; display: flex; flex-direction: column; gap: 22px; margin: 24px 0; }
-  .timeline-line {
-    position: absolute; left: 29px; top: 34px; bottom: 34px; width: 4px;
-    background: ${isDark ? 'rgba(245,158,11,0.35)' : 'rgba(234,88,12,0.35)'};
-    border-radius: 4px;
-  }
-  .timeline-row { display: flex; align-items: flex-start; gap: 22px; position: relative; z-index: 1; }
+  .timeline-wrap { position: relative; display: flex; flex-direction: column; gap: ${hasHero ? '14px' : '20px'}; margin: 16px 0; }
+  .timeline-line { position: absolute; left: 26px; top: 30px; bottom: 30px; width: 4px; background: ${accent}; opacity: 0.35; }
+  .timeline-row { display: flex; align-items: flex-start; gap: 18px; position: relative; z-index: 1; }
   .timeline-dot {
-    width: 62px; height: 62px; min-width: 62px; border-radius: 50%;
-    background: ${accent}; color: ${isDark ? '#080C14' : '#FFFFFF'};
+    width: 54px; height: 54px; min-width: 54px; border-radius: 50%;
+    background: ${accent}; color: ${isDark ? '#090D16' : '#FFFFFF'};
     display: flex; align-items: center; justify-content: center;
-    font-size: 30px; font-weight: 900;
-    box-shadow: 0 0 0 8px ${bg};
+    font-size: 26px; font-weight: 900; box-shadow: 0 0 0 6px ${bg};
   }
   .timeline-card {
     flex: 1; background: ${cardBg};
     border: ${isDark ? '1.5px' : '2.5px'} solid ${cardBorder};
-    border-radius: 20px; padding: 22px 26px;
+    border-radius: 18px; padding: ${hasHero ? '16px 22px' : '22px 26px'};
     ${isDark ? '' : 'box-shadow: 5px 5px 0px #18181B;'}
   }
 
   .takeaway {
-    background: ${accent};
-    color: ${isDark ? '#080C14' : '#FFFFFF'};
-    border-radius: 20px; padding: 22px 28px;
-    font-size: 27px; font-weight: 800; line-height: 1.4; text-align: center;
+    background: ${accent}; color: ${isDark ? '#090D16' : '#FFFFFF'};
+    border-radius: 18px; padding: 18px 26px;
+    font-size: 25px; font-weight: 800; line-height: 1.38; text-align: center;
   }
   .footer {
     display: flex; justify-content: space-between; align-items: center;
-    padding-top: 18px;
+    padding-top: 14px; margin-top: 12px;
     border-top: 1.5px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(24,24,27,0.15)'};
-    font-size: 22px; color: ${textSub}; font-weight: 600;
+    font-size: 21px; color: ${textSub}; font-weight: 600;
   }
 </style>
 </head>
 <body>
   <div>
     <div class="top-bar">
-      <div class="brand">${getLogoSvg(mode)} <div>${escapeHtml(brandLabel.replace('60', ''))}<span>60</span></div></div>
+      <div class="brand">${getLogoSvg(mode, 40)} <div>${escapeHtml(brandLabel.replace('60', ''))}<span>60</span></div></div>
       <div class="badge">${escapeHtml(badge || '60-SEC INSIGHT')}</div>
     </div>
-    <div class="hero">
-      <div class="headline">${escapeHtml(headline)}</div>
-      <div class="accent-line"></div>
-      <div class="subtitle">${escapeHtml(subtitle || '')}</div>
-    </div>
+    ${hasHero ? `<div class="hero-art"><img src="${heroImageDataUrl}" alt="Editorial Artwork" /></div>` : ''}
+    <div class="headline">${escapeHtml(headline)}</div>
+    <div class="accent-line"></div>
+    <div class="subtitle">${escapeHtml(subtitle || '')}</div>
   </div>
   ${bodyMarkup}
   <div>
@@ -258,32 +225,30 @@ export function renderInfographicHtml({
 }
 
 /**
- * Render 9:16 Video Scene Slide (1080 x 1920) — v2.0 Pro Retention Design
- * Bottom 510px kept clear for burned-in synced subtitles + TikTok/Reels/Shorts UI safe zone.
+ * Render TRANSPARENT 9:16 Cinema Documentary Overlay (1080 x 1920)
+ * Composited ON TOP of real HD Pexels moving video OR bespoke AI Cinema Artwork!
+ * Center of frame stays wide open so real visuals shine through with Netflix/Vox polish.
  */
-export function renderVideoSlideHtml({
+export function renderCinemaOverlayHtml({
   mode = 'dark',
   lang = 'th',
   sceneIndex = 0,
-  totalScenes = 5,
+  totalScenes = 7,
   kicker = '',
   heading = '',
-  body = '',
   metric = '',
-  icon = 'spark',
+  body = '',
   brandHandle = '@clarity60th',
+  isSolidFallback = false,
 }) {
-  const isDark = mode === 'dark';
-  const bg = isDark ? '#080C14' : '#F7F4EE';
-  const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(24,24,27,0.05)';
-  const textMain = isDark ? '#F8FAFC' : '#18181B';
-  const textSub = isDark ? '#CBD5E1' : '#3F3F46';
-  const accent = isDark ? '#F59E0B' : '#EA580C';
-  const cardBg = isDark ? 'rgba(15, 23, 42, 0.84)' : '#FFFFFF';
-  const cardBorder = isDark ? 'rgba(245, 158, 11, 0.45)' : '#18181B';
+  const accent = mode === 'dark' ? '#F59E0B' : '#FB923C';
   const progressPct = Math.round(((sceneIndex + 1) / Math.max(totalScenes, 1)) * 100);
   const isHook = sceneIndex === 0;
   const isOutro = sceneIndex === totalScenes - 1;
+
+  const bgCss = isSolidFallback
+    ? `background: radial-gradient(circle at 50% 30%, #1E293B 0%, #090D16 70%);`
+    : `background: linear-gradient(180deg, rgba(6,10,18,0.82) 0%, rgba(6,10,18,0.28) 24%, rgba(6,10,18,0.06) 46%, rgba(6,10,18,0.38) 68%, rgba(6,10,18,0.88) 100%);`;
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -291,103 +256,98 @@ export function renderVideoSlideHtml({
 <meta charset="UTF-8" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
   body {
-    width: 1080px;
-    height: 1920px;
-    background-color: ${bg};
-    background-image:
-      ${isDark ? 'radial-gradient(circle at 50% 28%, rgba(245,158,11,0.18), transparent 54%), radial-gradient(circle at 80% 72%, rgba(56,189,248,0.08), transparent 46%),' : ''}
-      linear-gradient(${gridColor} 1px, transparent 1px),
-      linear-gradient(90deg, ${gridColor} 1px, transparent 1px);
-    background-size: ${isDark ? '100% 100%, 100% 100%, 54px 54px, 54px 54px' : '54px 54px, 54px 54px'};
-    color: ${textMain};
+    ${bgCss}
+    color: #F8FAFC;
     font-family: 'Noto Sans Thai', 'Noto Sans', 'Loma', sans-serif;
-    padding: 92px 74px 520px 74px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
+    padding: 86px 68px 470px 68px;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-  .header { display: flex; align-items: center; justify-content: space-between; }
-  .brand-pill { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 800; }
-  .step-pill {
-    font-size: 24px; font-weight: 800; color: ${accent};
-    border: 2px solid ${accent}; padding: 8px 22px; border-radius: 999px;
-    background: ${isDark ? 'rgba(245,158,11,0.1)' : 'rgba(234,88,12,0.08)'};
+  .top-hud { display: flex; flex-direction: column; gap: 18px; }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; }
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: rgba(9, 13, 22, 0.65); border: 1.5px solid rgba(255,255,255,0.18);
+    padding: 10px 22px; border-radius: 999px;
+    font-size: 26px; font-weight: 800; color: #FFFFFF;
+  }
+  .step-chip {
+    font-size: 22px; font-weight: 800; color: ${accent};
+    background: rgba(9, 13, 22, 0.72); border: 1.5px solid ${accent};
+    padding: 10px 22px; border-radius: 999px;
   }
   .progress-track {
-    width: 100%; height: 10px;
-    background: ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(24,24,27,0.12)'};
-    border-radius: 99px; margin-top: 24px; overflow: hidden;
+    width: 100%; height: 8px; background: rgba(255,255,255,0.22);
+    border-radius: 99px; overflow: hidden;
   }
   .progress-fill {
     width: ${progressPct}%; height: 100%;
-    background: linear-gradient(90deg, ${accent}, ${isDark ? '#FDE047' : '#FB923C'});
+    background: linear-gradient(90deg, ${accent}, #FDE047);
     border-radius: 99px;
   }
-  .center-stage {
-    display: flex; flex-direction: column; align-items: center; text-align: center;
-    margin-top: 32px;
+
+  .story-box {
+    display: flex; flex-direction: column;
+    align-items: ${isHook || isOutro ? 'center' : 'flex-start'};
+    text-align: ${isHook || isOutro ? 'center' : 'left'};
+    gap: 18px;
+    margin-bottom: 24px;
   }
-  .icon-box {
-    width: 214px; height: 214px;
-    border-radius: ${isDark ? '44px' : '32px'};
-    background: ${cardBg};
-    border: ${isDark ? '2px' : '3px'} solid ${cardBorder};
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 40px;
-    ${isDark ? 'box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 36px rgba(245,158,11,0.14);' : 'box-shadow: 10px 10px 0px #18181B;'}
-  }
-  .kicker {
+  .kicker-pill {
     display: inline-block;
-    font-size: 26px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-    color: ${accent};
-    margin-bottom: 18px;
+    background: ${accent}; color: #090D16;
+    font-size: 22px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 8px 20px; border-radius: 10px;
   }
-  .heading {
-    font-size: ${isHook ? '72px' : '64px'};
-    font-weight: 900; line-height: 1.2; color: ${textMain};
-    max-width: 910px; margin-bottom: 26px;
+  .headline {
+    font-size: ${isHook ? '70px' : '56px'};
+    font-weight: 900; line-height: 1.18; color: #FFFFFF;
+    text-shadow: 0 6px 28px rgba(0,0,0,0.85), 0 2px 6px rgba(0,0,0,0.95);
+    max-width: 940px;
   }
-  .metric-badge {
-    display: inline-block; background: ${accent};
-    color: ${isDark ? '#080C14' : '#FFFFFF'};
+  .metric-pop {
+    display: inline-block;
+    background: rgba(9, 13, 22, 0.82);
+    border: 2.5px solid ${accent};
+    color: #FDE047;
     font-size: 40px; font-weight: 900;
-    padding: 14px 36px; border-radius: 18px; margin-bottom: 26px;
+    padding: 12px 30px; border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.55);
   }
-  .body-card {
-    background: ${isOutro ? accent : cardBg};
-    border: ${isDark ? '1.5px' : '2.5px'} solid ${isOutro ? accent : cardBorder};
-    border-radius: 26px; padding: 32px 38px;
-    width: 100%; max-width: 900px;
-    font-size: 35px; font-weight: ${isOutro ? '800' : '600'}; line-height: 1.5;
-    color: ${isOutro ? (isDark ? '#080C14' : '#FFFFFF') : textSub};
-    ${isDark ? 'box-shadow: 0 18px 44px rgba(0,0,0,0.45);' : 'box-shadow: 8px 8px 0px #18181B;'}
+  .glass-caption {
+    background: rgba(9, 13, 22, 0.72);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-left: 6px solid ${accent};
+    border-radius: 20px;
+    padding: 22px 28px;
+    font-size: 32px; font-weight: 600; line-height: 1.44; color: #F1F5F9;
+    max-width: 920px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.5);
   }
   .cta-pill {
-    margin-top: 28px;
-    font-size: 24px; font-weight: 700; color: ${accent};
-    padding: 10px 24px; border-radius: 999px;
-    border: 1.5px solid ${accent};
-    background: ${isDark ? 'rgba(245,158,11,0.1)' : 'rgba(234,88,12,0.08)'};
+    margin-top: 8px;
+    background: ${accent}; color: #090D16;
+    font-size: 26px; font-weight: 900;
+    padding: 14px 32px; border-radius: 999px;
+    box-shadow: 0 12px 30px rgba(245,158,11,0.4);
   }
 </style>
 </head>
 <body>
-  <div>
-    <div class="header">
-      <div class="brand-pill">${getLogoSvg(mode)} <span>${escapeHtml(brandHandle)}</span></div>
-      <div class="step-pill">0${sceneIndex + 1} / 0${totalScenes}</div>
+  <div class="top-hud">
+    <div class="hud-row">
+      <div class="brand-chip">${getLogoSvg('dark', 34)} <span>${escapeHtml(brandHandle)}</span></div>
+      <div class="step-chip">0${sceneIndex + 1} / 0${totalScenes}</div>
     </div>
     <div class="progress-track"><div class="progress-fill"></div></div>
   </div>
 
-  <div class="center-stage">
-    <div class="icon-box">${getSceneIconSvg(icon, mode)}</div>
-    ${kicker ? `<div class="kicker">${escapeHtml(kicker)}</div>` : ''}
-    <div class="heading">${escapeHtml(heading)}</div>
-    ${metric ? `<div class="metric-badge">${escapeHtml(metric)}</div>` : ''}
-    ${body ? `<div class="body-card">${escapeHtml(body)}</div>` : ''}
+  <div class="story-box">
+    ${kicker ? `<div class="kicker-pill">${escapeHtml(kicker)}</div>` : ''}
+    ${heading ? `<div class="headline">${escapeHtml(heading)}</div>` : ''}
+    ${metric ? `<div class="metric-pop">${escapeHtml(metric)}</div>` : ''}
+    ${body ? `<div class="glass-caption">${escapeHtml(body)}</div>` : ''}
     ${isOutro ? `<div class="cta-pill">${lang === 'th' ? 'กดบันทึกไว้ดูซ้ำ • ติดตาม ' + escapeHtml(brandHandle) : 'Save & Follow ' + escapeHtml(brandHandle)}</div>` : ''}
   </div>
 </body>
