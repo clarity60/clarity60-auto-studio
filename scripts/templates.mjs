@@ -298,10 +298,13 @@ export function renderInfographicHtml({
   ${bodyMarkup}
   <div>
     <div class="takeaway">${escapeHtml(takeaway || '')}</div>
-    <div class="footer">
-      <div>เซฟเก็บไว้ใช้วันนี้ • Save for later</div>
-      <div>@clarity60th</div>
-    </div>
+    
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:2px solid rgba(148,163,184,0.22);font-size:20px;font-weight:800;">
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1877F2;color:#FFF;font-size:18px;font-weight:900;">f</span><span>Clarity60 TH</span></div>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF);color:#FFF;font-size:15px;font-weight:900;">IG</span><span>@clarity60th</span></div>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0F172A;border:2px solid #25F4EE;color:#FFF;font-size:16px;font-weight:900;">♪</span><span>@clarity60th</span></div>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:34px;height:24px;border-radius:6px;background:#FF0000;color:#FFF;font-size:13px;font-weight:900;">▶</span><span>Clarity60 TH</span></div>
+</div>
   </div>
 </body>
 </html>`;
@@ -542,7 +545,13 @@ export function renderVideoCoverHtml({
       ${hookLine ? `<div class="hook-sub">${escapeHtml(hookLine)}</div>` : ''}
     </div>
   </div>
-  <div class="bottom-cta">กดดูให้จบ • @clarity60th</div>
+  <div class="bottom-cta" style="font-size:24px;">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:0;padding-top:14px;border-top:2px solid rgba(148,163,184,0.22);font-size:20px;font-weight:800;">
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1877F2;color:#FFF;font-size:18px;font-weight:900;">f</span><span>Clarity60 TH</span></div>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF);color:#FFF;font-size:15px;font-weight:900;">IG</span><span>@clarity60th</span></div>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0F172A;border:2px solid #25F4EE;color:#FFF;font-size:16px;font-weight:900;">♪</span><span>@clarity60th</span></div>
+  <div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-grid;place-items:center;width:34px;height:24px;border-radius:6px;background:#FF0000;color:#FFF;font-size:13px;font-weight:900;">▶</span><span>Clarity60 TH</span></div>
+</div></div>
 </body>
 </html>`;
 }

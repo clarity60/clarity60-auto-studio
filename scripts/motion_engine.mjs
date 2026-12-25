@@ -1373,48 +1373,114 @@ function drawSignatureIntro(t) {
   ctx.restore();
 }
 
+function drawSocialIcon(c, kind, cx, cy, r) {
+  c.save();
+  c.translate(cx, cy);
+  if (kind === 'fb') {
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fillStyle = '#1877F2'; c.fill();
+    c.font = '900 ' + Math.round(r * 1.45) + 'px sans-serif';
+    c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('f', 1, 3);
+  } else if (kind === 'ig') {
+    const ig = c.createLinearGradient(-r, r, r, -r);
+    ig.addColorStop(0, '#F58529'); ig.addColorStop(0.5, '#DD2A7B'); ig.addColorStop(1, '#8134AF');
+    roundRectPath(c, -r, -r, r * 2, r * 2, r * 0.55);
+    c.fillStyle = ig; c.fill();
+    c.strokeStyle = '#FFFFFF'; c.lineWidth = Math.max(3, r * 0.14);
+    roundRectPath(c, -r * 0.56, -r * 0.56, r * 1.12, r * 1.12, r * 0.3); c.stroke();
+    c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(r * 0.35, -r * 0.35, r * 0.08, 0, Math.PI * 2); c.fillStyle = '#FFFFFF'; c.fill();
+  } else if (kind === 'tt') {
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fillStyle = '#0F172A'; c.fill();
+    c.lineWidth = 3; c.strokeStyle = '#25F4EE'; c.stroke();
+    c.font = '900 ' + Math.round(r * 1.2) + 'px sans-serif';
+    c.fillStyle = '#FE2C55'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('♪', 2, 2);
+    c.fillStyle = '#FFFFFF';
+    c.fillText('♪', -1, 0);
+  } else if (kind === 'yt') {
+    roundRectPath(c, -r * 1.15, -r * 0.82, r * 2.3, r * 1.64, r * 0.42);
+    c.fillStyle = '#FF0000'; c.fill();
+    c.beginPath();
+    c.moveTo(-r * 0.32, -r * 0.38);
+    c.lineTo(r * 0.45, 0);
+    c.lineTo(-r * 0.32, r * 0.38);
+    c.closePath();
+    c.fillStyle = '#FFFFFF'; c.fill();
+  }
+  c.restore();
+}
+
 function drawSignatureOutro(localT) {
   drawBackground(CONTENT_DUR + INTRO_DUR + localT);
-  const pop = easeOutBack(clamp(localT / 0.55));
-  const ctaPop = easeOutBack(clamp((localT - 0.35) / 0.55));
+  const pop = easeOutBack(clamp(localT / 0.5));
 
-  // Top Prism Logo spinning gently
+  // Top Prism Logo + Friendly Mascot
   ctx.save();
-  ctx.translate(W / 2, 340);
+  ctx.translate(W / 2, 250);
   ctx.scale(pop, pop);
-  drawPrismLogo(ctx, 0, 0, 175, Math.sin(localT * 1.4) * 0.12);
+  drawPrismLogo(ctx, 0, 0, 140, Math.sin(localT * 1.5) * 0.12);
   ctx.restore();
 
-  // Mascot waving goodbye happily!
-  drawCartoonMascot(ctx, W / 2, 745, 1.15 * pop, localT, 'happy', false);
+  drawCartoonMascot(ctx, W / 2, 575, 0.96 * pop, localT, 'happy', false);
 
-  // Signature Slogan Card
+  // Follow Title
   ctx.save();
-  ctx.translate(W / 2, 1140);
+  ctx.translate(W / 2, 915);
   ctx.scale(pop, pop);
-  drawCard(ctx, -430, -105, 860, 210, 40, T.cardBg, T.accent, 5, true);
   ctx.font = '900 54px ' + FONT_FAM;
   ctx.fillStyle = T.textMain;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('เข้าใจชีวิตให้ชัดขึ้นทุกวัน', 0, -28);
-  ctx.font = '800 38px ' + FONT_FAM;
+  ctx.fillText('ติดตามความรู้ดีๆ ได้ทุกช่องทาง', 0, 0);
+  ctx.font = '700 32px ' + FONT_FAM;
   ctx.fillStyle = T.accent;
-  ctx.fillText('กดติดตาม @clarity60th ไว้เลยครับ', 0, 42);
+  ctx.fillText('เข้าใจชีวิตให้ชัดขึ้นทุกวันกับ Clarity60 TH', 0, 56);
   ctx.restore();
 
-  // Smart Basket / Pinned Comment Pointer (NO uncreated LINE link!)
-  if (SPEC.hasAffiliate !== false) {
-    const bounce = Math.sin(localT * 6) * 8;
+  // Official 2x2 Brand Social Channels Grid (FB, IG, TikTok, YouTube — ZERO LINE!)
+  const channels = [
+    { kind: 'fb', plat: 'Facebook', name: 'Clarity60 TH', col: '#1877F2' },
+    { kind: 'ig', plat: 'Instagram', name: '@clarity60th', col: '#DD2A7B' },
+    { kind: 'tt', plat: 'TikTok', name: '@clarity60th', col: '#25F4EE' },
+    { kind: 'yt', plat: 'YouTube', name: 'Clarity60 TH', col: '#FF0000' },
+  ];
+
+  channels.forEach((ch, idx) => {
+    const colIdx = idx % 2;
+    const rowIdx = Math.floor(idx / 2);
+    const delay = 0.12 + idx * 0.1;
+    const sc = easeOutBack(clamp((localT - delay) / 0.45));
+    const bx = colIdx === 0 ? 305 : 775;
+    const by = rowIdx === 0 ? 1135 : 1315;
+
     ctx.save();
-    ctx.translate(W / 2, 1410 + bounce);
-    ctx.scale(ctaPop, ctaPop);
-    drawCard(ctx, -390, -52, 780, 104, 52, T.good, '#FFFFFF', 4, true);
+    ctx.translate(bx, by);
+    ctx.scale(sc, sc);
+    drawCard(ctx, -215, -68, 430, 136, 28, T.cardBg, ch.col, 4, true);
+    drawSocialIcon(ctx, ch.kind, -145, 0, 34);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '700 24px ' + FONT_FAM;
+    ctx.fillStyle = T.textSub;
+    ctx.fillText(ch.plat, -88, -22);
     ctx.font = '900 34px ' + FONT_FAM;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🛒 พิกัดของแนะนำ อยู่ในตะกร้า / คอมเมนต์ครับ', 0, 2);
+    ctx.fillStyle = T.textMain;
+    ctx.fillText(ch.name, -88, 20);
     ctx.restore();
-  }
+  });
+
+  // Subtle bottom bookmark/basket reminder
+  const ctaPop = easeOutBack(clamp((localT - 0.55) / 0.45));
+  ctx.save();
+  ctx.translate(W / 2, 1495);
+  ctx.scale(ctaPop, ctaPop);
+  drawCard(ctx, -370, -44, 740, 88, 44, T.accent, '#FFFFFF', 3, true);
+  ctx.font = '900 32px ' + FONT_FAM;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('กดเซฟเก็บไว้ดูซ้ำ • แชร์ให้คนที่คุณรักได้เลยครับ', 0, 2);
+  ctx.restore();
 }
 
 function drawCinematicVignette() {

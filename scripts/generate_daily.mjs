@@ -715,7 +715,13 @@ Return strict JSON:
   ],
   "takeaway": "1 memorable Thai closing takeaway (<=62 chars)",
   "caption_th": "Rich engaging Thai caption for FB/IG (4-5 lines with curiosity hook, practical tip, and save/share CTA)",
-  "hashtags_th": "#ความรู้รอบตัว #จิตวิทยา #วิทยาศาสตร์ #Clarity60TH"
+  "hashtags_th": "#ความรู้รอบตัว #จิตวิทยา #วิทยาศาสตร์ #Clarity60TH",
+  "affiliate_products": [
+    { "name": "ชื่อสินค้าที่ตรงกับหัวข้อภาพ", "search_keyword": "คำค้นหาใน Shopee / TikTok Shop", "reason": "เหตุผลสั้นๆ ที่คนอ่านภาพนี้จะสนใจซื้อ" },
+    { "name": "...", "search_keyword": "...", "reason": "..." },
+    { "name": "...", "search_keyword": "...", "reason": "..." }
+  ],
+  "pin_comment_th": "ประโยคคอมเมนต์ปักหมุดเนียนๆ แนะนำของที่ตรงกับเรื่องในภาพนี้"
 }`;
 
   const data = await callGeminiJson(prompt);
@@ -766,6 +772,8 @@ Return strict JSON:
     media_th_url: publicUrl,
     media_th_path: storagePath,
     archive_url_th: archiveUrl,
+    affiliate_products: Array.isArray(data.affiliate_products) ? data.affiliate_products.slice(0, 3) : [],
+    pin_comment_th: data.pin_comment_th || '',
     file_size_mb: Number((stat.size / (1024 * 1024)).toFixed(2)),
     is_archived_media: false,
     status: 'ready',
@@ -785,7 +793,7 @@ Return strict JSON:
  */
 async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDuration, outMp4, ambientMusic = true }) {
   const fps = 24;
-  const introDur = 2.0;
+  const introDur = 0.0; // Instant 3-second scroll-stopping hook at 0.0s!
   const outroDur = 3.5;
   const contentDuration = Number((audioDuration + 0.8).toFixed(2));
   const totalDuration = Number((introDur + contentDuration + outroDur).toFixed(2));
@@ -931,10 +939,10 @@ async function generateVideoSlot(slot, targetDate, phase, recentTitles, browser,
 
   // Target 1.5 - 2.5 minutes (strictly > 60s and < 180s) for max TikTok Creator Rewards, Reels & Shorts RPM!
   const lengthSpec = CLIP_LENGTH === 'deep'
-    ? { scenes: 10, sec: '130 to 165 seconds (~2 to 2.5 minutes)', perSceneChars: '230 to 270 Thai characters per scene' }
+    ? { scenes: 9, sec: '110 to 135 seconds (~1.8 to 2.2 minutes)', perSceneChars: '170 to 200 Thai characters per scene' }
     : CLIP_LENGTH === 'short'
-      ? { scenes: 7, sec: '68 to 85 seconds (~1.2 minutes)', perSceneChars: '175 to 210 Thai characters per scene' }
-      : { scenes: 9, sec: '90 to 135 seconds (~1.5 to 2.2 minutes)', perSceneChars: '190 to 230 Thai characters per scene' };
+      ? { scenes: 6, sec: '65 to 85 seconds (~1.1 to 1.4 minutes)', perSceneChars: '140 to 165 Thai characters per scene' }
+      : { scenes: 8, sec: '90 to 118 seconds (1:30 to 2:00 minutes — STRICT SWEET SPOT!)', perSceneChars: '145 to 175 Thai characters per scene' };
 
   const topicDomain = activeMode === 'dark'
     ? 'Mind-Blowing Human Brain & Body Science, Sleep Neuroscience, Hidden Physics of Everyday Life, or Longevity Research'
@@ -961,7 +969,7 @@ CRITICAL STORYBOARD, DURATION & AFFILIATE RULES:
   8. "phone_trap" (Animated smartphone scrolling feed with popping notifications)
   9. "action_stairs" (Animated 3-step ascending staircase — MUST include "steps": [3 actionable Thai steps <=22 chars])
   10. "quote_spotlight" (Cinematic spotlight card + animated mini-mascot)
-- Scene 0 MUST be "character_story" (mood: "shocked" or "thinking") to hook viewers immediately, and the final scene MUST be "action_stairs" or "character_story" (mood: "eureka" or "happy")!
+- **3-SECOND VIRAL HOOK (CRITICAL)**: Scene 0 MUST open immediately with a jaw-dropping question, myth-buster, or counter-intuitive fact in the VERY FIRST 12 Thai words so viewers stop scrolling within 3 seconds! Use "character_story" (mood: "shocked" or "thinking"), and the final scene MUST be "action_stairs" or "character_story" (mood: "eureka" or "happy")!
 - **SMART AFFILIATE BASKET (CRITICAL)**: Recommend **3 high-converting physical products or books** sold on TikTok Shop / Shopee Thailand that DIRECTLY solve the problem discussed in this video (never random/unrelated items!), plus a natural Thai soft-sell pinned comment ("pin_comment_th") that points viewers to the basket without sounding pushy.
 
 Return strict JSON:
@@ -1067,7 +1075,7 @@ Return strict JSON:
     archive_url_th: archiveUrl,
     affiliate_products: Array.isArray(data.affiliate_products) ? data.affiliate_products.slice(0, 3) : [],
     pin_comment_th: data.pin_comment_th || '',
-    duration_sec: totalDuration,
+    duration_th: totalDuration,
     file_size_mb: sizeMb,
     is_archived_media: false,
     status: 'ready',
@@ -1093,7 +1101,7 @@ async function main() {
   else if (settings?.phase_override === 'week1' || settings?.phase_override === 'week2') phase = settings.phase_override;
   else phase = daysSinceLaunch >= 7 ? 'week2' : 'week1';
 
-  console.log(`🚀 Clarity60 v5.0 Ultimate Signature Edition | Date: ${targetDate} | Phase: ${phase} | Length: ${CLIP_LENGTH} | Archive: ${ARCHIVE_TO_GITHUB ? 'GitHub Releases ON' : 'OFF'}`);
+  console.log(`🚀 Clarity60 v6.0 Apex Signature Edition (1:30-2:00m + 3s Hook + 4-Platform Outro + Affiliate) | Date: ${targetDate} | Phase: ${phase} | Length: ${CLIP_LENGTH} | Archive: ${ARCHIVE_TO_GITHUB ? 'GitHub Releases ON' : 'OFF'}`);
 
   const slotPlan = getDailySlotPlan(phase);
   const { data: existingRows } = await supabase.from('clarity60_daily_items').select('slot_code, status').eq('item_date', targetDate);

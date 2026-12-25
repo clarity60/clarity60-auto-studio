@@ -641,7 +641,7 @@
     </div>
     <div>
       <div style="font-weight:700;font-size:15px;line-height:1.1;">Clarity60</div>
-      <div id="mobConnLabel" style="font-size:11px;color:var(--text-3);">Studio v5.0</div>
+      <div id="mobConnLabel" style="font-size:11px;color:var(--text-3);">Studio v6.0</div>
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:6px;">
@@ -664,7 +664,7 @@
       </div>
       <div>
         <div class="brand-name">Clarity60 Studio</div>
-        <div class="brand-ver">Signature Edition 5.0</div>
+        <div class="brand-ver">Apex Edition 6.0</div>
       </div>
     </div>
 
@@ -958,7 +958,7 @@
   <div class="sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <div class="sheet-title">สั่งผลิตงานรอบใหม่ (v5.0)</div>
+      <div class="sheet-title">สั่งผลิตงานรอบใหม่ (v6.0)</div>
       <button class="btn btn-icon btn-sm" onclick="closeSheet('launchSheet')">
         <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -967,7 +967,7 @@
       <div class="field">
         <label>ความยาวคลิป</label>
         <select id="lnLen" class="input">
-          <option value="standard" selected>มาตรฐาน (1.5 – 2.2 นาที · แนะนำ)</option>
+          <option value="standard" selected>มาตรฐาน (1:30 – 2:00 นาที · แนะนำ)</option>
           <option value="short">กระชับ (~1.2 นาที)</option>
           <option value="deep">เจาะลึก (2.0 – 2.5 นาที)</option>
         </select>
@@ -1410,7 +1410,10 @@ function openAffiliateSheet(id) {
             <div style="font-weight:700;font-size:14px;">${idx + 1}. ${esc(p.name || '')}</div>
             <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">${esc(p.reason || '')}</div>
           </div>
-          <button class="btn btn-sm" onclick="copyText('${esc(p.search_keyword || p.name || '')}','ก๊อปคำค้นหาสินค้าแล้ว')">ก๊อปคำค้น</button>
+          <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+            <a class="btn btn-sm" href="https://shopee.co.th/search?keyword=${encodeURIComponent(p.search_keyword || p.name || '')}" target="_blank" rel="noopener" style="text-decoration:none;background:#FFF7ED;color:#EA580C;border-color:#FDBA74;">หาบน Shopee</a>
+            <button class="btn btn-sm" onclick="copyText('${esc(p.search_keyword || p.name || '')}','ก๊อปคำค้นหาสำหรับ TikTok Shop แล้ว')">ก๊อปคำค้น</button>
+          </div>
         </div>
       </div>
     `).join('')}
