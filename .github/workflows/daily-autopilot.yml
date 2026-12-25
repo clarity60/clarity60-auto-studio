@@ -2,7 +2,7 @@ name: Clarity60 Daily Auto-Studio
 
 on:
   schedule:
-    # รันอัตโนมัติทุกเช้าเวลา 05:00 น. เวลาประเทศไทย (22:00 UTC ของวันก่อนหน้า)
+    # Runs automatically every day at 05:00 AM Bangkok time (22:00 UTC)
     - cron: '0 22 * * *'
   workflow_dispatch:
     inputs:
@@ -10,8 +10,9 @@ on:
         description: 'วันที่ต้องการสร้าง (YYYY-MM-DD ปล่อยว่าง = วันนี้เวลาไทย)'
         required: false
         default: ''
+        type: string
       force_phase:
-        description: 'โหมดจำนวนคลิป (auto / week1 / week2)'
+        description: 'โหมดจำนวนผลิตต่อวัน (auto = อัตโนมัติ, week1 = ภาพ 2 + คลิป 4, week2 = ภาพ 4 + คลิป 5)'
         required: false
         default: 'auto'
         type: choice
@@ -35,8 +36,8 @@ on:
         type: choice
         options:
           - standard
-          - deep
           - short
+          - deep
       voice_style:
         description: 'สไตล์เสียงพากย์ (auto = สลับ 4 สไตล์อัตโนมัติ)'
         required: false
@@ -48,16 +49,8 @@ on:
           - podcast_warm
           - energetic
           - calm_night
-      enable_en:
-        description: 'สร้างคลิปภาษาอังกฤษคู่ขนานด้วยหรือไม่ (false = ไทยล้วน)'
-        required: false
-        default: 'false'
-        type: choice
-        options:
-          - 'false'
-          - 'true'
       ambient_music:
-        description: 'ใส่เสียงดนตรีบรรยากาศนุ่มๆ รองพื้นใต้เสียงพากย์'
+        description: 'ใส่เสียงประกอบ SFX และเพลงคลอเบาๆ'
         required: false
         default: 'true'
         type: choice
@@ -65,7 +58,7 @@ on:
           - 'true'
           - 'false'
       force_regenerate:
-        description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่ (true = สร้างใหม่ทับของวันนี้ทั้งหมด)'
+        description: 'สร้างทับงานเดิมของวันนี้ทั้งหมดหรือไม่'
         required: false
         default: 'false'
         type: choice
@@ -74,12 +67,12 @@ on:
           - 'true'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-daily-content:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -97,34 +90,31 @@ jobs:
 
       - name: Install FFmpeg, Thai/English Fonts & Edge-TTS
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-ui-core fonts-thai-tlwg
-          fc-cache -f
-          python3 -m pip install --quiet --upgrade edge-tts
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra fonts-tlwg-garuda
+          fc-cache -fv
+          pip install --quiet edge-tts
 
       - name: Install Node dependencies & Playwright Chromium
         run: |
-          npm install --no-audit --no-fund
+          npm install
           npx playwright install chromium
 
-      - name: Run Clarity60 v5.0 Ultimate Signature Studio (24fps + SFX + Permanent Archive)
+      - name: Run Clarity60 v5.2 Ultimate Signature Studio (24fps + SFX + Permanent Archive)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TARGET_DATE: ${{ github.event.inputs.target_date }}
-          FORCE_PHASE: ${{ github.event.inputs.force_phase }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ARCHIVE_TO_GITHUB: 'true'
+          TARGET_DATE: ${{ [invalid URL]_date }}
+          FORCE_PHASE: ${{ github.event.inputs.force_phase || 'auto' }}
           VISUAL_SOURCE_MODE: ${{ github.event.inputs.visual_source_mode || 'motion_studio' }}
           CLIP_LENGTH: ${{ github.event.inputs.clip_length || 'standard' }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          ARCHIVE_TO_GITHUB: 'true'
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          ARCHIVE_TO_GITHUB: 'true'
           VOICE_STYLE: ${{ github.event.inputs.voice_style || 'auto' }}
-          ENABLE_EN: ${{ github.event.inputs.enable_en || 'false' }}
+          ENABLE_EN: 'false'
           AMBIENT_MUSIC: ${{ github.event.inputs.ambient_music || 'true' }}
-          FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
+          FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate || 'false' }}
         run: node scripts/generate_daily.mjs
