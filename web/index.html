@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0B0F17" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Clarity60 Auto-Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --surface: #121826;
+      --surface-2: #1A2235;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --sketch: #EA580C;
+      --green: #10B981;
+      --red: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 23, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand span { color: var(--accent); }
+    .pill-status {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0B0F17;
+      border-color: var(--accent);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .badge.dark { border: 1px solid var(--accent); color: var(--accent); }
+    .badge.sketch { border: 1px solid var(--sketch); color: #FDBA74; }
+    .badge.archived { border: 1px solid var(--muted); color: var(--muted); }
+    .media-box {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #05070B;
+      border: 1px solid var(--border);
+      aspect-ratio: 9 / 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .media-box video, .media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .media-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .title {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .caption-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-height: 92px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 110px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #0B0F17; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .platform-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .p-check {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .p-check.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--green);
+      color: #6EE7B7;
+    }
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .schedule-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .time-badge {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.95rem;
+      min-width: 78px;
+    }
+    .storage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--accent));
+      transition: width 0.3s ease;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #FFF;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+    }
+    .hidden { display: none !important; }
+    .banner-demo {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="#FFF" stroke-width="4"/>
+        <polygon points="32,12 50,45 14,45" stroke="#F59E0B" stroke-width="4" fill="none"/>
+      </svg>
+      <div>Clarity<span>60</span> Studio</div>
+    </div>
+    <div id="phaseBadge" class="pill-status">โหมดตัวอย่าง (Demo)</div>
+  </header>
+
+  <div class="container">
+    <div id="demoBanner" class="banner-demo hidden">
+      <div>⚡ กำลังดู <b>โหมดตัวอย่าง (Demo)</b> — ไปที่แท็บ <b>ตั้งค่า</b> เพื่อใส่ Supabase URL & Anon Key เชื่อมต่อคลังจริงของคุณ</div>
+      <button class="chip active" onclick="switchTab('settings')">ไปตั้งค่าเลย</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="today" onclick="switchTab('today')">📅 งานวันนี้</button>
+      <button class="tab-btn" data-tab="schedule" onclick="switchTab('schedule')">⏰ ตารางโพสต์</button>
+      <button class="tab-btn" data-tab="archive" onclick="switchTab('archive')">🗂️ คลังเก็บ</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ ตั้งค่า</button>
+    </div>
+
+    <!-- TAB 1: TODAY -->
+    <section id="tab-today">
+      <div class="filter-row">
+        <button class="chip active" onclick="setPlatformFilter('today','all', this)">ทั้งหมด</button>
+        <button class="chip" onclick="setPlatformFilter('today','fb', this)">Facebook</button>
+        <button class="chip" onclick="setPlatformFilter('today','ig', this)">Instagram</button>
+        <button class="chip" onclick="setPlatformFilter('today','tiktok', this)">TikTok</button>
+        <button class="chip" onclick="setPlatformFilter('today','yt', this)">YouTube</button>
+        <div style="margin-left:auto;display:flex;gap:6px;">
+          <button id="langThBtn" class="chip active" onclick="setLang('th')">🇹🇭 ไทย</button>
+          <button id="langEnBtn" class="chip" onclick="setLang('en')">🇺🇸 EN</button>
+        </div>
+      </div>
+      <div id="todayGrid" class="grid"></div>
+    </section>
+
+    <!-- TAB 2: SCHEDULE -->
+    <section id="tab-schedule" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="title">⏰ ตารางเวลาโพสต์แนะนำ (เวลาประเทศไทย)</div>
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.5;">
+          ตารางปรับอัตโนมัติตามช่วงเวลาของคุณ (<b id="schedulePhaseText">สัปดาห์ที่ 1 — วอร์มช่อง</b>) กดติ๊กที่งานในแท็บ <b>งานวันนี้</b> เพื่อติดตามสถานะการโพสต์
+        </p>
+      </div>
+      <div id="scheduleList" class="schedule-list"></div>
+    </section>
+
+    <!-- TAB 3: ARCHIVE VAULT -->
+    <section id="tab-archive" class="hidden">
+      <div class="storage-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;font-weight:700;">
+          <span>💾 พื้นที่จัดเก็บไฟล์ (Supabase Free 1,024 MB)</span>
+          <span id="storageText" style="color:var(--accent);">0 MB / 1,024 MB</span>
+        </div>
+        <div class="progress-bar"><div id="storageBar" class="progress-fill" style="width:4%;"></div></div>
+        <div style="font-size:0.78rem;color:var(--muted);">
+          งานที่ผ่านวันไปแล้วจะย้ายมาเก็บแยกแพลตฟอร์มที่นี่อัตโนมัติ และลบเฉพาะไฟล์วิดีโอที่เก่ากว่า 14 วันเพื่อประหยัดพื้นที่ (สคริปต์และแคปชันเก็บไว้ตลอดไป)
+        </div>
+      </div>
+      <div class="filter-row">
+        <button class="chip active" onclick="setPlatformFilter('archive','all', this)">ทุกแพลตฟอร์ม</button>
+        <button class="chip" onclick="setPlatformFilter('archive','fb', this)">Facebook</button>
+        <button class="chip" onclick="setPlatformFilter('archive','ig', this)">Instagram</button>
+        <button class="chip" onclick="setPlatformFilter('archive','tiktok', this)">TikTok</button>
+        <button class="chip" onclick="setPlatformFilter('archive','yt', this)">YouTube</button>
+      </div>
+      <div id="archiveGrid" class="grid"></div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card" style="max-width:620px;margin:0 auto;">
+        <div class="title">⚙️ เชื่อมต่อระบบ Clarity60 Auto-Studio</div>
+        <p style="font-size:0.82rem;color:var(--muted);">คีย์ทั้งหมดถูกเก็บไว้เฉพาะในเครื่องของคุณ (Browser LocalStorage) ไม่มีการฝังคีย์ในโค้ด</p>
+        <div class="form-group">
+          <label>Supabase Project URL</label>
+          <input id="cfgSupaUrl" type="url" placeholder="https://xxxxx.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label>Supabase Anon Public Key</label>
+          <input id="cfgSupaKey" type="password" placeholder="eyJhbGciOi..." />
+        </div>
+        <div class="form-group">
+          <label>โหมดจำนวนคลิปต่อวัน (Phase)</label>
+          <select id="cfgPhase">
+            <option value="auto">อัตโนมัติ (สัปดาห์ 1 วอร์มช่อง → สัปดาห์ 2+ เต็มระบบ)</option>
+            <option value="week1">สัปดาห์ที่ 1 (1 รูป + 2 คลิป TH/EN)</option>
+            <option value="week2">สัปดาห์ที่ 2+ (2 รูป + 3 คลิป TH/EN)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>GitHub Repo (ไม่บังคับ — สำหรับกดสั่งสร้างคลิปจากหน้าเว็บ)</label>
+          <input id="cfgGhRepo" type="text" placeholder="username/clarity60-auto-studio" />
+        </div>
+        <div class="form-group">
+          <label>GitHub Fine-grained Token (Actions: Read & Write)</label>
+          <input id="cfgGhToken" type="password" placeholder="github_pat_..." />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึกและเชื่อมต่อ</button>
+          <button class="btn btn-secondary" onclick="triggerGithubWorkflow()">🚀 สั่งรันสร้างคลิปวันนี้ทันที</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PLATFORM_LABELS = {
+      fb: 'Facebook',
+      ig: 'Instagram',
+      tiktok_th: 'TikTok TH',
+      yt_th: 'YouTube TH',
+      tiktok_en: 'TikTok EN',
+      yt_en: 'YouTube EN'
+    };
+
+    const DEMO_ITEMS = [
+      {
+        id: 'demo-1',
+        item_date: new Date().toISOString().slice(0, 10),
+        slot_code: 'IMG_1',
+        item_type: 'image',
+        visual_mode: 'sketch',
+        phase: 'week1',
+        platforms: ['fb', 'ig'],
+        title_th: 'กฎ 2 นาที เอาชนะการผัดวันประกันพรุ่ง',
+        caption_th: 'งานอะไรที่ใช้เวลาไม่ถึง 2 นาที ให้ทำทันทีโดยไม่ต้องคิดเยอะ เซฟเก็บไว้ใช้วันนี้เลยครับ ⏱️',
+        hashtags_th: '#จิตวิทยา #พัฒนาตัวเอง #Clarity60TH',
+        file_size_mb: 0.45,
+        is_archived_media: false
+      },
+      {
+        id: 'demo-2',
+        item_date: new Date().toISOString().slice(0, 10),
+        slot_code: 'VID_1',
+        item_type: 'video',
+        visual_mode: 'dark',
+        phase: 'week1',
+        platforms: ['fb', 'ig', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'],
+        title_th: 'ทำไมนอน 6 ชม. ถึงเพลียกว่า 4.5 ชม.?',
+        title_en: 'Why 6 Hours of Sleep Feels Worse Than 4.5',
+        caption_th: 'ไม่ใช่แค่นอนกี่ชั่วโมง แต่อยู่ที่ตื่นตอนไหนของรอบการนอน 90 นาที เซฟไว้ลองคืนนี้เลยครับ 🧠⏰',
+        hashtags_th: '#ความรู้รอบตัว #สุขภาพการนอน #Clarity60TH',
+        caption_en: 'It is not just how long you sleep — it is when you wake up in your 90-minute cycle. 🧠⏰',
+        hashtags_en: '#science #sleep #brainfacts #clarity60',
+        duration_th: 47.4,
+        duration_en: 45.8,
+        file_size_mb: 11.2,
+        is_archived_media: false
+      },
+      {
+        id: 'demo-3',
+        item_date: '2026-12-23',
+        slot_code: 'VID_1',
+        item_type: 'video',
+        visual_mode: 'dark',
+        phase: 'week1',
+        platforms: ['fb', 'ig', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'],
+        title_th: 'หูฟังตัดเสียงรบกวนลบเสียงได้ยังไง?',
+        title_en: 'How Noise-Canceling Headphones Erase Sound',
+        caption_th: 'เบื้องหลังความเงียบคือคลื่นเสียงที่สร้างขึ้นมาหักล้างกันเองแบบเรียลไทม์ 🎧',
+        hashtags_th: '#วิทยาศาสตร์ #เทคโนโลยี #Clarity60TH',
+        caption_en: 'Silence is actually made of inverted sound waves cancelling noise in real time. 🎧',
+        hashtags_en: '#howthingswork #tech #clarity60',
+        duration_th: 49.1,
+        duration_en: 46.2,
+        file_size_mb: 10.8,
+        is_archived_media: false
+      }
+    ];
+
+    let state = {
+      sb: null,
+      demoMode: true,
+      lang: 'th',
+      todayFilter: 'all',
+      archiveFilter: 'all',
+      phase: 'week1',
+      items: [],
+      postedMap: {}
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function getBangkokToday() {
+      const now = new Date();
+      return new Date(now.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['today', 'schedule', 'archive', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.getElementById('langThBtn').classList.toggle('active', lang === 'th');
+      document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+      renderAll();
+    }
+
+    function setPlatformFilter(section, pf, btn) {
+      if (section === 'today') state.todayFilter = pf;
+      else state.archiveFilter = pf;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => {
+        if (!c.id) c.classList.remove('active');
+      });
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function matchesPlatform(item, filter) {
+      if (filter === 'all') return true;
+      const pfs = Array.isArray(item.platforms) ? item.platforms : [];
+      if (filter === 'tiktok') return pfs.includes('tiktok_th') || pfs.includes('tiktok_en');
+      if (filter === 'yt') return pfs.includes('yt_th') || pfs.includes('yt_en');
+      return pfs.includes(filter);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('✅ คัดลอกแคปชันและแฮชแท็กแล้ว');
+      } catch {
+        showToast('⚠️ คัดลอกไม่สำเร็จ กรุณาเลือกข้อความเอง');
+      }
+    }
+
+    async function togglePosted(itemId, platform) {
+      const key = `${itemId}__${platform}`;
+      const nextVal = !state.postedMap[key];
+      state.postedMap[key] = nextVal;
+      renderAll();
+
+      if (!state.demoMode && state.sb) {
+        const { error } = await state.sb.from('clarity60_post_status').upsert({
+          item_id: itemId,
+          platform,
+          posted: nextVal,
+          posted_at: nextVal ? new Date().toISOString() : null
+        }, { onConflict: 'item_id,platform' });
+        if (error) showToast('⚠️ บันทึกสถานะไม่สำเร็จ: ' + error.message);
+      }
+    }
+
+    function buildCardHtml(item) {
+      const useEn = state.lang === 'en' && item.item_type === 'video';
+      const title = useEn ? (item.title_en || item.title_th) : item.title_th;
+      const caption = useEn ? (item.caption_en || '') : (item.caption_th || '');
+      const hashtags = useEn ? (item.hashtags_en || '') : (item.hashtags_th || '');
+      const fullCopy = `${caption}\n\n${hashtags}`.trim();
+      const mediaUrl = useEn ? item.media_en_url : item.media_th_url;
+      const dur = useEn ? item.duration_en : item.duration_th;
+      const modeBadge = item.visual_mode === 'dark'
+        ? '<span class="badge dark">🌙 Dark-Mode</span>'
+        : '<span class="badge sketch">✏️ Sketch</span>';
+
+      let mediaHtml = '';
+      if (item.is_archived_media) {
+        mediaHtml = `<div class="media-placeholder">📦 ลบไฟล์วิดีโออัตโนมัติแล้ว (เกิน 14 วัน)<br/>เพื่อประหยัดพื้นที่ — สคริปต์และแคปชันยังอยู่ครบ</div>`;
+      } else if (mediaUrl && item.item_type === 'video') {
+        mediaHtml = `<video src="${mediaUrl}" controls playsinline preload="metadata"></video>`;
+      } else if (mediaUrl && item.item_type === 'image') {
+        mediaHtml = `<img src="${mediaUrl}" alt="${title}" loading="lazy" />`;
+      } else {
+        mediaHtml = `<div class="media-placeholder">${item.item_type === 'video' ? '🎬 พรีวิววิดีโอ 9:16 (1080p)' : '🖼️ พรีวิวรูปภาพ 4:5 (1080×1350)'}<br/>${dur ? `⏱️ ความยาว ${dur} วินาที (พูดจบครบ 100%)` : 'พร้อมเชื่อมต่อ Supabase เพื่อโหลดไฟล์จริง'}</div>`;
+      }
+
+      const pfs = (item.platforms || []).filter(p => useEn ? p.endsWith('_en') : !p.endsWith('_en'));
+      const checksHtml = pfs.map(p => {
+        const done = !!state.postedMap[`${item.id}__${p}`];
+        return `<button class="p-check ${done ? 'done' : ''}" onclick="togglePosted('${item.id}','${p}')">${done ? '✓ ' : ''}${PLATFORM_LABELS[p] || p}</button>`;
+      }).join('');
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge">${item.slot_code}</span>
+              ${modeBadge}
+              ${dur ? `<span class="badge">⏱️ ${dur}s</span>` : ''}
+            </div>
+            <span style="font-size:0.75rem;color:var(--muted);">${item.item_date}</span>
+          </div>
+          <div class="media-box">${mediaHtml}</div>
+          <div class="title">${title}</div>
+          <div class="caption-box">${fullCopy}</div>
+          <div class="btn-row">
+            ${mediaUrl ? `<a class="btn btn-primary" href="${mediaUrl}" download target="_blank">⬇️ โหลดไฟล์</a>` : `<button class="btn btn-secondary" disabled>⬇️ รอไฟล์จริง</button>`}
+            <button class="btn btn-secondary" onclick='copyText(${JSON.stringify(fullCopy)})'>📋 ก๊อปแคปชัน</button>
+          </div>
+          <div class="platform-checks">${checksHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderSchedule() {
+      const isW2 = state.phase === 'week2';
+      document.getElementById('schedulePhaseText').textContent = isW2 ? 'สัปดาห์ที่ 2+ — เดินเครื่องเต็มระบบ' : 'สัปดาห์ที่ 1 — วอร์มช่อง';
+      const slots = isW2 ? [
+        { time: '09:00 น.', label: 'รูปที่ 1 (IMG_1)', platforms: 'Facebook + Instagram (ไทย)' },
+        { time: '12:00 น.', label: 'คลิปที่ 1 (VID_1 โหมดมืด)', platforms: 'FB Reels + TikTok TH + YouTube Shorts TH' },
+        { time: '15:00 น.', label: 'รูปที่ 2 (IMG_2)', platforms: 'Facebook + Instagram (ไทย)' },
+        { time: '18:30 น.', label: 'คลิปที่ 2 (VID_2 โหมดกระดาษ)', platforms: 'FB Reels + IG Reels + TikTok TH + YouTube Shorts TH' },
+        { time: '19:30 น.', label: 'คลิปที่ 1 ภาษาอังกฤษ (VID_1 EN)', platforms: 'TikTok EN + YouTube Shorts EN (เช้าอเมริกา)' },
+        { time: '21:00 น.', label: 'คลิปที่ 3 (VID_3 โหมดมืด)', platforms: 'TikTok TH + YouTube Shorts TH' },
+        { time: '00:30 น.', label: 'ตั้งเวลา คลิปที่ 2 ภาษาอังกฤษ (VID_2 EN)', platforms: 'TikTok EN + YouTube Shorts EN' },
+        { time: '04:00 น.', label: 'ตั้งเวลา คลิปที่ 3 ภาษาอังกฤษ (VID_3 EN)', platforms: 'TikTok EN + YouTube Shorts EN' }
+      ] : [
+        { time: '09:00 น.', label: 'รูปที่ 1 (IMG_1)', platforms: 'Facebook + Instagram (ไทย)' },
+        { time: '12:00 น.', label: 'คลิปที่ 1 (VID_1 โหมดมืด)', platforms: 'FB Reels + IG Reels + TikTok TH + YouTube Shorts TH' },
+        { time: '19:00 น.', label: 'คลิปที่ 2 (VID_2 โหมดกระดาษ)', platforms: 'YouTube Shorts TH (คลิปที่ 2 ของวัน)' },
+        { time: '19:30 น.', label: 'คลิปที่ 1 ภาษาอังกฤษ (VID_1 EN)', platforms: 'TikTok EN + YouTube Shorts EN (เช้าอเมริกา)' },
+        { time: '01:00 น.', label: 'ตั้งเวลา คลิปที่ 2 ภาษาอังกฤษ (VID_2 EN)', platforms: 'YouTube Shorts EN' }
+      ];
+
+      document.getElementById('scheduleList').innerHTML = slots.map(s => `
+        <div class="schedule-item">
+          <div class="time-badge">${s.time}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:0.92rem;">${s.label}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${s.platforms}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const todayStr = state.demoMode ? new Date().toISOString().slice(0, 10) : getBangkokToday();
+      const todayItems = state.items.filter(i => i.item_date === todayStr && matchesPlatform(i, state.todayFilter));
+      const archiveItems = state.items.filter(i => i.item_date < todayStr && matchesPlatform(i, state.archiveFilter));
+
+      document.getElementById('todayGrid').innerHTML = todayItems.length
+        ? todayItems.map(buildCardHtml).join('')
+        : `<div class="card"><div class="media-placeholder">ยังไม่มีรายการสำหรับวันนี้ (${todayStr})<br/>ระบบจะสร้างอัตโนมัติเวลา 05:00 น. หรือกดสั่งรันได้ในแท็บ <b>ตั้งค่า</b></div></div>`;
+
+      document.getElementById('archiveGrid').innerHTML = archiveItems.length
+        ? archiveItems.map(buildCardHtml).join('')
+        : `<div class="card"><div class="media-placeholder">ยังไม่มีไฟล์ย้อนหลังในหมวดนี้ เมื่อผ่านวันไปงานจะย้ายมาเก็บที่นี่อัตโนมัติ</div></div>`;
+
+      const usedMb = state.items
+        .filter(i => !i.is_archived_media)
+        .reduce((sum, i) => sum + Number(i.file_size_mb || 0), 0);
+      const pct = Math.min(100, Math.max(2, (usedMb / 1024) * 100));
+      document.getElementById('storageText').textContent = `${usedMb.toFixed(1)} MB / 1,024 MB`;
+      document.getElementById('storageBar').style.width = `${pct.toFixed(1)}%`;
+
+      renderSchedule();
+    }
+
+    async function loadFromSupabase() {
+      const url = localStorage.getItem('c60_supa_url') || '';
+      const key = localStorage.getItem('c60_supa_key') || '';
+      document.getElementById('cfgSupaUrl').value = url;
+      document.getElementById('cfgSupaKey').value = key;
+      document.getElementById('cfgGhRepo').value = localStorage.getItem('c60_gh_repo') || '';
+      document.getElementById('cfgGhToken').value = localStorage.getItem('c60_gh_token') || '';
+
+      if (!url || !key) {
+        state.demoMode = true;
+        state.items = DEMO_ITEMS;
+        document.getElementById('demoBanner').classList.remove('hidden');
+        document.getElementById('phaseBadge').textContent = 'โหมดตัวอย่าง (Demo)';
+        renderAll();
+        return;
+      }
+
+      try {
+        state.sb = window.supabase.createClient(url, key);
+        const [{ data: settings }, { data: items }, { data: statuses }] = await Promise.all([
+          state.sb.from('clarity60_settings').select('*').eq('id', 1).single(),
+          state.sb.from('clarity60_daily_items').select('*').order('item_date', { ascending: false }).order('slot_code', { ascending: true }).limit(120),
+          state.sb.from('clarity60_post_status').select('*')
+        ]);
+
+        state.demoMode = false;
+        document.getElementById('demoBanner').classList.add('hidden');
+        state.items = items || [];
+        state.postedMap = {};
+        (statuses || []).forEach(s => { state.postedMap[`${s.item_id}__${s.platform}`] = s.posted; });
+
+        if (settings) {
+          document.getElementById('cfgPhase').value = settings.phase_override || 'auto';
+          state.phase = settings.phase_override === 'week2' ? 'week2' : 'week1';
+          if (settings.phase_override === 'auto' && settings.launch_date) {
+            const diff = Math.floor((new Date(getBangkokToday()) - new Date(settings.launch_date)) / 86400000);
+            state.phase = diff >= 7 ? 'week2' : 'week1';
+          }
+        }
+        document.getElementById('phaseBadge').textContent = state.phase === 'week2' ? '🟢 สัปดาห์ 2+ (เต็มระบบ)' : '🟡 สัปดาห์ 1 (วอร์มช่อง)';
+        renderAll();
+      } catch (err) {
+        showToast('⚠️ เชื่อมต่อ Supabase ไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    async function saveSettings() {
+      const url = document.getElementById('cfgSupaUrl').value.trim();
+      const key = document.getElementById('cfgSupaKey').value.trim();
+      const phase = document.getElementById('cfgPhase').value;
+      const ghRepo = document.getElementById('cfgGhRepo').value.trim();
+      const ghToken = document.getElementById('cfgGhToken').value.trim();
+
+      localStorage.setItem('c60_supa_url', url);
+      localStorage.setItem('c60_supa_key', key);
+      localStorage.setItem('c60_gh_repo', ghRepo);
+      localStorage.setItem('c60_gh_token', ghToken);
+
+      if (url && key) {
+        const sb = window.supabase.createClient(url, key);
+        await sb.from('clarity60_settings').update({ phase_override: phase, updated_at: new Date().toISOString() }).eq('id', 1);
+      }
+      showToast('✅ บันทึกการตั้งค่าเรียบร้อยแล้ว');
+      await loadFromSupabase();
+      switchTab('today');
+    }
+
+    async function triggerGithubWorkflow() {
+      const repo = localStorage.getItem('c60_gh_repo');
+      const token = localStorage.getItem('c60_gh_token');
+      const phase = document.getElementById('cfgPhase').value || 'auto';
+      if (!repo || !token) {
+        showToast('⚠️ กรุณาใส่ GitHub Repo และ Token ก่อน');
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/daily-autopilot.yml/dispatches`, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main', inputs: { force_phase: phase, force_regenerate: 'false' } })
+        });
+        if (res.ok) {
+          showToast('🚀 สั่งรันสร้างคลิปแล้ว! รอประมาณ 5–8 นาทีแล้วรีเฟรชหน้านี้');
+        } else {
+          showToast('❌ สั่งรันไม่สำเร็จ (HTTP ' + res.status + ') เช็ก Token/Repo อีกครั้ง');
+        }
+      } catch (err) {
+        showToast('❌ เกิดข้อผิดพลาด: ' + err.message);
+      }
+    }
+
+    loadFromSupabase();
+  </script>
+</body>
+</html>

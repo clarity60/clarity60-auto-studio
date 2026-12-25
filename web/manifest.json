@@ -1,0 +1,10 @@
+{
+  "name": "Clarity60 Auto-Studio",
+  "short_name": "Clarity60",
+  "description": "ระบบผลิตและจัดการคอนเทนต์ความรู้ 2 ภาษา 4 แพลตฟอร์มอัตโนมัติ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "icons": []
+}

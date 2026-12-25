@@ -1,0 +1,14 @@
+{
+  "name": "clarity60-auto-studio",
+  "version": "1.0.0",
+  "description": "Clarity60 Auto-Studio — Zero-cost dual-language (TH/EN), dual-mode (Dark-Mode Editorial & Minimalist Sketch) automated daily content pipeline.",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate_daily.mjs",
+    "cleanup": "node scripts/generate_daily.mjs --cleanup-only"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "playwright": "^1.50.0"
+  }
+}
