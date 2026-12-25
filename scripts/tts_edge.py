@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Clarity60 Auto-Studio — Free Unlimited TTS Engine (Microsoft Edge-TTS)
+Clarity60 Auto-Studio v2.0 Pro — Free Unlimited TTS Engine (Microsoft Edge-TTS)
 Generates natural Thai & English narration MP3 + word/phrase timing JSON
 so FFmpeg can lock exact video duration (audio + 1.2s) and burn synced subtitles.
 """

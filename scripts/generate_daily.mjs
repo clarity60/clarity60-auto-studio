@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Clarity60 Auto-Studio v1.0 — Daily Autopilot Engine
- * Features:
- *  - Auto-scales Week 1 (1 IMG + 2 TH/EN VID) -> Week 2+ (2 IMG + 3 TH/EN VID)
- *  - Dual visual modes: Dark-Mode Editorial ('dark') & Minimalist Sketch ('sketch')
- *  - Dual language per video topic: TH (FB/IG/TikTok TH/YT TH) + EN (TikTok EN/YT EN)
- *  - Audio-Driven Duration Lock (exact ffprobe audio duration + 1.2s outro buffer — NEVER cuts off speech!)
- *  - Self-healing: only builds missing slots for target date unless FORCE_REGENERATE=true
- *  - 14-day Storage Auto-Cleanup: removes old MP4 files from Supabase Storage while keeping scripts/captions forever
+ * Clarity60 Auto-Studio v2.0 Pro — Daily Autopilot Engine
+ * Upgrades in v2.0 Pro:
+ *  - Updated Gemini 2026 Free/Flash models (gemini-3.5-flash-lite -> gemini-3.8-flash -> gemini-3.1-flash-lite)
+ *  - Custom Topic Queue integration (picks pending user topics from clarity60_topic_queue first!)
+ *  - Multi-layout infographics rotated daily ('editorial' | 'myth_vs_fact' | 'timeline')
+ *  - Smooth FFmpeg xfade transitions between all 5 video scenes
+ *  - Gentle copyright-free ambient pad synthesized inside FFmpeg (auto-mixed beneath narration, toggleable)
+ *  - Strict Audio-Driven Duration Lock (exact ffprobe audio duration + 1.2s buffer — ZERO cutoff!)
+ *  - Strict failure exit code if 0 slots succeed (never silently passes green on total failure)
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -26,6 +27,7 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const FORCE_PHASE = process.env.FORCE_PHASE || 'auto';
 const FORCE_REGENERATE = String(process.env.FORCE_REGENERATE || 'false').toLowerCase() === 'true';
 const ENABLE_EN = String(process.env.ENABLE_EN || 'false').toLowerCase() === 'true';
+const AMBIENT_MUSIC = String(process.env.AMBIENT_MUSIC || 'true').toLowerCase() !== 'false';
 const CLEANUP_ONLY = process.argv.includes('--cleanup-only');
 const BUCKET = 'clarity60-media';
 
@@ -156,7 +158,7 @@ async function buildAssSubtitles(subsJsonPath, fallbackText, audioDuration, lang
   }
 
   const primaryColor = mode === 'dark' ? '&H00FFFFFF' : '&H001B1818';
-  const backColor = mode === 'dark' ? '&H990B0F17' : '&HAAEEF4F7';
+  const backColor = mode === 'dark' ? '&H99080C14' : '&HAAEEF4F7';
   const outlineColor = mode === 'dark' ? '&H00000000' : '&H00FFFFFF';
   const fontName = lang === 'th' ? 'Noto Sans Thai' : 'Noto Sans';
   const fontSize = lang === 'th' ? 54 : 52;
@@ -173,7 +175,6 @@ async function buildAssSubtitles(subsJsonPath, fallbackText, audioDuration, lang
       if (text) lines.push({ start, end, text });
     }
   } else {
-    // Fallback evenly distributed subtitle chunks if WordBoundary is sparse
     const chunks = fallbackText.match(/.{1,34}(\s|$)/g) || [fallbackText];
     const perChunk = audioDuration / Math.max(chunks.length, 1);
     chunks.forEach((chunk, idx) => {
@@ -218,33 +219,54 @@ async function renderPngFromHtml(browser, html, width, height, outPng) {
   await page.close();
 }
 
-async function buildVideoWithFfmpeg({ slidePaths, mp3Path, assPath, audioDuration, outMp4 }) {
-  // CRITICAL RULE: Video duration = EXACT audio duration + 1.2s outro buffer (never cuts off speech!)
+async function buildVideoWithFfmpeg({ slidePaths, mp3Path, assPath, audioDuration, outMp4, ambientMusic = true }) {
+  // CRITICAL RULE: Video duration = EXACT audio duration + 1.2s outro buffer (NEVER cuts off speech!)
   const totalDuration = audioDuration + 1.2;
-  const perSlide = totalDuration / slidePaths.length;
+  const n = slidePaths.length;
+  const fadeDur = 0.45;
+  const slideDur = (totalDuration + (n - 1) * fadeDur) / n;
   const fps = 30;
-  const framesPerSlide = Math.ceil(perSlide * fps);
+  const framesPerSlide = Math.ceil(slideDur * fps) + 2;
 
   const inputs = [];
   const filterParts = [];
   slidePaths.forEach((p, idx) => {
-    inputs.push('-loop', '1', '-t', perSlide.toFixed(3), '-i', p);
-    // Gentle smooth Ken Burns zoom (1.00 -> 1.05) keeping 1080x1920 exact
+    inputs.push('-loop', '1', '-t', (slideDur + 0.2).toFixed(3), '-i', p);
     filterParts.push(
-      `[${idx}:v]scale=1134:2016,zoompan=z='min(zoom+0.00035,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${framesPerSlide}:s=1080x1920:fps=${fps},setsar=1[v${idx}]`
+      `[${idx}:v]scale=1134:2016,zoompan=z='min(zoom+0.00032,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${framesPerSlide}:s=1080x1920:fps=${fps},format=yuv420p,setsar=1,trim=duration=${slideDur.toFixed(3)},setpts=PTS-STARTPTS[v${idx}]`
     );
   });
 
-  const audioIdx = slidePaths.length;
+  const audioIdx = n;
   inputs.push('-i', mp3Path);
 
-  const concatInputs = slidePaths.map((_, idx) => `[v${idx}]`).join('');
+  // Smooth xfade transition chain across all 5 scenes
+  let prevLabel = 'v0';
+  for (let i = 1; i < n; i++) {
+    const offset = (i * (slideDur - fadeDur)).toFixed(3);
+    const nextLabel = i === n - 1 ? 'vxf' : `xf${i}`;
+    filterParts.push(`[${prevLabel}][v${i}]xfade=transition=fade:duration=${fadeDur.toFixed(2)}:offset=${offset}[${nextLabel}]`);
+    prevLabel = nextLabel;
+  }
+
   const escapedAss = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
-  filterParts.push(
-    `${concatInputs}concat=n=${slidePaths.length}:v=1:a=0,subtitles='${escapedAss}'[vout]`
-  );
-  // Pad audio tail by 1.2s silence so every single word finishes cleanly
-  filterParts.push(`[${audioIdx}:a]apad=pad_dur=1.2[aout]`);
+  filterParts.push(`[${prevLabel}]subtitles='${escapedAss}'[vout]`);
+
+  if (ambientMusic) {
+    // Synthesize a gentle, copyright-free Cmaj9 warm ambient pad beneath narration
+    const fadeOutStart = Math.max(0, totalDuration - 1.6).toFixed(2);
+    filterParts.push(
+      `[${audioIdx}:a]apad=pad_dur=1.2[voice]`
+    );
+    filterParts.push(
+      `aevalsrc=0.25*sin(2*PI*130.81*t)+0.20*sin(2*PI*196.00*t)+0.16*sin(2*PI*246.94*t)+0.12*sin(2*PI*293.66*t)*(0.7+0.3*sin(2*PI*0.18*t)):s=44100:d=${totalDuration.toFixed(3)},lowpass=f=380,afade=t=in:st=0:d=1.2,afade=t=out:st=${fadeOutStart}:d=1.5,volume=0.055[amb]`
+    );
+    filterParts.push(
+      `[voice][amb]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]`
+    );
+  } else {
+    filterParts.push(`[${audioIdx}:a]apad=pad_dur=1.2[aout]`);
+  }
 
   await execFileAsync('ffmpeg', [
     '-y',
@@ -320,7 +342,38 @@ async function runStorageCleanup(retentionDays) {
     })
     .in('id', ids);
 
-  console.log(`✅ Archived ${oldRows.length} old items & freed ${pathsToDelete.length} storage files (scripts/captions preserved).`);
+  console.log(`✅ Archived ${oldRows.length} old items & freed ${pathsToDelete.length} storage files.`);
+}
+
+async function pullNextCustomTopic(targetType) {
+  try {
+    const { data, error } = await supabase
+      .from('clarity60_topic_queue')
+      .select('*')
+      .eq('status', 'pending')
+      .eq('target_type', targetType)
+      .order('created_at', { ascending: true })
+      .limit(1);
+    if (error || !data || data.length === 0) return null;
+    return data[0];
+  } catch {
+    return null;
+  }
+}
+
+async function markCustomTopicUsed(queueId, targetDate) {
+  if (!queueId) return;
+  await supabase
+    .from('clarity60_topic_queue')
+    .update({ status: 'used', used_on_date: targetDate })
+    .eq('id', queueId);
+}
+
+function pickInfographicLayout(targetDate, slotCode) {
+  const layouts = ['editorial', 'myth_vs_fact', 'timeline'];
+  const dayNum = parseInt(targetDate.slice(-2), 10) || 1;
+  const offset = slotCode === 'IMG_2' ? 1 : 0;
+  return layouts[(dayNum + offset) % layouts.length];
 }
 
 function getDailySlotPlan(phase) {
@@ -341,17 +394,31 @@ function getDailySlotPlan(phase) {
 }
 
 async function generateImageSlot(slot, targetDate, phase, recentTitles, browser, workDir) {
-  const topicDomain = slot.visual_mode === 'dark'
+  const customTopic = await pullNextCustomTopic('image');
+  const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
+  const layoutStyle = pickInfographicLayout(targetDate, slot.slot_code);
+
+  const topicDomain = activeMode === 'dark'
     ? 'Science, Human Brain, Health, Sleep, or How Everyday Things Work'
     : 'Timeless Psychology, Productivity Habits, Smart Decision-Making, or Personal Finance Mindset';
 
+  const topicDirective = customTopic
+    ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (Notes: ${customTopic.notes})` : ''}.`
+    : `Create 1 evergreen, practical, scientifically accurate Thai infographic card in the domain: ${topicDomain}. Avoid repeating: ${JSON.stringify(recentTitles.slice(0, 30))}.`;
+
+  const layoutHint = layoutStyle === 'myth_vs_fact'
+    ? 'Structure the 3 points strictly as: point[0] = Common Myth (ความเชื่อผิด), point[1] = Scientific Fact (ความจริง), point[2] = Practical Action (สิ่งที่ควรทำแทน).'
+    : layoutStyle === 'timeline'
+      ? 'Structure the 3 points as 3 sequential actionable steps (Step 1 -> Step 2 -> Step 3).'
+      : 'Structure the 3 points as 3 sharp, memorable insights.';
+
   const prompt = `You are the lead editor of Clarity60 TH, a high-trust Thai educational media brand.
-Create 1 evergreen, practical, scientifically accurate Thai infographic card in the domain: ${topicDomain}.
-Avoid repeating any of these recent topics: ${JSON.stringify(recentTitles.slice(0, 30))}.
+${topicDirective}
+${layoutHint}
 
 Return strict JSON:
 {
-  "badge": "2-3 word short category badge in Thai or EN (e.g. จิตวิทยา 60 วิ)",
+  "badge": "2-3 word short category badge in Thai (e.g. จิตวิทยา 60 วิ)",
   "headline": "Punchy Thai headline under 38 chars",
   "subtitle": "1 concise Thai sentence under 75 chars explaining why this matters",
   "points": [
@@ -366,7 +433,8 @@ Return strict JSON:
 
   const data = await callGeminiJson(prompt);
   const html = renderInfographicHtml({
-    mode: slot.visual_mode,
+    mode: activeMode,
+    layoutStyle,
     badge: data.badge,
     headline: data.headline,
     subtitle: data.subtitle,
@@ -385,7 +453,9 @@ Return strict JSON:
     item_date: targetDate,
     slot_code: slot.slot_code,
     item_type: 'image',
-    visual_mode: slot.visual_mode,
+    visual_mode: activeMode,
+    layout_style: layoutStyle,
+    topic_source: customTopic ? 'custom_queue' : 'auto',
     phase,
     platforms: slot.platforms,
     title_th: data.headline,
@@ -402,23 +472,30 @@ Return strict JSON:
   }, { onConflict: 'item_date,slot_code' });
 
   if (error) throw new Error(`DB upsert failed for ${slot.slot_code}: ${error.message}`);
+  if (customTopic) await markCustomTopicUsed(customTopic.id, targetDate);
   recentTitles.unshift(data.headline);
-  console.log(`✅ Built Image ${slot.slot_code} (${slot.visual_mode}): ${data.headline}`);
+  console.log(`✅ Built Image ${slot.slot_code} (${activeMode} / ${layoutStyle}): ${data.headline}`);
 }
 
 async function generateVideoSlot(slot, targetDate, phase, recentTitles, browser, workDir) {
-  const topicDomain = slot.visual_mode === 'dark'
+  const customTopic = await pullNextCustomTopic('video');
+  const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
+
+  const topicDomain = activeMode === 'dark'
     ? 'Science, Human Body & Brain, Sleep, Nature, or How Everyday Engineering Works'
     : 'Human Psychology, Cognitive Biases, Habits, Productivity, or Timeless Life & Money Principles';
 
+  const topicDirective = customTopic
+    ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (Notes: ${customTopic.notes})` : ''}.`
+    : `Create ONE fascinating, accurate, timeless educational topic in: ${topicDomain}. Avoid repeating: ${JSON.stringify(recentTitles.slice(0, 30))}.`;
+
   const prompt = `You are the executive producer of Clarity60 (a global evergreen 60-second visual edutainment channel).
-Create ONE fascinating, accurate, timeless educational topic in: ${topicDomain}.
-Avoid repeating any of these recent topics: ${JSON.stringify(recentTitles.slice(0, 30))}.
+${topicDirective}
 
 CRITICAL SCRIPT RULES:
 - Both script_th and script_en MUST be complete stories with a strong curiosity hook, clear explanation, and satisfying closing line (~42 to 55 seconds when spoken naturally: 110–130 words in English, natural conversational Thai without English jargon overload).
 - Provide exactly 5 visual slides matching the narration arc: [0: Hook, 1: Fact/Mechanism, 2: Key Insight, 3: Practical Application, 4: Memorable Takeaway].
-- Allowed icon names: "brain", "clock", "spark", "chart", "check", "globe".
+- Allowed icon names: "brain", "clock", "spark", "chart", "check", "globe", "heart", "bolt", "shield", "coin".
 
 Return strict JSON:
 {
@@ -465,7 +542,7 @@ Return strict JSON:
     for (let i = 0; i < slides.length; i++) {
       const s = slides[i];
       const html = renderVideoSlideHtml({
-        mode: slot.visual_mode,
+        mode: activeMode,
         lang,
         sceneIndex: i,
         totalScenes: slides.length,
@@ -483,9 +560,9 @@ Return strict JSON:
 
     // 3. Build synced ASS subtitles
     const assPath = path.join(workDir, `${prefix}.ass`);
-    await buildAssSubtitles(subsJsonPath, scriptText, audioDuration, lang, slot.visual_mode, assPath);
+    await buildAssSubtitles(subsJsonPath, scriptText, audioDuration, lang, activeMode, assPath);
 
-    // 4. Render MP4 locked to exact audioDuration + 1.2s (ZERO truncation!)
+    // 4. Render MP4 with xfade transitions + optional ambient pad, locked to audioDuration + 1.2s
     const outMp4 = path.join(workDir, `${prefix}.mp4`);
     const { totalDuration, sizeMb } = await buildVideoWithFfmpeg({
       slidePaths,
@@ -493,6 +570,7 @@ Return strict JSON:
       assPath,
       audioDuration,
       outMp4,
+      ambientMusic: AMBIENT_MUSIC,
     });
 
     // 5. Upload to Supabase Storage
@@ -506,7 +584,9 @@ Return strict JSON:
     item_date: targetDate,
     slot_code: slot.slot_code,
     item_type: 'video',
-    visual_mode: slot.visual_mode,
+    visual_mode: activeMode,
+    layout_style: 'xfade_v2',
+    topic_source: customTopic ? 'custom_queue' : 'auto',
     phase,
     platforms: slot.platforms,
     title_th: data.title_th,
@@ -530,16 +610,21 @@ Return strict JSON:
   }, { onConflict: 'item_date,slot_code' });
 
   if (error) throw new Error(`DB upsert failed for ${slot.slot_code}: ${error.message}`);
+  if (customTopic) await markCustomTopicUsed(customTopic.id, targetDate);
   recentTitles.unshift(data.title_th);
-  console.log(`✅ Built Video ${slot.slot_code} (${slot.visual_mode}): TH ${results.th.totalDuration.toFixed(1)}s${results.en ? ` | EN ${results.en.totalDuration.toFixed(1)}s` : ' (Thai-only mode)'}`);
+  console.log(`✅ Built Video ${slot.slot_code} (${activeMode}): TH ${results.th.totalDuration.toFixed(1)}s${results.en ? ` | EN ${results.en.totalDuration.toFixed(1)}s` : ' (Thai-only mode)'}`);
 }
 
 async function main() {
-  const { data: settings } = await supabase
+  const { data: settings, error: setErr } = await supabase
     .from('clarity60_settings')
     .select('*')
     .eq('id', 1)
     .single();
+
+  if (setErr) {
+    console.warn('⚠️ Settings fetch warning (check SUPABASE_SERVICE_ROLE_KEY & grants):', setErr.message);
+  }
 
   const retentionDays = settings?.retention_days || 14;
   if (CLEANUP_ONLY) {
@@ -560,7 +645,7 @@ async function main() {
     phase = daysSinceLaunch >= 7 ? 'week2' : 'week1';
   }
 
-  console.log(`🚀 Clarity60 Auto-Studio | Date: ${targetDate} | Phase: ${phase} (Day ${daysSinceLaunch + 1})`);
+  console.log(`🚀 Clarity60 Auto-Studio v2.0 Pro | Date: ${targetDate} | Phase: ${phase} (Day ${daysSinceLaunch + 1}) | Ambient: ${AMBIENT_MUSIC ? 'ON' : 'OFF'}`);
 
   const slotPlan = getDailySlotPlan(phase);
   const { data: existingRows } = await supabase
@@ -586,8 +671,11 @@ async function main() {
     .limit(40);
   const recentTitles = (recentRows || []).map((r) => r.title_th).filter(Boolean);
 
-  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'clarity60-'));
+  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'clarity60-v2-'));
   const browser = await chromium.launch({ headless: true });
+
+  let successCount = 0;
+  let failCount = 0;
 
   try {
     for (const slot of pendingSlots) {
@@ -597,7 +685,9 @@ async function main() {
         } else {
           await generateVideoSlot(slot, targetDate, phase, recentTitles, browser, workDir);
         }
+        successCount++;
       } catch (slotErr) {
+        failCount++;
         console.error(`❌ Slot ${slot.slot_code} failed:`, slotErr.message);
       }
     }
@@ -607,7 +697,12 @@ async function main() {
   }
 
   await runStorageCleanup(retentionDays);
-  console.log('🎉 Clarity60 Daily Auto-Studio run complete!');
+
+  if (pendingSlots.length > 0 && successCount === 0) {
+    console.error(`❌ All ${failCount} slots failed. Failing workflow so you are alerted immediately.`);
+    process.exit(1);
+  }
+  console.log(`🎉 Clarity60 v2.0 Pro run complete! (${successCount} succeeded, ${failCount} failed)`);
 }
 
 main().catch((err) => {

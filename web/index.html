@@ -2,789 +2,1240 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0B0F17" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070A10" />
+  <title>Clarity60 Studio v2.0 Pro — Command Center</title>
   <link rel="manifest" href="./manifest.json" />
-  <title>Clarity60 Auto-Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0B0F17;
-      --surface: #121826;
-      --surface-2: #1A2235;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --bg-base: #070A10;
+      --bg-elevated: #0D121D;
+      --bg-card: rgba(16, 22, 36, 0.72);
+      --bg-card-hover: rgba(22, 30, 48, 0.86);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --accent: #F59E0B;
       --accent-soft: rgba(245, 158, 11, 0.14);
-      --sketch: #EA580C;
+      --accent-glow: rgba(245, 158, 11, 0.28);
+      --sketch-orange: #EA580C;
       --green: #10B981;
-      --red: #EF4444;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --blue: #38BDF8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --red: #F43F5E;
+      --red-soft: rgba(244, 63, 94, 0.14);
+      --text-main: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --sidebar-w: 268px;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
-      min-height: 100vh;
-      padding-bottom: 84px;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.07), transparent 36%),
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    header {
-      position: sticky;
-      top: 0;
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar (Desktop) */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: rgba(9, 13, 21, 0.88);
+      backdrop-filter: blur(22px);
+      border-right: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 22px 16px;
       z-index: 40;
-      background: rgba(11, 15, 23, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
+    .brand-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 10px 20px;
+      border-bottom: 1px solid var(--border-subtle);
     }
-    .brand span { color: var(--accent); }
-    .pill-status {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-title span { color: var(--accent); }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 2px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; margin-top: 18px; }
+    .nav-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-secondary); font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s ease; text-align: left;
     }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 18px 16px;
+    .nav-btn-left { display: flex; align-items: center; gap: 11px; }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text-main); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.05));
+      border-color: rgba(245,158,11,0.32);
+      color: #FDE68A;
     }
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
+    .nav-pill {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 99px;
+      background: rgba(255,255,255,0.07); color: var(--text-secondary);
     }
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    .nav-btn.active .nav-pill { background: var(--accent); color: #070A10; }
+
+    /* Sidebar Footer */
+    .sidebar-footer { display: flex; flex-direction: column; gap: 12px; }
+    .storage-box {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 12px 14px;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0B0F17;
-      border-color: var(--accent);
-    }
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-      align-items: center;
-    }
-    .chip {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .chip.active {
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--text);
-    }
-    .badge.dark { border: 1px solid var(--accent); color: var(--accent); }
-    .badge.sketch { border: 1px solid var(--sketch); color: #FDBA74; }
-    .badge.archived { border: 1px solid var(--muted); color: var(--muted); }
-    .media-box {
+    .storage-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+    .storage-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .storage-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); border-radius: 99px; transition: width 0.4s ease; }
+    .storage-meta { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+    /* Main Content */
+    .main {
+      flex: 1; margin-left: var(--sidebar-w);
+      padding: 26px 34px 60px;
+      max-width: 1440px;
       width: 100%;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #05070B;
-      border: 1px solid var(--border);
-      aspect-ratio: 9 / 12;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
     }
-    .media-box video, .media-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 24px;
     }
-    .media-placeholder {
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.5;
+    .page-heading h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-heading p { font-size: 13.5px; color: var(--text-secondary); margin-top: 3px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border-subtle); background: var(--bg-card);
     }
-    .title {
-      font-size: 1rem;
-      font-weight: 800;
-      line-height: 1.4;
-    }
-    .caption-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.5;
-      max-height: 92px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-    }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.demo { background: var(--accent); }
+
+    /* Buttons */
     .btn {
-      flex: 1;
-      min-width: 110px;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 15px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.05); color: var(--text-main);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease; text-decoration: none;
     }
-    .btn-primary { background: var(--accent); color: #0B0F17; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .btn:hover { background: rgba(255,255,255,0.1); border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #070A10; border-color: transparent; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #070A10; }
+    .btn-green { background: var(--green-soft); border-color: rgba(16,185,129,0.35); color: #6EE7B7; }
+    .btn-danger { background: var(--red-soft); border-color: rgba(244,63,94,0.35); color: #FDA4AF; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--bg-card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      padding: 16px 18px; transition: border-color 0.2s ease;
+    }
+    .kpi-card:hover { border-color: var(--border-strong); }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; justify-content: space-between; }
+    .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; display: flex; align-items: baseline; gap: 6px; }
+    .kpi-val small { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 20px; padding: 12px 14px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    }
+    .pill-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+    }
+    .pill:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+    .pill.active { background: var(--accent-soft); border-color: rgba(245,158,11,0.4); color: #FDE68A; }
+
+    .input, select.input, textarea.input {
+      background: rgba(7, 10, 16, 0.75); border: 1px solid var(--border-subtle);
+      color: var(--text-main); border-radius: var(--radius-sm);
+      padding: 9px 12px; font-family: inherit; font-size: 13.5px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,0.12); }
+
+    /* Content Cards Grid */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px;
+    }
+    .media-card {
+      background: var(--bg-card); backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .media-card:hover {
+      border-color: rgba(245, 158, 11, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      transform: translateY(-2px);
+    }
+    .media-preview {
+      position: relative; background: #04060A;
+      aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer;
+    }
+    .media-preview img, .media-preview video {
+      width: 100%; height: 100%; object-fit: contain; background: #04060A;
+    }
+    .media-overlay-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      pointer-events: none;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+    .tag-dark { background: rgba(11, 15, 23, 0.85); color: #FDE68A; border: 1px solid rgba(245,158,11,0.4); }
+    .tag-sketch { background: rgba(247, 244, 238, 0.92); color: #18181B; border: 1px solid #EA580C; }
+    .tag-mono { background: rgba(7, 10, 16, 0.82); color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14); font-family: var(--font-mono); }
+    .tag-custom { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.45); }
+
+    .play-pill {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(7, 10, 16, 0.82); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .card-title { font-size: 16px; font-weight: 800; line-height: 1.38; color: var(--text-main); }
+    .caption-box {
+      background: rgba(7, 10, 16, 0.55); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      font-size: 12.8px; line-height: 1.55; color: var(--text-secondary);
+      max-height: 105px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .hashtag-line { font-size: 12px; color: var(--blue); line-height: 1.45; }
+
+    .copy-bar { display: flex; gap: 6px; flex-wrap: wrap; }
     .platform-checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
+      display: flex; gap: 6px; flex-wrap: wrap;
+      padding-top: 10px; border-top: 1px solid var(--border-subtle);
     }
-    .p-check {
-      font-size: 0.74rem;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 600;
+    .plat-check {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.03);
+      color: var(--text-secondary); cursor: pointer; transition: all 0.15s ease;
     }
-    .p-check.done {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: var(--green);
-      color: #6EE7B7;
+    .plat-check.posted {
+      background: var(--green-soft); border-color: rgba(16,185,129,0.45); color: #6EE7B7;
     }
-    .schedule-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+
+    /* Section Panels */
+    .panel {
+      background: var(--bg-card); backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+      padding: 22px 24px; margin-bottom: 18px;
     }
-    .schedule-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .panel-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .panel-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+
+    /* Queue Form & List */
+    .form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .queue-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-radius: var(--radius-md);
+      background: rgba(7,10,16,0.55); border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
     }
-    .time-badge {
-      font-weight: 800;
-      color: var(--accent);
-      font-size: 0.95rem;
-      min-width: 78px;
+
+    /* Timetable */
+    .timeline-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .slot-card {
+      background: rgba(7,10,16,0.55); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 16px;
     }
-    .storage-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+    .slot-time { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--accent); }
+
+    /* Modal / Lightbox */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 5, 10, 0.84);
+      backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 100;
     }
-    .progress-bar {
-      width: 100%;
-      height: 10px;
-      background: var(--bg);
-      border-radius: 99px;
-      overflow: hidden;
-      margin: 8px 0;
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); max-width: 720px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 22px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
     }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--green), var(--accent));
-      transition: width 0.3s ease;
-    }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
-    input, select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.9rem;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+
+    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1E293B;
-      color: #FFF;
-      border: 1px solid var(--accent);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      z-index: 100;
-      display: none;
+      position: fixed; bottom: 26px; right: 26px; z-index: 200;
+      background: #111827; border: 1px solid rgba(245,158,11,0.45);
+      color: #F8FAFC; padding: 12px 18px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 600; box-shadow: 0 14px 36px rgba(0,0,0,0.6);
+      transform: translateY(20px); opacity: 0; pointer-events: none; transition: all 0.25s ease;
     }
-    .hidden { display: none !important; }
-    .banner-demo {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      font-size: 0.84rem;
-      line-height: 1.5;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9, 13, 21, 0.94); backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50; justify-content: space-around;
+    }
+    .mobile-nav button {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      padding: 4px 10px; border-radius: 10px;
+    }
+    .mobile-nav button.active { color: var(--accent); background: var(--accent-soft); }
+
+    .empty-state {
+      text-align: center; padding: 54px 20px;
+      background: var(--bg-card); border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg); color: var(--text-secondary);
+    }
+    .empty-state h3 { color: var(--text-main); font-size: 17px; margin-bottom: 8px; }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 18px 16px 96px; }
+      .mobile-nav { display: flex; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .toast { bottom: 82px; right: 14px; left: 14px; text-align: center; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-        <circle cx="32" cy="32" r="28" stroke="#FFF" stroke-width="4"/>
-        <polygon points="32,12 50,45 14,45" stroke="#F59E0B" stroke-width="4" fill="none"/>
-      </svg>
-      <div>Clarity<span>60</span> Studio</div>
-    </div>
-    <div id="phaseBadge" class="pill-status">โหมดตัวอย่าง (Demo)</div>
-  </header>
+<div class="app-shell">
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-header">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="#FFFFFF" stroke-width="3.2"/>
+          <polygon points="32,12 50,45 14,45" stroke="#F59E0B" stroke-width="3.6" fill="none" stroke-linejoin="round"/>
+          <polygon points="32,20 42,40 22,40" stroke="#F59E0B" stroke-width="1.8" fill="none" opacity="0.75"/>
+        </svg>
+        <div>
+          <div class="brand-title">Clarity<span>60</span> Studio</div>
+          <div class="brand-sub">v2.0 Pro Command Center</div>
+        </div>
+      </div>
 
-  <div class="container">
-    <div id="demoBanner" class="banner-demo hidden">
-      <div>⚡ กำลังดู <b>โหมดตัวอย่าง (Demo)</b> — ไปที่แท็บ <b>ตั้งค่า</b> เพื่อใส่ Supabase URL & Anon Key เชื่อมต่อคลังจริงของคุณ</div>
-      <button class="chip active" onclick="switchTab('settings')">ไปตั้งค่าเลย</button>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+          <span class="nav-btn-left"><span>⚡</span><span>งานวันนี้</span></span>
+          <span class="nav-pill" id="navCountToday">0</span>
+        </button>
+        <button class="nav-btn" data-tab="queue" onclick="switchTab('queue')">
+          <span class="nav-btn-left"><span>🎯</span><span>คิวหัวข้อพิเศษ</span></span>
+          <span class="nav-pill" id="navCountQueue">0</span>
+        </button>
+        <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">
+          <span class="nav-btn-left"><span>⏰</span><span>ตารางโพสต์</span></span>
+        </button>
+        <button class="nav-btn" data-tab="archive" onclick="switchTab('archive')">
+          <span class="nav-btn-left"><span>🗂️</span><span>คลังเก็บผลงาน</span></span>
+          <span class="nav-pill" id="navCountArchive">0</span>
+        </button>
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+          <span class="nav-btn-left"><span>⚙️</span><span>ตั้งค่า & ระบบอัตโนมัติ</span></span>
+        </button>
+      </nav>
     </div>
 
-    <div class="nav-tabs">
-      <button class="tab-btn active" data-tab="today" onclick="switchTab('today')">📅 งานวันนี้</button>
-      <button class="tab-btn" data-tab="schedule" onclick="switchTab('schedule')">⏰ ตารางโพสต์</button>
-      <button class="tab-btn" data-tab="archive" onclick="switchTab('archive')">🗂️ คลังเก็บ</button>
-      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ ตั้งค่า</button>
+    <div class="sidebar-footer">
+      <div class="storage-box">
+        <div class="storage-head">
+          <span>Supabase Storage</span>
+          <span id="sidebarStorageText" style="font-family:var(--font-mono);color:#F8FAFC;">0 MB</span>
+        </div>
+        <div class="storage-bar"><div class="storage-fill" id="sidebarStorageFill" style="width:2%"></div></div>
+        <div class="storage-meta">ล้างไฟล์คลิปอัตโนมัติทุก 14 วัน (ฟรี 1,000 MB)</div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="triggerWorkflowQuick()">🚀 สั่งสร้างคลิปวันนี้ทันที</button>
     </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main">
+    <header class="topbar">
+      <div class="page-heading">
+        <h1 id="pageTitle">ศูนย์ควบคุมงานวันนี้</h1>
+        <p id="pageSubtitle">คัดลอกแคปชั่น ดาวน์โหลดคลิป และติ๊กสถานะโพสต์ครบทั้ง 4 ช่องทางในหน้าเดียว</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-badge" id="modeBadge"><span class="dot demo"></span><span>โหมดตัวอย่าง (Demo)</span></span>
+        <button class="btn btn-sm" onclick="refreshAllData()">🔄 รีเฟรช</button>
+      </div>
+    </header>
 
     <!-- TAB 1: TODAY -->
-    <section id="tab-today">
-      <div class="filter-row">
-        <button class="chip active" onclick="setPlatformFilter('today','all', this)">ทั้งหมด</button>
-        <button class="chip" onclick="setPlatformFilter('today','fb', this)">Facebook</button>
-        <button class="chip" onclick="setPlatformFilter('today','ig', this)">Instagram</button>
-        <button class="chip" onclick="setPlatformFilter('today','tiktok', this)">TikTok</button>
-        <button class="chip" onclick="setPlatformFilter('today','yt', this)">YouTube</button>
-        <div style="margin-left:auto;display:flex;gap:6px;">
-          <button id="langThBtn" class="chip active" onclick="setLang('th')">🇹🇭 ไทย</button>
-          <button id="langEnBtn" class="chip" onclick="setLang('en')">🇺🇸 EN</button>
+    <section id="tab-today" class="tab-view active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><span>ความคืบหน้าโพสต์วันนี้</span><span>📊</span></div>
+          <div class="kpi-val"><span id="kpiPosted">0</span><small id="kpiTotalChecks">/ 0 จุด</small></div>
+          <div class="kpi-sub" id="kpiProgressHint">รอข้อมูลจาก Supabase</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>โพสต์ต่อเนื่อง (Streak)</span><span>🔥</span></div>
+          <div class="kpi-val"><span id="kpiStreak">0</span><small>วัน</small></div>
+          <div class="kpi-sub">อัลกอริทึมชอบความสม่ำเสมอ</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>โหมดการผลิตปัจจุบัน</span><span>🎛️</span></div>
+          <div class="kpi-val" style="font-size:19px;" id="kpiPhase">สัปดาห์ 1 (วอร์มช่อง)</div>
+          <div class="kpi-sub" id="kpiPhaseSub">ภาพ 1 + คลิป 2 ต่อวัน</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>พื้นที่ Storage ที่ใช้งาน</span><span>💾</span></div>
+          <div class="kpi-val"><span id="kpiStorageMb">0</span><small>/ 1,000 MB</small></div>
+          <div class="kpi-sub" id="kpiStoragePct">ปลอดภัย (ใช้ไป 0%)</div>
         </div>
       </div>
-      <div id="todayGrid" class="grid"></div>
+
+      <div class="toolbar">
+        <div class="pill-group" id="platformFilters">
+          <button class="pill active" onclick="setPlatformFilter('all', this)">ทั้งหมด</button>
+          <button class="pill" onclick="setPlatformFilter('fb', this)">Facebook</button>
+          <button class="pill" onclick="setPlatformFilter('ig', this)">Instagram</button>
+          <button class="pill" onclick="setPlatformFilter('tiktok_th', this)">TikTok</button>
+          <button class="pill" onclick="setPlatformFilter('yt_th', this)">YouTube</button>
+        </div>
+        <div class="pill-group">
+          <input type="date" id="datePicker" class="input" style="padding:6px 10px;font-size:12.5px;" onchange="onDateChange()" />
+          <button class="pill active" id="langThBtn" onclick="setLang('th')">TH ไทย</button>
+          <button class="pill" id="langEnBtn" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+
+      <div id="todayGrid" class="cards-grid"></div>
     </section>
 
-    <!-- TAB 2: SCHEDULE -->
-    <section id="tab-schedule" class="hidden">
-      <div class="card" style="margin-bottom:14px;">
-        <div class="title">⏰ ตารางเวลาโพสต์แนะนำ (เวลาประเทศไทย)</div>
-        <p style="font-size:0.84rem;color:var(--muted);line-height:1.5;">
-          ตารางปรับอัตโนมัติตามช่วงเวลาของคุณ (<b id="schedulePhaseText">สัปดาห์ที่ 1 — วอร์มช่อง</b>) กดติ๊กที่งานในแท็บ <b>งานวันนี้</b> เพื่อติดตามสถานะการโพสต์
-        </p>
+    <!-- TAB 2: CUSTOM TOPIC QUEUE -->
+    <section id="tab-queue" class="tab-view">
+      <div class="panel">
+        <div class="panel-title">🎯 สั่งทำหัวข้อพิเศษ (Custom Topic Queue)</div>
+        <div class="panel-desc">พิมพ์ไอเดียหรือหัวข้อที่อยากให้ช่อง Clarity60 TH ทำ ระบบอัตโนมัติจะหยิบหัวข้อในคิวนี้ไปปั้นคลิป/ภาพให้ก่อนในรอบรันถัดไป</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>หัวข้อที่อยากให้สร้าง</label>
+            <input id="qTitle" class="input" style="width:100%;" placeholder="เช่น ทำไมคนฉลาดมักนอนดึก? หรือ กฎ 2 นาทีแก้ผัดวันประกันพรุ่ง" />
+          </div>
+          <div class="field">
+            <label>รูปแบบชิ้นงาน</label>
+            <select id="qType" class="input" style="width:100%;">
+              <option value="video">🎬 คลิปวิดีโอ 9:16</option>
+              <option value="image">🖼️ ภาพ Infographic 4:5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>สไตล์ภาพ</label>
+            <select id="qMode" class="input" style="width:100%;">
+              <option value="auto">✨ อัตโนมัติ</option>
+              <option value="dark">🌑 Dark-Mode (วิทย์/สมอง)</option>
+              <option value="sketch">📝 Sketch (จิตวิทยา/นิสัย)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="addTopicToQueue()" style="height:40px;">+ เพิ่มเข้าคิว</button>
+        </div>
       </div>
-      <div id="scheduleList" class="schedule-list"></div>
+
+      <div class="panel">
+        <div class="panel-title">รายการในคิวปัจจุบัน</div>
+        <div class="panel-desc">รายการสถานะ "รอสร้าง" จะถูกดึงไปผลิตตามลำดับก่อน-หลัง</div>
+        <div id="queueList"></div>
+      </div>
     </section>
 
-    <!-- TAB 3: ARCHIVE VAULT -->
-    <section id="tab-archive" class="hidden">
-      <div class="storage-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;font-weight:700;">
-          <span>💾 พื้นที่จัดเก็บไฟล์ (Supabase Free 1,024 MB)</span>
-          <span id="storageText" style="color:var(--accent);">0 MB / 1,024 MB</span>
+    <!-- TAB 3: POSTING TIMETABLE -->
+    <section id="tab-schedule" class="tab-view">
+      <div class="panel">
+        <div class="panel-title">⏰ ตารางเวลาทองในการโพสต์ (ปรับตามโหมดช่องอัตโนมัติ)</div>
+        <div class="panel-desc">ใช้เวลาวันละ 5–10 นาที ดาวน์โหลดจากแท็บ "งานวันนี้" แล้วตั้งเวลาล่วงหน้าผ่านเครื่องมือทางการของแต่ละแพลตฟอร์ม (ปลอดภัย 100%)</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <a class="btn btn-sm" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">📘 เปิด Meta Business Suite (FB + IG)</a>
+          <a class="btn btn-sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">🎵 เปิด TikTok Studio</a>
+          <a class="btn btn-sm" href="https://studio.youtube.com/" target="_blank" rel="noopener">▶️ เปิด YouTube Studio</a>
         </div>
-        <div class="progress-bar"><div id="storageBar" class="progress-fill" style="width:4%;"></div></div>
-        <div style="font-size:0.78rem;color:var(--muted);">
-          งานที่ผ่านวันไปแล้วจะย้ายมาเก็บแยกแพลตฟอร์มที่นี่อัตโนมัติ และลบเฉพาะไฟล์วิดีโอที่เก่ากว่า 14 วันเพื่อประหยัดพื้นที่ (สคริปต์และแคปชันเก็บไว้ตลอดไป)
-        </div>
+        <div id="timetableGrid" class="timeline-grid"></div>
       </div>
-      <div class="filter-row">
-        <button class="chip active" onclick="setPlatformFilter('archive','all', this)">ทุกแพลตฟอร์ม</button>
-        <button class="chip" onclick="setPlatformFilter('archive','fb', this)">Facebook</button>
-        <button class="chip" onclick="setPlatformFilter('archive','ig', this)">Instagram</button>
-        <button class="chip" onclick="setPlatformFilter('archive','tiktok', this)">TikTok</button>
-        <button class="chip" onclick="setPlatformFilter('archive','yt', this)">YouTube</button>
-      </div>
-      <div id="archiveGrid" class="grid"></div>
     </section>
 
-    <!-- TAB 4: SETTINGS -->
-    <section id="tab-settings" class="hidden">
-      <div class="card" style="max-width:620px;margin:0 auto;">
-        <div class="title">⚙️ เชื่อมต่อระบบ Clarity60 Auto-Studio</div>
-        <p style="font-size:0.82rem;color:var(--muted);">คีย์ทั้งหมดถูกเก็บไว้เฉพาะในเครื่องของคุณ (Browser LocalStorage) ไม่มีการฝังคีย์ในโค้ด</p>
-        <div class="form-group">
-          <label>Supabase Project URL</label>
-          <input id="cfgSupaUrl" type="url" placeholder="https://xxxxx.supabase.co" />
-        </div>
-        <div class="form-group">
-          <label>Supabase Anon Public Key</label>
-          <input id="cfgSupaKey" type="password" placeholder="eyJhbGciOi..." />
-        </div>
-        <div class="form-group">
-          <label>โหมดจำนวนคลิปต่อวัน (Phase)</label>
-          <select id="cfgPhase">
-            <option value="auto">อัตโนมัติ (สัปดาห์ 1 วอร์มช่อง → สัปดาห์ 2+ เต็มระบบ)</option>
-            <option value="week1">สัปดาห์ที่ 1 (1 รูป + 2 คลิป TH/EN)</option>
-            <option value="week2">สัปดาห์ที่ 2+ (2 รูป + 3 คลิป TH/EN)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>GitHub Repo (ไม่บังคับ — สำหรับกดสั่งสร้างคลิปจากหน้าเว็บ)</label>
-          <input id="cfgGhRepo" type="text" placeholder="username/clarity60-auto-studio" />
-        </div>
-        <div class="form-group">
-          <label>GitHub Fine-grained Token (Actions: Read & Write)</label>
-          <input id="cfgGhToken" type="password" placeholder="github_pat_..." />
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึกและเชื่อมต่อ</button>
-          <button class="btn btn-secondary" onclick="triggerGithubWorkflow()">🚀 สั่งรันสร้างคลิปวันนี้ทันที</button>
+    <!-- TAB 4: ARCHIVE VAULT -->
+    <section id="tab-archive" class="tab-view">
+      <div class="toolbar">
+        <input id="archiveSearch" class="input" style="min-width:260px;flex:1;" placeholder="🔍 ค้นหาชื่อคลิป สคริปต์ หรือแฮชแท็กในคลัง..." oninput="renderArchive()" />
+        <div class="pill-group">
+          <button class="pill active" onclick="setArchivePlat('all', this)">ทุกแพลตฟอร์ม</button>
+          <button class="pill" onclick="setArchivePlat('fb', this)">Facebook</button>
+          <button class="pill" onclick="setArchivePlat('ig', this)">Instagram</button>
+          <button class="pill" onclick="setArchivePlat('tiktok_th', this)">TikTok</button>
+          <button class="pill" onclick="setArchivePlat('yt_th', this)">YouTube</button>
         </div>
       </div>
+      <div id="archiveGrid" class="cards-grid"></div>
     </section>
+
+    <!-- TAB 5: SETTINGS & LIVE MONITOR -->
+    <section id="tab-settings" class="tab-view">
+      <div class="panel">
+        <div class="panel-title">⚙️ การเชื่อมต่อระบบ (เก็บคีย์เฉพาะในเครื่องคุณเท่านั้น)</div>
+        <div class="panel-desc">ไม่มีการฝังคีย์ไว้ในโค้ดเว็บ ปลอดภัย 100% — เมื่อบันทึกแล้วระบบจะซิงก์ข้อมูลจาก Supabase ทันที</div>
+        <div style="display:grid;gap:14px;max-width:640px;">
+          <div class="field">
+            <label>Supabase Project URL</label>
+            <input id="cfgSupaUrl" class="input" style="width:100%;" placeholder="https://xxxxx.supabase.co" />
+          </div>
+          <div class="field">
+            <label>Supabase Anon / Publishable Key</label>
+            <input id="cfgSupaKey" type="password" class="input" style="width:100%;" placeholder="sb_publishable_... หรือ eyJhbGci..." />
+          </div>
+          <div class="field">
+            <label>โหมดจำนวนคลิปต่อวัน (Phase)</label>
+            <select id="cfgPhase" class="input" style="width:100%;">
+              <option value="auto">อัตโนมัติ (สัปดาห์ 1 วอร์มช่อง → สัปดาห์ 2+ เต็มระบบ)</option>
+              <option value="week1">บังคับโหมด สัปดาห์ 1 (ภาพ 1 + คลิป 2)</option>
+              <option value="week2">บังคับโหมด สัปดาห์ 2+ (ภาพ 2 + คลิป 3)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>GitHub Repo (ไม่บังคับ — สำหรับสั่งรันและดูสถานะจากหน้าเว็บ)</label>
+            <input id="cfgGhRepo" class="input" style="width:100%;" placeholder="clarity60/clarity60-auto-studio" />
+          </div>
+          <div class="field">
+            <label>GitHub Fine-grained Token (สิทธิ์ Actions: Read & Write)</label>
+            <input id="cfgGhToken" type="password" class="input" style="width:100%;" placeholder="github_pat_..." />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+            <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึกและเชื่อมต่อ</button>
+            <button class="btn" onclick="triggerWorkflowQuick()">🚀 สั่งรันสร้างคลิปวันนี้ทันที</button>
+            <button class="btn" onclick="fetchGithubRuns()">📡 เช็กสถานะ GitHub Actions</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📡 สถานะเครื่องจักรอัตโนมัติ (GitHub Actions Live Monitor)</div>
+        <div class="panel-desc">แสดงประวัติการรันสร้างคลิป 5 รอบล่าสุด (ต้องใส่ชื่อ GitHub Repo ด้านบน)</div>
+        <div id="ghRunsList"><div style="color:var(--text-muted);font-size:13px;">ใส่ชื่อ GitHub Repo แล้วกด "เช็กสถานะ GitHub Actions" เพื่อดูประวัติล่าสุด</div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav">
+    <button class="active" data-tab="today" onclick="switchTab('today')"><span>⚡</span><span>วันนี้</span></button>
+    <button data-tab="queue" onclick="switchTab('queue')"><span>🎯</span><span>คิวหัวข้อ</span></button>
+    <button data-tab="schedule" onclick="switchTab('schedule')"><span>⏰</span><span>ตาราง</span></button>
+    <button data-tab="archive" onclick="switchTab('archive')"><span>🗂️</span><span>คลัง</span></button>
+    <button data-tab="settings" onclick="switchTab('settings')"><span>⚙️</span><span>ตั้งค่า</span></button>
+  </nav>
+</div>
+
+<!-- LIGHTBOX & CAPTION EDITOR MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="font-size:17px;font-weight:800;">ตัวอย่างชิ้นงาน</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕ ปิด</button>
+    </div>
+    <div id="modalBody"></div>
   </div>
+</div>
 
-  <div id="toast" class="toast"></div>
+<div class="toast" id="toast"></div>
 
-  <script>
-    const PLATFORM_LABELS = {
-      fb: 'Facebook',
-      ig: 'Instagram',
-      tiktok_th: 'TikTok TH',
-      yt_th: 'YouTube TH',
-      tiktok_en: 'TikTok EN',
-      yt_en: 'YouTube EN'
-    };
+<script>
+const STORAGE_KEY = 'clarity60_studio_v2_cfg';
+const state = {
+  cfg: { supaUrl: '', supaKey: '', ghRepo: 'clarity60/clarity60-auto-studio', ghToken: '' },
+  settings: { phase_override: 'auto', launch_date: '', retention_days: 14 },
+  items: [],
+  postStatus: {},
+  queue: [],
+  activeTab: 'today',
+  platformFilter: 'all',
+  archivePlat: 'all',
+  lang: 'th',
+  selectedDate: getBangkokToday(),
+  isDemo: true,
+};
 
-    const DEMO_ITEMS = [
+function getBangkokToday() {
+  const now = new Date(Date.now() + 7 * 3600 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function esc(s = '') {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelectorAll('[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+
+  const titles = {
+    today: ['ศูนย์ควบคุมงานวันนี้', 'คัดลอกแคปชั่น ดาวน์โหลดคลิป และติ๊กสถานะโพสต์ครบทั้ง 4 ช่องทางในหน้าเดียว'],
+    queue: ['คิวหัวข้อพิเศษ (Custom Topic Queue)', 'สั่งหัวข้อที่อยากให้ระบบ AI ปั้นเป็นคลิปหรือภาพ Infographic ในรอบถัดไป'],
+    schedule: ['ตารางเวลาทองในการโพสต์', 'วางแผนโพสต์ให้ตรงเวลาพีคของคนไทย พร้อมลิงก์เปิด Studio ทันที'],
+    archive: ['คลังเก็บผลงาน & สคริปต์ถาวร', 'ค้นหาและคัดลอกแคปชั่นหรือสคริปต์ย้อนหลังได้ตลอดชีพ แม้ไฟล์ MP4 จะถูกล้างหลัง 14 วัน'],
+    settings: ['ตั้งค่าระบบ & ติดตามการทำงาน', 'เชื่อม Supabase และ GitHub Actions พร้อมปุ่มสั่งผลิตคลิป 1 คลิก'],
+  };
+  document.getElementById('pageTitle').textContent = titles[tab][0];
+  document.getElementById('pageSubtitle').textContent = titles[tab][1];
+}
+
+function loadConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('clarity60_studio_cfg');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.cfg = {
+        supaUrl: parsed.supaUrl || parsed.supabaseUrl || '',
+        supaKey: parsed.supaKey || parsed.supabaseKey || '',
+        ghRepo: parsed.ghRepo || parsed.githubRepo || 'clarity60/clarity60-auto-studio',
+        ghToken: parsed.ghToken || parsed.githubToken || '',
+      };
+    }
+  } catch {}
+  document.getElementById('cfgSupaUrl').value = state.cfg.supaUrl;
+  document.getElementById('cfgSupaKey').value = state.cfg.supaKey;
+  document.getElementById('cfgGhRepo').value = state.cfg.ghRepo;
+  document.getElementById('cfgGhToken').value = state.cfg.ghToken;
+  document.getElementById('datePicker').value = state.selectedDate;
+}
+
+async function supaFetch(path, options = {}) {
+  const base = state.cfg.supaUrl.replace(/\/+$/, '');
+  const res = await fetch(`${base}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: state.cfg.supaKey,
+      Authorization: `Bearer ${state.cfg.supaKey}`,
+      'Content-Type': 'application/json',
+      Prefer: options.prefer || 'return=representation',
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+}
+
+function getDemoData() {
+  const today = getBangkokToday();
+  return {
+    settings: { phase_override: 'auto', launch_date: today, retention_days: 14 },
+    items: [
       {
-        id: 'demo-1',
-        item_date: new Date().toISOString().slice(0, 10),
-        slot_code: 'IMG_1',
-        item_type: 'image',
-        visual_mode: 'sketch',
-        phase: 'week1',
-        platforms: ['fb', 'ig'],
-        title_th: 'กฎ 2 นาที เอาชนะการผัดวันประกันพรุ่ง',
-        caption_th: 'งานอะไรที่ใช้เวลาไม่ถึง 2 นาที ให้ทำทันทีโดยไม่ต้องคิดเยอะ เซฟเก็บไว้ใช้วันนี้เลยครับ ⏱️',
-        hashtags_th: '#จิตวิทยา #พัฒนาตัวเอง #Clarity60TH',
-        file_size_mb: 0.45,
-        is_archived_media: false
+        id: 'demo-1', item_date: today, slot_code: 'IMG_1', item_type: 'image', visual_mode: 'sketch',
+        layout_style: 'myth_vs_fact', topic_source: 'auto', phase: 'week1', platforms: ['fb', 'ig'],
+        title_th: 'ความเชื่อผิดเรื่องการดื่มกาแฟตอนเช้า',
+        caption_th: 'หลายคนดื่มกาแฟทันทีหลังตื่นนอน แต่รู้ไหมว่าคอร์ติซอลตอนเช้ากำลังสูงอยู่แล้ว!\n\nลองเลื่อนแก้วแรกไปหลังตื่น 60–90 นาที แล้วคุณจะตื่นตัวนานขึ้นโดยไม่เพลียช่วงบ่าย\n\nเซฟเก็บไว้ลองพรุ่งนี้เช้าได้เลยครับ 👇',
+        hashtags_th: '#ความรู้รอบตัว #สุขภาพ #จิตวิทยา #Clarity60TH',
+        file_size_mb: 0.42, is_archived_media: false, status: 'ready', media_th_url: '',
       },
       {
-        id: 'demo-2',
-        item_date: new Date().toISOString().slice(0, 10),
-        slot_code: 'VID_1',
-        item_type: 'video',
-        visual_mode: 'dark',
-        phase: 'week1',
-        platforms: ['fb', 'ig', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'],
-        title_th: 'ทำไมนอน 6 ชม. ถึงเพลียกว่า 4.5 ชม.?',
-        title_en: 'Why 6 Hours of Sleep Feels Worse Than 4.5',
-        caption_th: 'ไม่ใช่แค่นอนกี่ชั่วโมง แต่อยู่ที่ตื่นตอนไหนของรอบการนอน 90 นาที เซฟไว้ลองคืนนี้เลยครับ 🧠⏰',
-        hashtags_th: '#ความรู้รอบตัว #สุขภาพการนอน #Clarity60TH',
-        caption_en: 'It is not just how long you sleep — it is when you wake up in your 90-minute cycle. 🧠⏰',
-        hashtags_en: '#science #sleep #brainfacts #clarity60',
-        duration_th: 47.4,
-        duration_en: 45.8,
-        file_size_mb: 11.2,
-        is_archived_media: false
+        id: 'demo-2', item_date: today, slot_code: 'VID_1', item_type: 'video', visual_mode: 'dark',
+        layout_style: 'xfade_v2', topic_source: 'auto', phase: 'week1', platforms: ['fb', 'ig', 'tiktok_th', 'yt_th'],
+        title_th: 'ทำไมสมองถึงจำเรื่องน่าอายได้แม่นกว่าเรื่องดีๆ?',
+        caption_th: 'เคยไหม? นอนๆ อยู่ก็เผลอนึกถึงเรื่องน่าอายเมื่อ 5 ปีก่อนขึ้นมาเฉยๆ\n\nนี่คือกลไก Negativity Bias ที่สมองออกแบบมาเพื่อปกป้องเราในยุคโบราณ แต่เราฝึกปรับมันได้ใน 60 วินาที!',
+        hashtags_th: '#วิทยาศาสตร์ #สมอง #ความรู้60วิ #Clarity60TH',
+        duration_th: 48.6, file_size_mb: 4.85, is_archived_media: false, status: 'ready', media_th_url: '',
       },
       {
-        id: 'demo-3',
-        item_date: '2026-12-23',
-        slot_code: 'VID_1',
-        item_type: 'video',
-        visual_mode: 'dark',
-        phase: 'week1',
-        platforms: ['fb', 'ig', 'tiktok_th', 'yt_th', 'tiktok_en', 'yt_en'],
-        title_th: 'หูฟังตัดเสียงรบกวนลบเสียงได้ยังไง?',
-        title_en: 'How Noise-Canceling Headphones Erase Sound',
-        caption_th: 'เบื้องหลังความเงียบคือคลื่นเสียงที่สร้างขึ้นมาหักล้างกันเองแบบเรียลไทม์ 🎧',
-        hashtags_th: '#วิทยาศาสตร์ #เทคโนโลยี #Clarity60TH',
-        caption_en: 'Silence is actually made of inverted sound waves cancelling noise in real time. 🎧',
-        hashtags_en: '#howthingswork #tech #clarity60',
-        duration_th: 49.1,
-        duration_en: 46.2,
-        file_size_mb: 10.8,
-        is_archived_media: false
-      }
-    ];
+        id: 'demo-3', item_date: today, slot_code: 'VID_2', item_type: 'video', visual_mode: 'sketch',
+        layout_style: 'xfade_v2', topic_source: 'custom_queue', phase: 'week1', platforms: ['yt_th'],
+        title_th: 'กฎ 2 นาที: วิธีเลิกผัดวันประกันพรุ่งที่ได้ผลจริง',
+        caption_th: 'งานที่ยากที่สุดไม่ใช่งานใหญ่ แต่คือการ "เริ่มลงมือทำ 2 นาทีแรก"\n\nแชร์เก็บไว้เตือนตัวเองในวันที่ขี้เกียจครับ ✨',
+        hashtags_th: '#พัฒนาตัวเอง #จิตวิทยา #นิสัยดี #Clarity60TH',
+        duration_th: 44.2, file_size_mb: 4.10, is_archived_media: false, status: 'ready', media_th_url: '',
+      },
+    ],
+    postStatus: { 'demo-1:fb': true },
+    queue: [
+      { id: 'q1', topic_title: 'ทำไมการเดิน 10 นาทีหลังมื้ออาหารถึงช่วยคุมน้ำตาลได้ดีกว่าที่คิด?', target_type: 'video', visual_mode: 'dark', status: 'pending', created_at: new Date().toISOString() },
+    ],
+  };
+}
 
-    let state = {
-      sb: null,
-      demoMode: true,
-      lang: 'th',
-      todayFilter: 'all',
-      archiveFilter: 'all',
-      phase: 'week1',
-      items: [],
-      postedMap: {}
-    };
+async function refreshAllData() {
+  if (!state.cfg.supaUrl || !state.cfg.supaKey) {
+    state.isDemo = true;
+    const demo = getDemoData();
+    state.settings = demo.settings;
+    state.items = demo.items;
+    state.postStatus = demo.postStatus;
+    state.queue = demo.queue;
+    updateAllViews();
+    return;
+  }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
-    }
+  try {
+    const [setRows, itemRows, statusRows, queueRows] = await Promise.all([
+      supaFetch('clarity60_settings?id=eq.1'),
+      supaFetch('clarity60_daily_items?order=item_date.desc,slot_code.asc&limit=120'),
+      supaFetch('clarity60_post_status?limit=500'),
+      supaFetch('clarity60_topic_queue?order=created_at.desc&limit=50').catch(() => []),
+    ]);
 
-    function getBangkokToday() {
-      const now = new Date();
-      return new Date(now.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-    }
+    state.isDemo = false;
+    state.settings = setRows[0] || { phase_override: 'auto', launch_date: getBangkokToday(), retention_days: 14 };
+    state.items = itemRows || [];
+    state.postStatus = {};
+    (statusRows || []).forEach(r => { if (r.posted) state.postStatus[`${r.item_id}:${r.platform}`] = true; });
+    state.queue = queueRows || [];
+    document.getElementById('cfgPhase').value = state.settings.phase_override || 'auto';
+    updateAllViews();
+    showToast('✅ ซิงก์ข้อมูลล่าสุดจาก Supabase เรียบร้อย');
+  } catch (err) {
+    showToast(`⚠️ เชื่อม Supabase ไม่สำเร็จ: ${err.message}`);
+  }
+}
 
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['today', 'schedule', 'archive', 'settings'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-      });
-    }
+function getCurrentPhase() {
+  const ov = state.settings.phase_override;
+  if (ov === 'week1' || ov === 'week2') return ov;
+  const launch = state.settings.launch_date || getBangkokToday();
+  const diff = Math.floor((new Date(getBangkokToday()) - new Date(launch)) / 86400000);
+  return diff >= 7 ? 'week2' : 'week1';
+}
 
-    function setLang(lang) {
-      state.lang = lang;
-      document.getElementById('langThBtn').classList.toggle('active', lang === 'th');
-      document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
-      renderAll();
-    }
+function updateAllViews() {
+  const phase = getCurrentPhase();
+  const badge = document.getElementById('modeBadge');
+  if (state.isDemo) {
+    badge.innerHTML = `<span class="dot demo"></span><span>โหมดตัวอย่าง (Demo)</span>`;
+  } else {
+    badge.innerHTML = `<span class="dot live"></span><span>${phase === 'week1' ? 'สัปดาห์ 1 (วอร์มช่อง)' : 'สัปดาห์ 2+ (เต็มระบบ)'}</span>`;
+  }
 
-    function setPlatformFilter(section, pf, btn) {
-      if (section === 'today') state.todayFilter = pf;
-      else state.archiveFilter = pf;
-      btn.parentElement.querySelectorAll('.chip').forEach(c => {
-        if (!c.id) c.classList.remove('active');
-      });
-      btn.classList.add('active');
-      renderAll();
-    }
+  // Storage stats
+  const totalMb = state.items.filter(i => !i.is_archived_media).reduce((acc, i) => acc + Number(i.file_size_mb || 0), 0);
+  const pct = Math.min(100, Math.round((totalMb / 1000) * 100));
+  document.getElementById('sidebarStorageText').textContent = `${totalMb.toFixed(1)} MB`;
+  document.getElementById('sidebarStorageFill').style.width = `${Math.max(2, pct)}%`;
+  document.getElementById('kpiStorageMb').textContent = totalMb.toFixed(1);
+  document.getElementById('kpiStoragePct').textContent = `ปลอดภัย (ใช้ไป ${pct}% ของโควตาฟรี)`;
 
-    function matchesPlatform(item, filter) {
-      if (filter === 'all') return true;
-      const pfs = Array.isArray(item.platforms) ? item.platforms : [];
-      if (filter === 'tiktok') return pfs.includes('tiktok_th') || pfs.includes('tiktok_en');
-      if (filter === 'yt') return pfs.includes('yt_th') || pfs.includes('yt_en');
-      return pfs.includes(filter);
-    }
+  // Phase KPI
+  document.getElementById('kpiPhase').textContent = phase === 'week1' ? 'สัปดาห์ 1 (วอร์มช่อง)' : 'สัปดาห์ 2+ (เต็มระบบ)';
+  document.getElementById('kpiPhaseSub').textContent = phase === 'week1' ? 'ภาพ 1 + คลิป 2 ต่อวัน' : 'ภาพ 2 + คลิป 3 ต่อวัน';
 
-    async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('✅ คัดลอกแคปชันและแฮชแท็กแล้ว');
-      } catch {
-        showToast('⚠️ คัดลอกไม่สำเร็จ กรุณาเลือกข้อความเอง');
-      }
-    }
+  // Streak calculation
+  const postedDates = new Set();
+  state.items.forEach(item => {
+    const plats = (item.platforms || []).filter(p => !p.endsWith('_en'));
+    if (plats.some(p => state.postStatus[`${item.id}:${p}`])) postedDates.add(item.item_date);
+  });
+  let streak = 0;
+  let cursor = new Date(`${getBangkokToday()}T00:00:00Z`);
+  for (let i = 0; i < 60; i++) {
+    const dStr = cursor.toISOString().slice(0, 10);
+    if (postedDates.has(dStr)) { streak++; cursor.setUTCDate(cursor.getUTCDate() - 1); }
+    else if (i === 0) { cursor.setUTCDate(cursor.getUTCDate() - 1); }
+    else break;
+  }
+  document.getElementById('kpiStreak').textContent = streak;
 
-    async function togglePosted(itemId, platform) {
-      const key = `${itemId}__${platform}`;
-      const nextVal = !state.postedMap[key];
-      state.postedMap[key] = nextVal;
-      renderAll();
+  // Nav counts
+  const todayItems = state.items.filter(i => i.item_date === state.selectedDate);
+  document.getElementById('navCountToday').textContent = todayItems.length;
+  document.getElementById('navCountQueue').textContent = state.queue.filter(q => q.status === 'pending').length;
+  document.getElementById('navCountArchive').textContent = state.items.length;
 
-      if (!state.demoMode && state.sb) {
-        const { error } = await state.sb.from('clarity60_post_status').upsert({
-          item_id: itemId,
-          platform,
-          posted: nextVal,
-          posted_at: nextVal ? new Date().toISOString() : null
-        }, { onConflict: 'item_id,platform' });
-        if (error) showToast('⚠️ บันทึกสถานะไม่สำเร็จ: ' + error.message);
-      }
-    }
+  renderToday();
+  renderQueue();
+  renderTimetable();
+  renderArchive();
+}
 
-    function buildCardHtml(item) {
-      const useEn = state.lang === 'en' && item.item_type === 'video';
-      const title = useEn ? (item.title_en || item.title_th) : item.title_th;
-      const caption = useEn ? (item.caption_en || '') : (item.caption_th || '');
-      const hashtags = useEn ? (item.hashtags_en || '') : (item.hashtags_th || '');
-      const fullCopy = `${caption}\n\n${hashtags}`.trim();
-      const mediaUrl = useEn ? item.media_en_url : item.media_th_url;
-      const dur = useEn ? item.duration_en : item.duration_th;
-      const modeBadge = item.visual_mode === 'dark'
-        ? '<span class="badge dark">🌙 Dark-Mode</span>'
-        : '<span class="badge sketch">✏️ Sketch</span>';
+function getPlatformLabel(p) {
+  return { fb: 'Facebook', ig: 'Instagram', tiktok_th: 'TikTok', yt_th: 'YouTube', tiktok_en: 'TikTok EN', yt_en: 'YouTube EN' }[p] || p;
+}
 
-      let mediaHtml = '';
-      if (item.is_archived_media) {
-        mediaHtml = `<div class="media-placeholder">📦 ลบไฟล์วิดีโออัตโนมัติแล้ว (เกิน 14 วัน)<br/>เพื่อประหยัดพื้นที่ — สคริปต์และแคปชันยังอยู่ครบ</div>`;
-      } else if (mediaUrl && item.item_type === 'video') {
-        mediaHtml = `<video src="${mediaUrl}" controls playsinline preload="metadata"></video>`;
-      } else if (mediaUrl && item.item_type === 'image') {
-        mediaHtml = `<img src="${mediaUrl}" alt="${title}" loading="lazy" />`;
-      } else {
-        mediaHtml = `<div class="media-placeholder">${item.item_type === 'video' ? '🎬 พรีวิววิดีโอ 9:16 (1080p)' : '🖼️ พรีวิวรูปภาพ 4:5 (1080×1350)'}<br/>${dur ? `⏱️ ความยาว ${dur} วินาที (พูดจบครบ 100%)` : 'พร้อมเชื่อมต่อ Supabase เพื่อโหลดไฟล์จริง'}</div>`;
-      }
+function renderCardHtml(item) {
+  const isEn = state.lang === 'en';
+  const title = (isEn && item.title_en) ? item.title_en : item.title_th;
+  const caption = (isEn && item.caption_en) ? item.caption_en : item.caption_th;
+  const hashtags = (isEn && item.hashtags_en) ? item.hashtags_en : item.hashtags_th;
+  const mediaUrl = (isEn && item.media_en_url) ? item.media_en_url : item.media_th_url;
+  const duration = (isEn && item.duration_en) ? item.duration_en : item.duration_th;
+  const plats = (item.platforms || []).filter(p => isEn ? p.endsWith('_en') : !p.endsWith('_en'));
 
-      const pfs = (item.platforms || []).filter(p => useEn ? p.endsWith('_en') : !p.endsWith('_en'));
-      const checksHtml = pfs.map(p => {
-        const done = !!state.postedMap[`${item.id}__${p}`];
-        return `<button class="p-check ${done ? 'done' : ''}" onclick="togglePosted('${item.id}','${p}')">${done ? '✓ ' : ''}${PLATFORM_LABELS[p] || p}</button>`;
-      }).join('');
+  const layoutLabel = { editorial: 'Editorial', myth_vs_fact: 'Myth vs Fact', timeline: 'Timeline', xfade_v2: 'Smooth xfade' }[item.layout_style] || 'v2 Pro';
+  const previewInner = mediaUrl
+    ? (item.item_type === 'video'
+        ? `<video src="${esc(mediaUrl)}" preload="metadata" muted playsinline></video><div class="play-pill">▶ กดดูเต็มจอ</div>`
+        : `<img src="${esc(mediaUrl)}" alt="${esc(title)}" loading="lazy" /><div class="play-pill">🔍 ขยายดูภาพ</div>`)
+    : `<div style="text-align:center;color:var(--text-muted);padding:24px;">
+         <div style="font-size:32px;margin-bottom:8px;">${item.item_type === 'video' ? '🎬' : '🖼️'}</div>
+         <div style="font-size:12.5px;">${item.is_archived_media ? 'ไฟล์สื่อถูกล้างตามรอบ 14 วันแล้ว (เก็บสคริปต์ไว้ถาวร)' : 'โหมดตัวอย่าง — เชื่อม Supabase เพื่อดูไฟล์จริง'}</div>
+       </div>`;
 
-      return `
-        <div class="card">
-          <div class="card-header">
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span class="badge">${item.slot_code}</span>
-              ${modeBadge}
-              ${dur ? `<span class="badge">⏱️ ${dur}s</span>` : ''}
-            </div>
-            <span style="font-size:0.75rem;color:var(--muted);">${item.item_date}</span>
+  return `
+    <article class="media-card">
+      <div class="media-preview" onclick="openPreview('${esc(item.id)}')">
+        ${previewInner}
+        <div class="media-overlay-top">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="tag ${item.visual_mode === 'dark' ? 'tag-dark' : 'tag-sketch'}">${item.visual_mode === 'dark' ? '🌑 Dark Editorial' : '📝 Sketch'}</span>
+            ${item.topic_source === 'custom_queue' ? '<span class="tag tag-custom">🎯 หัวข้อที่คุณสั่ง</span>' : ''}
           </div>
-          <div class="media-box">${mediaHtml}</div>
-          <div class="title">${title}</div>
-          <div class="caption-box">${fullCopy}</div>
-          <div class="btn-row">
-            ${mediaUrl ? `<a class="btn btn-primary" href="${mediaUrl}" download target="_blank">⬇️ โหลดไฟล์</a>` : `<button class="btn btn-secondary" disabled>⬇️ รอไฟล์จริง</button>`}
-            <button class="btn btn-secondary" onclick='copyText(${JSON.stringify(fullCopy)})'>📋 ก๊อปแคปชัน</button>
-          </div>
-          <div class="platform-checks">${checksHtml}</div>
+          <span class="tag tag-mono">${esc(item.slot_code)} · ${duration ? duration + 's' : layoutLabel}</span>
         </div>
-      `;
-    }
+      </div>
 
-    function renderSchedule() {
-      const isW2 = state.phase === 'week2';
-      document.getElementById('schedulePhaseText').textContent = isW2 ? 'สัปดาห์ที่ 2+ — เดินเครื่องเต็มระบบ' : 'สัปดาห์ที่ 1 — วอร์มช่อง';
-      const slots = isW2 ? [
-        { time: '09:00 น.', label: 'รูปที่ 1 (IMG_1)', platforms: 'Facebook + Instagram (ไทย)' },
-        { time: '12:00 น.', label: 'คลิปที่ 1 (VID_1 โหมดมืด)', platforms: 'FB Reels + TikTok TH + YouTube Shorts TH' },
-        { time: '15:00 น.', label: 'รูปที่ 2 (IMG_2)', platforms: 'Facebook + Instagram (ไทย)' },
-        { time: '18:30 น.', label: 'คลิปที่ 2 (VID_2 โหมดกระดาษ)', platforms: 'FB Reels + IG Reels + TikTok TH + YouTube Shorts TH' },
-        { time: '19:30 น.', label: 'คลิปที่ 1 ภาษาอังกฤษ (VID_1 EN)', platforms: 'TikTok EN + YouTube Shorts EN (เช้าอเมริกา)' },
-        { time: '21:00 น.', label: 'คลิปที่ 3 (VID_3 โหมดมืด)', platforms: 'TikTok TH + YouTube Shorts TH' },
-        { time: '00:30 น.', label: 'ตั้งเวลา คลิปที่ 2 ภาษาอังกฤษ (VID_2 EN)', platforms: 'TikTok EN + YouTube Shorts EN' },
-        { time: '04:00 น.', label: 'ตั้งเวลา คลิปที่ 3 ภาษาอังกฤษ (VID_3 EN)', platforms: 'TikTok EN + YouTube Shorts EN' }
-      ] : [
-        { time: '09:00 น.', label: 'รูปที่ 1 (IMG_1)', platforms: 'Facebook + Instagram (ไทย)' },
-        { time: '12:00 น.', label: 'คลิปที่ 1 (VID_1 โหมดมืด)', platforms: 'FB Reels + IG Reels + TikTok TH + YouTube Shorts TH' },
-        { time: '19:00 น.', label: 'คลิปที่ 2 (VID_2 โหมดกระดาษ)', platforms: 'YouTube Shorts TH (คลิปที่ 2 ของวัน)' },
-        { time: '19:30 น.', label: 'คลิปที่ 1 ภาษาอังกฤษ (VID_1 EN)', platforms: 'TikTok EN + YouTube Shorts EN (เช้าอเมริกา)' },
-        { time: '01:00 น.', label: 'ตั้งเวลา คลิปที่ 2 ภาษาอังกฤษ (VID_2 EN)', platforms: 'YouTube Shorts EN' }
-      ];
+      <div class="card-body">
+        <div class="card-title">${esc(title)}</div>
+        <div class="caption-box">${esc(caption || '')}</div>
+        <div class="hashtag-line">${esc(hashtags || '')}</div>
 
-      document.getElementById('scheduleList').innerHTML = slots.map(s => `
-        <div class="schedule-item">
-          <div class="time-badge">${s.time}</div>
-          <div style="flex:1;">
-            <div style="font-weight:700;font-size:0.92rem;">${s.label}</div>
-            <div style="font-size:0.8rem;color:var(--muted);">${s.platforms}</div>
-          </div>
+        <div class="copy-bar">
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','social')">📋 ก๊อป FB/IG</button>
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','tiktok')">🎵 ก๊อป TikTok</button>
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','yt')">▶️ ก๊อป Shorts</button>
+          <button class="btn btn-sm" onclick="openEditCaption('${esc(item.id)}')">✏️ แก้คำ</button>
+          ${mediaUrl ? `<button class="btn btn-sm btn-green" onclick="downloadMedia('${esc(mediaUrl)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}.${item.item_type === 'video' ? 'mp4' : 'png'}')">⬇️ โหลดไฟล์</button>` : ''}
         </div>
-      `).join('');
-    }
 
-    function renderAll() {
-      const todayStr = state.demoMode ? new Date().toISOString().slice(0, 10) : getBangkokToday();
-      const todayItems = state.items.filter(i => i.item_date === todayStr && matchesPlatform(i, state.todayFilter));
-      const archiveItems = state.items.filter(i => i.item_date < todayStr && matchesPlatform(i, state.archiveFilter));
+        <div class="platform-checks">
+          ${plats.map(p => {
+            const checked = !!state.postStatus[`${item.id}:${p}`];
+            return `<button class="plat-check ${checked ? 'posted' : ''}" onclick="togglePosted('${esc(item.id)}','${esc(p)}')">
+              <span>${checked ? '✓' : '○'}</span><span>${getPlatformLabel(p)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </article>
+  `;
+}
 
-      document.getElementById('todayGrid').innerHTML = todayItems.length
-        ? todayItems.map(buildCardHtml).join('')
-        : `<div class="card"><div class="media-placeholder">ยังไม่มีรายการสำหรับวันนี้ (${todayStr})<br/>ระบบจะสร้างอัตโนมัติเวลา 05:00 น. หรือกดสั่งรันได้ในแท็บ <b>ตั้งค่า</b></div></div>`;
+function renderToday() {
+  const todayItems = state.items.filter(i => i.item_date === state.selectedDate);
+  let totalChecks = 0, doneChecks = 0;
+  todayItems.forEach(item => {
+    const plats = (item.platforms || []).filter(p => !p.endsWith('_en'));
+    plats.forEach(p => { totalChecks++; if (state.postStatus[`${item.id}:${p}`]) doneChecks++; });
+  });
+  document.getElementById('kpiPosted').textContent = doneChecks;
+  document.getElementById('kpiTotalChecks').textContent = `/ ${totalChecks} จุด`;
+  document.getElementById('kpiProgressHint').textContent = totalChecks === 0
+    ? 'ยังไม่มีงานสำหรับวันที่เลือก'
+    : doneChecks === totalChecks ? '🎉 โพสต์ครบทุกช่องทางแล้ววันนี้!' : `เหลืออีก ${totalChecks - doneChecks} จุดที่ยังไม่ได้โพสต์`;
 
-      document.getElementById('archiveGrid').innerHTML = archiveItems.length
-        ? archiveItems.map(buildCardHtml).join('')
-        : `<div class="card"><div class="media-placeholder">ยังไม่มีไฟล์ย้อนหลังในหมวดนี้ เมื่อผ่านวันไปงานจะย้ายมาเก็บที่นี่อัตโนมัติ</div></div>`;
+  const filtered = todayItems.filter(item => {
+    if (state.platformFilter === 'all') return true;
+    return (item.platforms || []).includes(state.platformFilter);
+  });
 
-      const usedMb = state.items
-        .filter(i => !i.is_archived_media)
-        .reduce((sum, i) => sum + Number(i.file_size_mb || 0), 0);
-      const pct = Math.min(100, Math.max(2, (usedMb / 1024) * 100));
-      document.getElementById('storageText').textContent = `${usedMb.toFixed(1)} MB / 1,024 MB`;
-      document.getElementById('storageBar').style.width = `${pct.toFixed(1)}%`;
+  const grid = document.getElementById('todayGrid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <h3>ยังไม่มีรายการสำหรับวันที่ ${esc(state.selectedDate)}</h3>
+      <p style="font-size:13.5px;margin-bottom:16px;">ระบบจะสร้างอัตโนมัติทุกเช้า 05:00 น. หรือกดสั่งสร้างทันทีได้เลยครับ</p>
+      <button class="btn btn-primary" onclick="triggerWorkflowQuick()">🚀 สั่งสร้างคลิปวันนี้ทันที</button>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(renderCardHtml).join('');
+}
 
-      renderSchedule();
-    }
+function renderQueue() {
+  const list = document.getElementById('queueList');
+  if (!state.queue.length) {
+    list.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;padding:12px 0;">ยังไม่มีหัวข้อในคิว — พิมพ์หัวข้อด้านบนได้เลย ระบบจะหยิบไปสร้างก่อนในรอบรันถัดไป</div>`;
+    return;
+  }
+  list.innerHTML = state.queue.map(q => `
+    <div class="queue-item">
+      <div>
+        <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">${esc(q.topic_title)}</div>
+        <div style="font-size:12px;color:var(--text-secondary);display:flex;gap:8px;flex-wrap:wrap;">
+          <span>${q.target_type === 'video' ? '🎬 คลิป 9:16' : '🖼️ ภาพ 4:5'}</span>
+          <span>• สไตล์: ${esc(q.visual_mode)}</span>
+          <span>• สถานะ: <strong style="color:${q.status === 'pending' ? '#FBBF24' : '#34D399'}">${q.status === 'pending' ? 'รอสร้าง' : 'สร้างแล้ว (' + (q.used_on_date || '') + ')'}</strong></span>
+        </div>
+      </div>
+      ${q.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="deleteQueueItem('${esc(q.id)}')">ลบ</button>` : ''}
+    </div>
+  `).join('');
+}
 
-    async function loadFromSupabase() {
-      const url = localStorage.getItem('c60_supa_url') || '';
-      const key = localStorage.getItem('c60_supa_key') || '';
-      document.getElementById('cfgSupaUrl').value = url;
-      document.getElementById('cfgSupaKey').value = key;
-      document.getElementById('cfgGhRepo').value = localStorage.getItem('c60_gh_repo') || '';
-      document.getElementById('cfgGhToken').value = localStorage.getItem('c60_gh_token') || '';
+function renderTimetable() {
+  const phase = getCurrentPhase();
+  const slots = phase === 'week1' ? [
+    { time: '07:30 น.', title: 'ภาพ Infographic 4:5 (IMG_1)', plats: ['Facebook', 'Instagram'], tip: 'โพสต์ช่วงคนเช็กฟีดก่อนเริ่มงาน ดึงยอดเซฟและแชร์' },
+    { time: '12:00 น.', title: 'คลิปความรู้ 9:16 (VID_1)', plats: ['Facebook Reels', 'IG Reels', 'TikTok', 'YouTube Shorts'], tip: 'ลงพร้อมกันทั้ง 4 ช่องทางช่วงพักเที่ยง' },
+    { time: '19:30 น.', title: 'คลิปความรู้เสริม (VID_2)', plats: ['YouTube Shorts'], tip: 'ช่วงไพรม์ไทม์ของ YouTube ประเทศไทย' },
+  ] : [
+    { time: '07:30 น.', title: 'ภาพ Infographic เช้า (IMG_1)', plats: ['Facebook', 'Instagram'], tip: 'โหมด Dark Editorial กระตุ้นความอยากรู้' },
+    { time: '12:00 น.', title: 'คลิปหลักพักเที่ยง (VID_1)', plats: ['FB Reels', 'IG Reels', 'TikTok', 'YouTube Shorts'], tip: 'ยิงพร้อมกัน 4 แพลตฟอร์ม' },
+    { time: '16:30 น.', title: 'ภาพ Infographic บ่าย (IMG_2)', plats: ['Facebook', 'Instagram'], tip: 'โหมด Sketch อ่านง่ายช่วงใกล้เลิกงาน' },
+    { time: '18:30 น.', title: 'คลิปเย็น (VID_2)', plats: ['FB Reels', 'TikTok', 'YouTube Shorts'], tip: 'เวลาทองหลังเลิกงาน-รถติด' },
+    { time: '20:30 น.', title: 'คลิปก่อนนอน (VID_3)', plats: ['TikTok', 'YouTube Shorts'], tip: 'ยอดดูซ้ำและคอมเมนต์สูงที่สุดของวัน' },
+  ];
 
-      if (!url || !key) {
-        state.demoMode = true;
-        state.items = DEMO_ITEMS;
-        document.getElementById('demoBanner').classList.remove('hidden');
-        document.getElementById('phaseBadge').textContent = 'โหมดตัวอย่าง (Demo)';
-        renderAll();
-        return;
-      }
+  document.getElementById('timetableGrid').innerHTML = slots.map(s => `
+    <div class="slot-card">
+      <div class="slot-time">${s.time}</div>
+      <div style="font-size:15px;font-weight:800;margin:6px 0 8px;">${s.title}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+        ${s.plats.map(p => `<span class="tag tag-mono">${p}</span>`).join('')}
+      </div>
+      <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">${s.tip}</div>
+    </div>
+  `).join('');
+}
 
-      try {
-        state.sb = window.supabase.createClient(url, key);
-        const [{ data: settings }, { data: items }, { data: statuses }] = await Promise.all([
-          state.sb.from('clarity60_settings').select('*').eq('id', 1).single(),
-          state.sb.from('clarity60_daily_items').select('*').order('item_date', { ascending: false }).order('slot_code', { ascending: true }).limit(120),
-          state.sb.from('clarity60_post_status').select('*')
-        ]);
+function renderArchive() {
+  const q = (document.getElementById('archiveSearch').value || '').toLowerCase();
+  const filtered = state.items.filter(item => {
+    if (state.archivePlat !== 'all' && !(item.platforms || []).includes(state.archivePlat)) return false;
+    if (!q) return true;
+    const hay = `${item.title_th || ''} ${item.caption_th || ''} ${item.hashtags_th || ''} ${item.item_date || ''}`.toLowerCase();
+    return hay.includes(q);
+  });
+  const grid = document.getElementById('archiveGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>ไม่พบรายการในคลัง</h3></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(renderCardHtml).join('');
+}
 
-        state.demoMode = false;
-        document.getElementById('demoBanner').classList.add('hidden');
-        state.items = items || [];
-        state.postedMap = {};
-        (statuses || []).forEach(s => { state.postedMap[`${s.item_id}__${s.platform}`] = s.posted; });
+function setPlatformFilter(plat, btn) {
+  state.platformFilter = plat;
+  document.querySelectorAll('#platformFilters .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderToday();
+}
 
-        if (settings) {
-          document.getElementById('cfgPhase').value = settings.phase_override || 'auto';
-          state.phase = settings.phase_override === 'week2' ? 'week2' : 'week1';
-          if (settings.phase_override === 'auto' && settings.launch_date) {
-            const diff = Math.floor((new Date(getBangkokToday()) - new Date(settings.launch_date)) / 86400000);
-            state.phase = diff >= 7 ? 'week2' : 'week1';
-          }
-        }
-        document.getElementById('phaseBadge').textContent = state.phase === 'week2' ? '🟢 สัปดาห์ 2+ (เต็มระบบ)' : '🟡 สัปดาห์ 1 (วอร์มช่อง)';
-        renderAll();
-      } catch (err) {
-        showToast('⚠️ เชื่อมต่อ Supabase ไม่สำเร็จ: ' + err.message);
-      }
-    }
+function setArchivePlat(plat, btn) {
+  state.archivePlat = plat;
+  btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderArchive();
+}
 
-    async function saveSettings() {
-      const url = document.getElementById('cfgSupaUrl').value.trim();
-      const key = document.getElementById('cfgSupaKey').value.trim();
-      const phase = document.getElementById('cfgPhase').value;
-      const ghRepo = document.getElementById('cfgGhRepo').value.trim();
-      const ghToken = document.getElementById('cfgGhToken').value.trim();
+function setLang(lang) {
+  state.lang = lang;
+  document.getElementById('langThBtn').classList.toggle('active', lang === 'th');
+  document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+  renderToday();
+  renderArchive();
+}
 
-      localStorage.setItem('c60_supa_url', url);
-      localStorage.setItem('c60_supa_key', key);
-      localStorage.setItem('c60_gh_repo', ghRepo);
-      localStorage.setItem('c60_gh_token', ghToken);
+function onDateChange() {
+  state.selectedDate = document.getElementById('datePicker').value || getBangkokToday();
+  renderToday();
+}
 
-      if (url && key) {
-        const sb = window.supabase.createClient(url, key);
-        await sb.from('clarity60_settings').update({ phase_override: phase, updated_at: new Date().toISOString() }).eq('id', 1);
-      }
-      showToast('✅ บันทึกการตั้งค่าเรียบร้อยแล้ว');
-      await loadFromSupabase();
-      switchTab('today');
-    }
+function copyPack(itemId, channel) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  const isEn = state.lang === 'en';
+  const title = (isEn && item.title_en) ? item.title_en : item.title_th;
+  const cap = (isEn && item.caption_en) ? item.caption_en : item.caption_th;
+  const tags = (isEn && item.hashtags_en) ? item.hashtags_en : item.hashtags_th;
 
-    async function triggerGithubWorkflow() {
-      const repo = localStorage.getItem('c60_gh_repo');
-      const token = localStorage.getItem('c60_gh_token');
-      const phase = document.getElementById('cfgPhase').value || 'auto';
-      if (!repo || !token) {
-        showToast('⚠️ กรุณาใส่ GitHub Repo และ Token ก่อน');
-        return;
-      }
-      try {
-        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/daily-autopilot.yml/dispatches`, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/vnd.github+json',
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ ref: 'main', inputs: { force_phase: phase, force_regenerate: 'false' } })
-        });
-        if (res.ok) {
-          showToast('🚀 สั่งรันสร้างคลิปแล้ว! รอประมาณ 5–8 นาทีแล้วรีเฟรชหน้านี้');
-        } else {
-          showToast('❌ สั่งรันไม่สำเร็จ (HTTP ' + res.status + ') เช็ก Token/Repo อีกครั้ง');
-        }
-      } catch (err) {
-        showToast('❌ เกิดข้อผิดพลาด: ' + err.message);
-      }
-    }
+  let text = '';
+  if (channel === 'yt') text = `${title} #shorts\n\n${cap}\n\n${tags}`;
+  else if (channel === 'tiktok') text = `${title}\n\n${cap} ${tags}`;
+  else text = `${title}\n\n${cap}\n\n${tags}`;
 
-    loadFromSupabase();
-  </script>
+  navigator.clipboard.writeText(text).then(() => showToast('📋 คัดลอกชุดข้อความเรียบร้อย พร้อมวางโพสต์!'));
+}
+
+async function downloadMedia(url, filename) {
+  showToast('⬇️ กำลังเตรียมดาวน์โหลดไฟล์...');
+  try {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast(`✅ ดาวน์โหลด ${filename} สำเร็จ`);
+  } catch {
+    window.open(url, '_blank');
+  }
+}
+
+async function togglePosted(itemId, platform) {
+  const key = `${itemId}:${platform}`;
+  const nextVal = !state.postStatus[key];
+  state.postStatus[key] = nextVal;
+  updateAllViews();
+
+  if (state.isDemo) { showToast(nextVal ? '✅ ติ๊กโพสต์แล้ว (โหมดตัวอย่าง)' : 'ยกเลิกการติ๊กแล้ว'); return; }
+  try {
+    await supaFetch('clarity60_post_status?on_conflict=item_id,platform', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=minimal',
+      body: JSON.stringify({ item_id: itemId, platform, posted: nextVal, posted_at: nextVal ? new Date().toISOString() : null }),
+    });
+    showToast(nextVal ? `✅ บันทึกว่าโพสต์ลง ${getPlatformLabel(platform)} แล้ว` : 'อัปเดตสถานะแล้ว');
+  } catch (err) {
+    state.postStatus[key] = !nextVal;
+    updateAllViews();
+    showToast(`⚠️ บันทึกสถานะไม่สำเร็จ: ${err.message}`);
+  }
+}
+
+function openPreview(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  const mediaUrl = (state.lang === 'en' && item.media_en_url) ? item.media_en_url : item.media_th_url;
+  document.getElementById('modalTitle').textContent = item.title_th;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="background:#04060A;border-radius:14px;overflow:hidden;margin-bottom:14px;display:flex;justify-content:center;">
+      ${mediaUrl
+        ? (item.item_type === 'video'
+            ? `<video src="${esc(mediaUrl)}" controls autoplay style="max-height:62vh;max-width:100%;"></video>`
+            : `<img src="${esc(mediaUrl)}" style="max-height:62vh;max-width:100%;object-fit:contain;" />`)
+        : `<div style="padding:40px;color:var(--text-muted);">ยังไม่มีไฟล์สื่อในโหมดนี้</div>`}
+    </div>
+    <div style="font-size:12.5px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.6;background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;">
+      <strong style="color:var(--accent);display:block;margin-bottom:6px;">สคริปต์เสียงพากย์ / เนื้อหา:</strong>
+      ${esc(item.script_th || item.caption_th || '')}
+    </div>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function openEditCaption(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = '✏️ แก้ไขแคปชั่น & แฮชแท็ก';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;gap:12px;">
+      <div class="field"><label>หัวข้อ</label><input id="edTitle" class="input" style="width:100%;" value="${esc(item.title_th)}" /></div>
+      <div class="field"><label>แคปชั่น</label><textarea id="edCap" class="input" rows="5" style="width:100%;">${esc(item.caption_th || '')}</textarea></div>
+      <div class="field"><label>แฮชแท็ก</label><input id="edTags" class="input" style="width:100%;" value="${esc(item.hashtags_th || '')}" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" onclick="closeModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveEditedCaption('${esc(item.id)}')">💾 บันทึกการแก้ไข</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+async function saveEditedCaption(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  const title_th = document.getElementById('edTitle').value.trim();
+  const caption_th = document.getElementById('edCap').value.trim();
+  const hashtags_th = document.getElementById('edTags').value.trim();
+  item.title_th = title_th; item.caption_th = caption_th; item.hashtags_th = hashtags_th;
+  closeModal();
+  updateAllViews();
+  if (state.isDemo) { showToast('✅ อัปเดตแคปชั่นแล้ว (โหมดตัวอย่าง)'); return; }
+  try {
+    await supaFetch(`clarity60_daily_items?id=eq.${itemId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title_th, caption_th, hashtags_th, updated_at: new Date().toISOString() }),
+    });
+    showToast('✅ บันทึกแคปชั่นใหม่ลง Supabase เรียบร้อย');
+  } catch (err) {
+    showToast(`⚠️ บันทึกไม่สำเร็จ: ${err.message}`);
+  }
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.getElementById('modalBody').innerHTML = '';
+}
+
+async function addTopicToQueue() {
+  const topic_title = document.getElementById('qTitle').value.trim();
+  const target_type = document.getElementById('qType').value;
+  const visual_mode = document.getElementById('qMode').value;
+  if (!topic_title) { showToast('กรุณาพิมพ์หัวข้อที่ต้องการก่อนครับ'); return; }
+
+  if (state.isDemo) {
+    state.queue.unshift({ id: 'q-' + Date.now(), topic_title, target_type, visual_mode, status: 'pending', created_at: new Date().toISOString() });
+    document.getElementById('qTitle').value = '';
+    updateAllViews();
+    showToast('🎯 เพิ่มหัวข้อเข้าคิวแล้ว (โหมดตัวอย่าง)');
+    return;
+  }
+
+  try {
+    const [row] = await supaFetch('clarity60_topic_queue', {
+      method: 'POST',
+      body: JSON.stringify({ topic_title, target_type, visual_mode, status: 'pending' }),
+    });
+    state.queue.unshift(row);
+    document.getElementById('qTitle').value = '';
+    updateAllViews();
+    showToast('🎯 เพิ่มหัวข้อเข้าคิวเรียบร้อย ระบบจะนำไปผลิตในรอบถัดไป');
+  } catch (err) {
+    showToast(`⚠️ เพิ่มคิวไม่สำเร็จ (อย่าลืมรัน supabase_upgrade_v2.sql): ${err.message}`);
+  }
+}
+
+async function deleteQueueItem(id) {
+  state.queue = state.queue.filter(q => q.id !== id);
+  updateAllViews();
+  if (state.isDemo) return;
+  try {
+    await supaFetch(`clarity60_topic_queue?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
+    showToast('🗑️ ลบหัวข้อออกจากคิวแล้ว');
+  } catch (err) {
+    showToast(`⚠️ ลบไม่สำเร็จ: ${err.message}`);
+  }
+}
+
+async function saveSettings() {
+  state.cfg = {
+    supaUrl: document.getElementById('cfgSupaUrl').value.trim().replace(/\/+$/, ''),
+    supaKey: document.getElementById('cfgSupaKey').value.trim(),
+    ghRepo: document.getElementById('cfgGhRepo').value.trim(),
+    ghToken: document.getElementById('cfgGhToken').value.trim(),
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg));
+
+  if (state.cfg.supaUrl && state.cfg.supaKey) {
+    const phase_override = document.getElementById('cfgPhase').value;
+    try {
+      await supaFetch('clarity60_settings?id=eq.1', {
+        method: 'PATCH',
+        body: JSON.stringify({ phase_override, updated_at: new Date().toISOString() }),
+      });
+    } catch {}
+  }
+  await refreshAllData();
+}
+
+async function triggerWorkflowQuick() {
+  if (!state.cfg.ghRepo || !state.cfg.ghToken) {
+    switchTab('settings');
+    showToast('⚙️ กรุณาใส่ GitHub Repo และ Fine-grained Token ก่อนสั่งรันจากหน้าเว็บ (หรือกด Run workflow บน GitHub โดยตรง)');
+    return;
+  }
+  try {
+    const res = await fetch(`https://api.github.com/repos/${state.cfg.ghRepo}/actions/workflows/daily-autopilot.yml/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${state.cfg.ghToken}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ref: 'main', inputs: { force_phase: 'auto', enable_en: 'false', ambient_music: 'true', force_regenerate: 'false' } }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    showToast('🚀 สั่งเริ่มผลิตคลิปแล้ว! รอประมาณ 3–5 นาทีแล้วกดรีเฟรชครับ');
+    setTimeout(fetchGithubRuns, 4000);
+  } catch (err) {
+    showToast(`⚠️ สั่งรันไม่สำเร็จ: ${err.message}`);
+  }
+}
+
+async function fetchGithubRuns() {
+  const repo = state.cfg.ghRepo;
+  if (!repo) { showToast('กรุณาใส่ชื่อ GitHub Repo ก่อนครับ'); return; }
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (state.cfg.ghToken) headers.Authorization = `Bearer ${state.cfg.ghToken}`;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/daily-autopilot.yml/runs?per_page=5`, { headers });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const runs = data.workflow_runs || [];
+    const el = document.getElementById('ghRunsList');
+    if (!runs.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">ยังไม่มีประวัติการรัน</div>'; return; }
+    el.innerHTML = runs.map(r => {
+      const ok = r.conclusion === 'success';
+      const running = r.status !== 'completed';
+      const color = running ? '#38BDF8' : (ok ? '#10B981' : '#F43F5E');
+      const label = running ? '⏳ กำลังผลิต...' : (ok ? '✅ สำเร็จ' : '❌ ผิดพลาด');
+      return `<div class="queue-item">
+        <div>
+          <div style="font-weight:700;font-size:13.5px;">#${r.run_number} · <span style="color:${color}">${label}</span></div>
+          <div style="font-size:12px;color:var(--text-muted);">${new Date(r.created_at).toLocaleString('th-TH')}</div>
+        </div>
+        <a class="btn btn-sm" href="${esc(r.html_url)}" target="_blank" rel="noopener">ดู Log ↗</a>
+      </div>`;
+    }).join('');
+  } catch (err) {
+    showToast(`⚠️ ดึงสถานะ GitHub ไม่สำเร็จ: ${err.message}`);
+  }
+}
+
+loadConfig();
+refreshAllData();
+</script>
 </body>
 </html>

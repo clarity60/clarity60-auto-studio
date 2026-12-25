@@ -1,10 +1,17 @@
 {
-  "name": "Clarity60 Auto-Studio",
+  "name": "Clarity60 Studio v2.0 Pro",
   "short_name": "Clarity60",
-  "description": "ระบบผลิตและจัดการคอนเทนต์ความรู้ 2 ภาษา 4 แพลตฟอร์มอัตโนมัติ",
+  "description": "World-class automated content command center for Clarity60 TH",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0B0F17",
-  "theme_color": "#0B0F17",
-  "icons": []
+  "background_color": "#070A10",
+  "theme_color": "#F59E0B",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23070A10'/%3E%3Ccircle cx='64' cy='64' r='44' stroke='%23FFFFFF' stroke-width='5' fill='none'/%3E%3Cpolygon points='64,26 96,86 32,86' stroke='%23F59E0B' stroke-width='6' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
