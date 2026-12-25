@@ -19,8 +19,28 @@ on:
           - auto
           - week1
           - week2
+      clip_length:
+        description: 'ความยาวคลิปเป้าหมาย (standard = 60-75 วิ, deep = 80-95 วิ, short = 45-55 วิ)'
+        required: false
+        default: 'standard'
+        type: choice
+        options:
+          - standard
+          - deep
+          - short
+      voice_style:
+        description: 'สไตล์เสียงพากย์ (auto = สลับสไตล์อัตโนมัติไม่จำเจ)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - documentary
+          - podcast_warm
+          - energetic
+          - calm_night
       enable_en:
-        description: 'สร้างคลิปภาษาอังกฤษคู่ขนานด้วยหรือไม่ (false = ไทยล้วนประหยัดพื้นที่ 2 เท่า)'
+        description: 'สร้างคลิปภาษาอังกฤษคู่ขนานด้วยหรือไม่ (false = ไทยล้วน)'
         required: false
         default: 'false'
         type: choice
@@ -28,7 +48,7 @@ on:
           - 'false'
           - 'true'
       ambient_music:
-        description: 'ใส่เสียงดนตรีบรรยากาศเบาๆ รองพื้นใต้เสียงพากย์ (true / false)'
+        description: 'ใส่เสียงดนตรีบรรยากาศนุ่มๆ รองพื้นใต้เสียงพากย์'
         required: false
         default: 'true'
         type: choice
@@ -36,7 +56,7 @@ on:
           - 'true'
           - 'false'
       force_regenerate:
-        description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่ (false = ซ่อมเฉพาะคลิปที่ขาด)'
+        description: 'สร้างทับคลิปที่มีอยู่แล้วหรือไม่ (true = สร้างใหม่ทับของวันนี้ทั้งหมด)'
         required: false
         default: 'false'
         type: choice
@@ -50,7 +70,7 @@ permissions:
 jobs:
   build-daily-content:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repository
@@ -78,13 +98,16 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install chromium
 
-      - name: Run Clarity60 v2.0 Pro Generator & 14-Day Storage Cleanup
+      - name: Run Clarity60 v3.0 Cinema Pro Engine & 14-Day Cleanup
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TARGET_DATE: ${{ github.event.inputs.target_date }}
           FORCE_PHASE: ${{ github.event.inputs.force_phase }}
+          CLIP_LENGTH: ${{ github.event.inputs.clip_length || 'standard' }}
+          VOICE_STYLE: ${{ github.event.inputs.voice_style || 'auto' }}
           ENABLE_EN: ${{ github.event.inputs.enable_en || 'false' }}
           AMBIENT_MUSIC: ${{ github.event.inputs.ambient_music || 'true' }}
           FORCE_REGENERATE: ${{ github.event.inputs.force_regenerate }}
