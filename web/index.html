@@ -480,6 +480,155 @@
     .sheet-handle { display: block; }
     .toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 14px); }
   }
+
+  /* ── v5.3 Vibrant Editorial Studio Color Upgrade ──────────────── */
+  :root {
+    --bg: #F3F5F9;
+    --surface: #FFFFFF;
+    --surface-2: #EEF2F7;
+    --surface-hover: #E2E8F0;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #0F172A;
+    --text-2: #475569;
+    --text-3: #64748B;
+    --primary: #EA580C;
+    --primary-fg: #FFFFFF;
+    --accent: #EA580C;
+    --accent-soft: #FFF7ED;
+    --sky: #0284C7;
+    --sky-soft: #E0F2FE;
+    --good: #059669;
+    --good-soft: #DCFCE7;
+    --gold: #D97706;
+    --gold-soft: #FEF3C7;
+    --rose: #E11D48;
+    --rose-soft: #FFE4E6;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0B1120;
+    --surface: #131C31;
+    --surface-2: #1C2942;
+    --surface-hover: #253655;
+    --border: #24324D;
+    --border-strong: #334669;
+    --text: #F8FAFC;
+    --text-2: #94A3B8;
+    --text-3: #64748B;
+    --primary: #F59E0B;
+    --primary-fg: #0B1120;
+    --accent: #F59E0B;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --sky: #38BDF8;
+    --sky-soft: rgba(56, 189, 248, 0.16);
+    --good: #34D399;
+    --good-soft: rgba(52, 211, 153, 0.16);
+    --gold: #FBBF24;
+    --gold-soft: rgba(251, 191, 36, 0.16);
+    --rose: #FB7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+  }
+
+  /* Rich Midnight-Slate Desktop Sidebar for Luxury Contrast */
+  .sidebar {
+    background: linear-gradient(180deg, #0F172A 0%, #15223B 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    color: #F8FAFC;
+  }
+  .sidebar .brand-mark {
+    background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.38);
+  }
+  .sidebar .brand-ver { color: #FBBF24; }
+  .sidebar .nav-item { color: #94A3B8; }
+  .sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+  .sidebar .nav-item.active {
+    background: rgba(245, 158, 11, 0.16);
+    color: #FDE68A;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .sidebar .nav-count {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #F8FAFC;
+  }
+  .sidebar .sidebar-footer { border-top-color: rgba(255, 255, 255, 0.1); }
+  .sidebar .storage-mini { background: rgba(255, 255, 255, 0.07); }
+  .sidebar .storage-row { color: #CBD5E1; }
+  .sidebar .bar-track { background: rgba(255, 255, 255, 0.14); }
+  .sidebar .bar-fill { background: linear-gradient(90deg, #38BDF8, #34D399); }
+  .sidebar .conn-line { color: #CBD5E1; }
+  .sidebar .btn-sm {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #F8FAFC;
+  }
+  .sidebar .btn-sm:hover { background: rgba(255, 255, 255, 0.16); }
+
+  /* Vibrant Sunset Primary CTA Button */
+  .btn-primary {
+    background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+    color: #FFFFFF !important;
+    border: none;
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28);
+  }
+  .btn-primary:hover {
+    opacity: 0.96;
+    background: linear-gradient(135deg, #F59E0B 0%, #DC2626 100%);
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.38);
+  }
+  .btn-download {
+    background: #059669; color: #FFFFFF; border-color: #059669;
+  }
+  .btn-download:hover { background: #047857; border-color: #047857; }
+
+  /* Color-Coded KPI Metric Cards */
+  .metric-card { position: relative; overflow: hidden; border-top: 3px solid var(--border); }
+  .metrics-strip .metric-card:nth-child(1) { border-top-color: #10B981; }
+  .metrics-strip .metric-card:nth-child(1) .metric-val { color: #059669; }
+  .metrics-strip .metric-card:nth-child(2) { border-top-color: #F97316; }
+  .metrics-strip .metric-card:nth-child(2) .metric-val { color: #EA580C; }
+  .metrics-strip .metric-card:nth-child(3) { border-top-color: #0EA5E9; }
+  .metrics-strip .metric-card:nth-child(3) .metric-val { color: #0284C7; }
+  .metrics-strip .metric-card:nth-child(4) { border-top-color: #F59E0B; }
+  .metrics-strip .metric-card:nth-child(4) .metric-val { color: #D97706; }
+
+  /* Authentic Brand-Colored Filter Chips */
+  .chip.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+  .chip[data-plat="fb"].active { background: #1877F2; border-color: #1877F2; }
+  .chip[data-plat="ig"].active { background: linear-gradient(135deg, #F58529, #DD2A7B, #8134AF); border-color: transparent; }
+  .chip[data-plat="tiktok_th"].active { background: #0F172A; border-color: #06B6D4; box-shadow: 0 0 0 2px rgba(6,182,212,0.22); }
+  .chip[data-plat="yt_th"].active { background: #DC2626; border-color: #DC2626; }
+
+  /* Vibrant Media Stage & Badges */
+  .media-stage {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #172554 100%);
+  }
+  .pill-vid { background: #0284C7; color: #FFFFFF; }
+  .pill-img { background: #EA580C; color: #FFFFFF; }
+  .tag-source { background: var(--sky-soft); color: var(--sky); font-weight: 600; }
+  .tag-voice { background: var(--gold-soft); color: var(--gold); font-weight: 600; }
+
+  /* Warm Golden Affiliate Strip */
+  .aff-strip {
+    background: var(--gold-soft);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: #92400E;
+  }
+  [data-theme="dark"] .aff-strip { color: #FDE68A; }
+  .aff-strip:hover { background: #FDE68A; }
+  [data-theme="dark"] .aff-strip:hover { background: rgba(245, 158, 11, 0.25); }
+
+  /* Vibrant Mobile Bottom Tab Bar Active State */
+  .mobile-header .brand-mark {
+    background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
 </style>
 </head>
 <body>
@@ -884,7 +1033,7 @@ function bkkToday() {
 
 function loadCfg() {
   try {
-    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || localStorage.getItem('clarity60_studio_cfg') || '{}');
+    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || localStorage.getItem('clarity60_studio_cfg') || localStorage.getItem('clarity60_v3_cfg') || localStorage.getItem('clarity60_cfg') || localStorage.getItem('c60_cfg') || '{}');
     return {
       url: raw.url || '',
       key: raw.key || '',
@@ -1117,14 +1266,14 @@ function cardHtml(item) {
       <div class="media-stage" onclick="openPreview('${esc(item.id)}')">
         ${mediaEl}
         <div class="stage-top">
-          <span class="pill">${isVid ? 'วิดีโอ 9:16' : 'ภาพ 4:5'}</span>
+          <span class="pill ${isVid ? 'pill-vid' : 'pill-img'}">${isVid ? 'วิดีโอ 9:16' : 'ภาพ 4:5'}</span>
           <span class="pill">${esc(item.slot_code)}${dur ? ' · ' + dur : ''}</span>
         </div>
       </div>
       <div class="card-body">
         <div class="meta-line">
-          <span class="tag-subtle">${sourceLabel(item.visual_source)}</span>
-          ${isVid && item.voice_persona ? `<span class="tag-subtle">${esc(item.voice_persona)}</span>` : ''}
+          <span class="tag-subtle tag-source">${sourceLabel(item.visual_source)}</span>
+          ${isVid && item.voice_persona ? `<span class="tag-subtle tag-voice">${esc(item.voice_persona)}</span>` : ''}
           ${item.topic_source === 'custom_queue' ? `<span class="tag-subtle tag-accent">หัวข้อจากคิว</span>` : ''}
         </div>
         <div class="card-title">${esc(item.title_th || 'ไม่มีชื่อเรื่อง')}</div>
@@ -1146,7 +1295,7 @@ function cardHtml(item) {
           <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','tiktok')">ก๊อป TikTok</button>
           <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','yt')">ก๊อป Shorts</button>
           <button class="btn btn-sm" onclick="openEditSheet('${esc(item.id)}')">แก้คำ</button>
-          ${url ? `<button class="btn btn-sm btn-primary" onclick="dlFile('${esc(url)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}.${isVid ? 'mp4' : 'png'}')">โหลดไฟล์</button>` : ''}
+          ${url ? `<button class="btn btn-sm btn-download" onclick="dlFile('${esc(url)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}.${isVid ? 'mp4' : 'png'}')">โหลดไฟล์</button>` : ''}
           ${coverUrl ? `<button class="btn btn-sm" onclick="dlFile('${esc(coverUrl)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}_cover.png')">โหลดปก</button>` : ''}
           ${item.archive_url_th ? `<a class="btn btn-sm" href="${esc(item.archive_url_th)}" target="_blank" rel="noopener" style="text-decoration:none;">คลังถาวร</a>` : ''}
         </div>

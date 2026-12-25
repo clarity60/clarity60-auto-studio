@@ -37,6 +37,9 @@ const VOICE_STYLE = process.env.VOICE_STYLE || 'auto';     // auto | documentary
 const FORCE_REGENERATE = String(process.env.FORCE_REGENERATE || 'false').toLowerCase() === 'true';
 const ENABLE_EN = String(process.env.ENABLE_EN || 'false').toLowerCase() === 'true';
 const AMBIENT_MUSIC = String(process.env.AMBIENT_MUSIC || 'true').toLowerCase() !== 'false';
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
+const GITHUB_REPOSITORY = process.env.GITHUB_REPOSITORY || '';
+const ARCHIVE_TO_GITHUB = String(process.env.ARCHIVE_TO_GITHUB || 'true').toLowerCase() !== 'false';
 const CLEANUP_ONLY = process.argv.includes('--cleanup-only');
 const BUCKET = 'clarity60-media';
 
