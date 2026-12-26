@@ -364,6 +364,15 @@
     background: var(--good-soft); color: var(--good);
     border-color: transparent; font-weight: 600;
   }
+  .plat-check.auto {
+    border-color: rgba(22, 163, 74, 0.35);
+  }
+  .auto-badge {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 1px 5px; border-radius: 4px;
+    background: rgba(22, 163, 74, 0.16); color: var(--good);
+    margin-left: 2px;
+  }
 
   /* ── Panels (Queue / Archive / Settings) ──────────────────────── */
   .panel {
@@ -1306,6 +1315,31 @@ async function loadData() {
   }
 }
 
+function isAutoPosted(item, plat) {
+  if (!item) return false;
+  if (plat === 'fb') return !!item.fb_post_id;
+  if (plat === 'ig') return !!item.ig_media_id;
+  if (plat === 'yt_th') return !!item.yt_video_id;
+  return false;
+}
+
+function getAutoPostedAt(item, plat) {
+  if (!item) return '';
+  const ts = plat === 'fb' ? item.fb_posted_at : plat === 'ig' ? item.ig_posted_at : plat === 'yt_th' ? item.yt_posted_at : '';
+  if (!ts) return '';
+  try {
+    const d = new Date(ts);
+    return d.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
+  } catch {
+    return '';
+  }
+}
+
+function isPosted(item, plat) {
+  if (!item) return false;
+  return isAutoPosted(item, plat) || !!state.postStatus[`${item.id}:${plat}`];
+}
+
 function renderAll() {
   const phase = currentPhase();
   const phaseText = phase === 'week1' ? 'สัปดาห์ 1 · ภาพ 2 + คลิป 4 ต่อวัน' : 'สัปดาห์ 2+ · ภาพ 4 + คลิป 5 ต่อวัน';
@@ -1328,7 +1362,7 @@ function renderAll() {
   const postedDays = new Set();
   state.items.forEach((it) => {
     (it.platforms || []).filter((p) => !p.endsWith('_en')).forEach((p) => {
-      if (state.postStatus[`${it.id}:${p}`]) postedDays.add(it.item_date);
+      if (isPosted(it, p)) postedDays.add(it.item_date);
     });
   });
   let streak = 0;
@@ -1411,8 +1445,15 @@ function cardHtml(item) {
 
         <div class="plat-row">
           ${plats.map((p) => {
-            const done = !!state.postStatus[`${item.id}:${p}`];
-            return `<button class="plat-check ${done ? 'done' : ''}" onclick="togglePost('${esc(item.id)}','${esc(p)}')">${done ? '✓' : '○'} ${platName(p)}</button>`;
+            const auto = isAutoPosted(item, p);
+            const done = auto || !!state.postStatus[`${item.id}:${p}`];
+            const when = auto ? getAutoPostedAt(item, p) : '';
+            const tip = auto
+              ? (p === 'yt_th'
+                  ? `อัปโหลดขึ้น YouTube Shorts อัตโนมัติแล้ว${when ? ' (' + when + ')' : ''} — เปิด YT Studio เพื่อตั้งสาธารณะ`
+                  : `โพสต์อัตโนมัติลง ${platName(p)} แล้ว${when ? ' (' + when + ')' : ''}`)
+              : `แตะเพื่อติ๊กสถานะ ${platName(p)}`;
+            return `<button class="plat-check ${done ? 'done' : ''} ${auto ? 'auto' : ''}" title="${esc(tip)}" onclick="togglePost('${esc(item.id)}','${esc(p)}')">${done ? '✓' : '○'} ${platName(p)}${auto ? '<span class="auto-badge">Auto</span>' : ''}</button>`;
           }).join('')}
         </div>
       </div>
@@ -1425,7 +1466,7 @@ function renderToday() {
   let total = 0, done = 0;
   list.forEach((i) => (i.platforms || []).filter((p) => !p.endsWith('_en')).forEach((p) => {
     total++;
-    if (state.postStatus[`${i.id}:${p}`]) done++;
+    if (isPosted(i, p)) done++;
   }));
   document.getElementById('statPosted').textContent = done;
   document.getElementById('statTotal').textContent = `/ ${total} จุด`;
@@ -1747,6 +1788,16 @@ async function saveEdit() {
 }
 
 function togglePost(id, plat) {
+  const item = state.items.find((x) => x.id === id);
+  if (isAutoPosted(item, plat)) {
+    const when = getAutoPostedAt(item, plat);
+    if (plat === 'yt_th') {
+      toast(`YouTube Shorts อัปโหลดอัตโนมัติแล้ว${when ? ' (' + when + ')' : ''} · เปิดแอป YT Studio เพื่อตั้งสาธารณะ`);
+    } else {
+      toast(`${platName(plat)} โพสต์อัตโนมัติเรียบร้อยแล้ว${when ? ' (' + when + ')' : ''}`);
+    }
+    return;
+  }
   const k = `${id}:${plat}`;
   state.postStatus[k] = !state.postStatus[k];
   localStorage.setItem(POST_KEY, JSON.stringify(state.postStatus));
