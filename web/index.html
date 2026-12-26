@@ -629,6 +629,90 @@
     background: var(--accent-soft);
   }
 
+
+  /* Platform Caption Studio (v6.2) */
+  .btn-cap-studio {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
+    font-weight: 700;
+  }
+  .btn-cap-studio:hover { background: #DBEAFE; }
+  [data-theme="dark"] .btn-cap-studio {
+    background: rgba(59,130,246,0.16);
+    color: #93C5FD;
+    border-color: rgba(59,130,246,0.35);
+  }
+  .cap-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .cap-tab {
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .cap-tab.active[data-tab="fb"] { background: #1877F2; color: #FFF; border-color: #1877F2; }
+  .cap-tab.active[data-tab="ig"] { background: linear-gradient(135deg,#F58529,#DD2A7B,#8134AF); color: #FFF; border-color: transparent; }
+  .cap-tab.active[data-tab="tiktok"] { background: #111827; color: #FFF; border-color: #111827; }
+  .cap-tab.active[data-tab="yt"] { background: #DC2626; color: #FFF; border-color: #DC2626; }
+  [data-theme="dark"] .cap-tab.active[data-tab="tiktok"] { background: #F8FAFC; color: #0F172A; border-color: #F8FAFC; }
+  .cap-block {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    margin-bottom: 12px;
+  }
+  .cap-block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .cap-block-label { font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+  .cap-counter {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .cap-counter.ok { background: #DCFCE7; color: #15803D; }
+  .cap-counter.over { background: #FEE2E2; color: #B91C1C; }
+  .cap-textarea {
+    width: 100%;
+    min-height: 110px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    color: var(--text-1);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.55;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  .cap-textarea.short { min-height: 58px; font-weight: 600; }
+  .cap-tip {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+
 </style>
 </head>
 <body>
@@ -928,6 +1012,29 @@
       </button>
     </div>
     <div class="sheet-body" id="affBody"></div>
+  </div>
+</div>
+
+
+<!-- Bottom Sheet: 4-Platform Smart Captions -->
+<div class="sheet-backdrop" id="captionSheet" onclick="if(event.target===this)closeSheet('captionSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="sheet-title">แคปชันพร้อมโพสต์ 4 แพลตฟอร์ม</div>
+      <button class="btn btn-icon btn-sm" onclick="closeSheet('captionSheet')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="cap-tabs" id="capTabs">
+        <button class="cap-tab active" data-tab="fb" onclick="switchCaptionTab('fb')">Facebook</button>
+        <button class="cap-tab" data-tab="ig" onclick="switchCaptionTab('ig')">Instagram</button>
+        <button class="cap-tab" data-tab="tiktok" onclick="switchCaptionTab('tiktok')">TikTok</button>
+        <button class="cap-tab" data-tab="yt" onclick="switchCaptionTab('yt')">Shorts</button>
+      </div>
+      <div id="capSheetBody"></div>
+    </div>
   </div>
 </div>
 
@@ -1291,9 +1398,11 @@ function cardHtml(item) {
         ` : ''}
 
         <div class="card-actions">
-          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','social')">ก๊อป FB/IG</button>
+          <button class="btn btn-sm btn-cap-studio" onclick="openCaptionSheet('${esc(item.id)}','${isVid ? 'yt' : 'fb'}')">แคปชัน 4 ช่อง</button>
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','fb')">ก๊อป FB</button>
+          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','ig')">ก๊อป IG</button>
           <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','tiktok')">ก๊อป TikTok</button>
-          <button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','yt')">ก๊อป Shorts</button>
+          ${isVid ? `<button class="btn btn-sm" onclick="copyPack('${esc(item.id)}','yt_title')">ชื่อ Shorts</button>` : ''}
           <button class="btn btn-sm" onclick="openEditSheet('${esc(item.id)}')">แก้คำ</button>
           ${url ? `<button class="btn btn-sm btn-download" onclick="dlFile('${esc(url)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}.${isVid ? 'mp4' : 'png'}')">โหลดไฟล์</button>` : ''}
           ${coverUrl ? `<button class="btn btn-sm" onclick="dlFile('${esc(coverUrl)}','Clarity60_${esc(item.item_date)}_${esc(item.slot_code)}_cover.png')">โหลดปก</button>` : ''}
@@ -1428,16 +1537,187 @@ function openAffiliateSheet(id) {
   openSheet('affSheet');
 }
 
+function cleanTagList(tagsStr, maxCount = 6, extraTags = []) {
+  const raw = String(tagsStr || '').match(/#[^\s#]+/g) || [];
+  const merged = [...raw, ...extraTags];
+  const seen = new Set();
+  const out = [];
+  for (const t of merged) {
+    const key = t.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(t);
+      if (out.length >= maxCount) break;
+    }
+  }
+  return out.join(' ');
+}
+
+function buildShortsTitle(titleStr) {
+  const clean = String(titleStr || 'Clarity60 TH').replace(/\s+/g, ' ').trim();
+  const full = `${clean} #Shorts #Clarity60TH`;
+  if (full.length <= 98) return full;
+  const med = `${clean} #Shorts`;
+  if (med.length <= 98) return med;
+  const maxBody = 86;
+  let cut = clean.slice(0, maxBody).trim();
+  const lastSp = cut.lastIndexOf(' ');
+  if (lastSp > 55) cut = cut.slice(0, lastSp).trim();
+  return `${cut}… #Shorts`;
+}
+
+function buildPlatformCaptions(item) {
+  const title = String(item.title_th || '').replace(/\s+/g, ' ').trim();
+  const cap = String(item.caption_th || '').trim();
+  const firstSentence = (cap.split(/(?<=[?!.])\s+|\n/)[0] || cap).slice(0, 140).trim();
+  const isVid = item.item_type === 'video';
+
+  const fbTags = cleanTagList(item.hashtags_th, 4, ['#Clarity60TH', '#ความรู้รอบตัว']);
+  const igTags = cleanTagList(item.hashtags_th, 7, ['#Clarity60TH', '#พัฒนาตัวเอง', '#สาระดีๆ', '#ความรู้รอบตัว']);
+  const ttTags = cleanTagList(item.hashtags_th, 5, ['#Clarity60TH', '#รู้หรือไม่', '#สาระTikTok']);
+  const ytTags = cleanTagList(item.hashtags_th, 6, ['#Shorts', '#Clarity60TH', '#ความรู้รอบตัว']);
+
+  const fb = [
+    title ? `💡 ${title}` : '',
+    cap,
+    '💬 คุณเคยเจอเรื่องแบบนี้ไหมครับ? คอมเมนต์มาแชร์กันได้เลย\n📌 กดติดตาม Clarity60 TH เพื่อสาระเข้าใจง่ายทุกวัน',
+    fbTags
+  ].filter(Boolean).join('\n\n');
+
+  const ig = [
+    title ? `${title} ✨` : '',
+    cap,
+    '🔖 กดบันทึกไว้ดูซ้ำ หรือแชร์ให้เพื่อนที่ควรรู้เรื่องนี้\nติดตาม @clarity60th สำหรับความรู้วันละ 1 นาที',
+    `.\n.\n${igTags}`
+  ].filter(Boolean).join('\n\n');
+
+  const ttLead = title && firstSentence && !firstSentence.startsWith(title.slice(0, 12))
+    ? `${title} 💡\n${firstSentence}`
+    : (title || firstSentence);
+  const tiktok = [
+    ttLead,
+    isVid ? 'ดูให้จบแล้วมาเมนต์คุยกันครับ 👇' : 'เซฟเก็บไว้ใช้ได้เลยครับ 👇',
+    ttTags
+  ].filter(Boolean).join('\n\n');
+
+  const ytTitle = buildShortsTitle(title || firstSentence);
+  const ytDesc = [
+    title,
+    cap,
+    '━━━━━━━━━━━━━━━\n📌 ติดตาม Clarity60 TH ได้ทุกช่องทาง\n• Facebook: Clarity60 TH\n• Instagram: @clarity60th\n• TikTok: @clarity60th\n• YouTube: Clarity60 TH\n━━━━━━━━━━━━━━━',
+    ytTags
+  ].filter(Boolean).join('\n\n');
+
+  return { fb, ig, tiktok, ytTitle, ytDesc };
+}
+
 function copyPack(id, target) {
   const item = state.items.find((x) => x.id === id);
   if (!item) return;
-  const title = item.title_th || '';
-  const cap = item.caption_th || '';
-  const tags = item.hashtags_th || '';
-  let text = `${cap}\n\n${tags}`.trim();
-  if (target === 'tiktok') text = `${title}\n${cap.split('\n')[0] || ''}\n${tags}`.trim();
-  if (target === 'yt') text = `${title}\n\n${cap}\n\n${tags}`.trim();
-  copyText(text, 'คัดลอกแคปชันพร้อมโพสต์แล้ว');
+  const packs = buildPlatformCaptions(item);
+  if (target === 'fb' || target === 'social') {
+    copyText(packs.fb, 'ก๊อปแคปชัน Facebook แล้ว');
+  } else if (target === 'ig') {
+    copyText(packs.ig, 'ก๊อปแคปชัน Instagram แล้ว');
+  } else if (target === 'tiktok') {
+    copyText(packs.tiktok, 'ก๊อปแคปชัน TikTok แล้ว');
+  } else if (target === 'yt' || target === 'yt_title') {
+    copyText(packs.ytTitle, `ก๊อปชื่อ Shorts แล้ว (${packs.ytTitle.length}/100 ตัวอักษร)`);
+  } else if (target === 'yt_desc') {
+    copyText(packs.ytDesc, 'ก๊อปคำอธิบาย Shorts แล้ว');
+  }
+}
+
+let capSheetItemId = null;
+let capSheetTab = 'fb';
+
+function openCaptionSheet(id, defaultTab = 'fb') {
+  const item = state.items.find((x) => x.id === id);
+  if (!item) return;
+  capSheetItemId = id;
+  capSheetTab = defaultTab;
+  renderCaptionSheetBody();
+  openSheet('captionSheet');
+}
+
+function switchCaptionTab(tab) {
+  capSheetTab = tab;
+  renderCaptionSheetBody();
+}
+
+function updateCharBadge(el, badgeId, maxLen) {
+  const b = document.getElementById(badgeId);
+  if (!b) return;
+  const len = el.value.length;
+  b.textContent = maxLen ? `${len} / ${maxLen} ตัวอักษร` : `${len} ตัวอักษร`;
+  if (maxLen) {
+    b.className = 'cap-counter ' + (len <= maxLen ? 'ok' : 'over');
+  }
+}
+
+function copyCaptionField(elId, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  copyText(el.value, msg);
+}
+
+function renderCaptionSheetBody() {
+  const item = state.items.find((x) => x.id === capSheetItemId);
+  if (!item) return;
+  document.querySelectorAll('#capTabs .cap-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === capSheetTab);
+  });
+  const packs = buildPlatformCaptions(item);
+  const body = document.getElementById('capSheetBody');
+
+  if (capSheetTab === 'yt') {
+    const tLen = packs.ytTitle.length;
+    body.innerHTML = `
+      <div class="cap-block">
+        <div class="cap-block-head">
+          <span class="cap-block-label">1. ชื่อคลิป Shorts (วางช่อง "ชื่อ")</span>
+          <span id="ytTitleCnt" class="cap-counter ${tLen <= 100 ? 'ok' : 'over'}">${tLen} / 100 ตัวอักษร</span>
+        </div>
+        <textarea id="capYtTitle" class="cap-textarea short" oninput="updateCharBadge(this,'ytTitleCnt',100)">${esc(packs.ytTitle)}</textarea>
+        <div class="cap-tip">ตัดให้ไม่เกิน 100 ตัวอักษรอัตโนมัติ วางในช่อง "ชื่อ" บน YouTube ได้ทันทีไม่ติดแดง</div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="copyCaptionField('capYtTitle','ก๊อปชื่อ Shorts แล้ว')">คัดลอกชื่อ Shorts (ช่องชื่อ)</button>
+        </div>
+      </div>
+      <div class="cap-block">
+        <div class="cap-block-head">
+          <span class="cap-block-label">2. คำอธิบาย (วางช่อง "เพิ่มคำอธิบาย")</span>
+          <span id="ytDescCnt" class="cap-counter">${packs.ytDesc.length} ตัวอักษร</span>
+        </div>
+        <textarea id="capYtDesc" class="cap-textarea" style="min-height:150px;" oninput="updateCharBadge(this,'ytDescCnt',0)">${esc(packs.ytDesc)}</textarea>
+        <div class="cap-tip">แตะเมนู "เพิ่มคำอธิบาย" ด้านล่างหน้าอัปโหลด YouTube Shorts แล้ววางได้เลย</div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-sm" style="width:100%;" onclick="copyCaptionField('capYtDesc','ก๊อปคำอธิบาย Shorts แล้ว')">คัดลอกคำอธิบาย Shorts</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const map = {
+    fb: { label: 'แคปชัน Facebook (Reels / โพสต์รูป)', text: packs.fb, tip: 'เน้นเล่าเรื่องชวนอ่าน ชวนคอมเมนต์ และแฮชแท็ก 4 ตัวกำลังดีไม่รก', btn: 'คัดลอกแคปชัน Facebook' },
+    ig: { label: 'แคปชัน Instagram (Reels / โพสต์รูป)', text: packs.ig, tip: 'ใส่ CTA กดบันทึกโพสต์ไว้ดูซ้ำ พร้อมเว้นบรรทัดแยกกลุ่มแฮชแท็กด้านล่าง', btn: 'คัดลอกแคปชัน Instagram' },
+    tiktok: { label: 'แคปชัน TikTok (กระชับ 2 บรรทัดแรก)', text: packs.tiktok, tip: 'ย่อให้สั้นอ่านจบไวก่อนปุ่ม "...เพิ่มเติม" พร้อมแฮชแท็กสาย TikTok', btn: 'คัดลอกแคปชัน TikTok' }
+  };
+  const cur = map[capSheetTab] || map.fb;
+  body.innerHTML = `
+    <div class="cap-block">
+      <div class="cap-block-head">
+        <span class="cap-block-label">${cur.label}</span>
+        <span id="capSingleCnt" class="cap-counter">${cur.text.length} ตัวอักษร</span>
+      </div>
+      <textarea id="capSingleText" class="cap-textarea" style="min-height:190px;" oninput="updateCharBadge(this,'capSingleCnt',0)">${esc(cur.text)}</textarea>
+      <div class="cap-tip">${cur.tip}</div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="copyCaptionField('capSingleText','${cur.btn}แล้ว')">${cur.btn}</button>
+      </div>
+    </div>
+  `;
 }
 
 function openEditSheet(id) {

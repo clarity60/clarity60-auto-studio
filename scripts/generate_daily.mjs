@@ -679,18 +679,130 @@ function getDailySlotPlan(phase) {
   ];
 }
 
-async function generateImageSlot(slot, targetDate, phase, recentTitles, browser, workDir) {
+
+// ─── v6.3 Ironclad 4-Layer Zero-Duplicate Guard ──────────────────────────────
+const UNIQUE_TOPIC_PILLARS = [
+  'Sleep Architecture, Circadian Rhythm & Deep Recovery Science',
+  'Cognitive Biases & Hidden Mental Shortcuts in Daily Decisions',
+  'Dopamine, Motivation & Overcoming Procrastination Naturally',
+  'Behavioral Finance, Money Mindset & Impulse Spending Psychology',
+  'Memory Consolidation, Learning Faster & Active Recall Techniques',
+  'Focus, Attention Span & Digital Detox Neuroscience',
+  'Stress Physiology, Cortisol Control & Nervous System Calm',
+  'Social Psychology, First Impressions & Likability Mechanisms',
+  'Habit Loops, Atomic Micro-Changes & Willpower Conservation',
+  'Gut-Brain Connection, Nutrition Timing & Mental Energy',
+  'Body Language, Micro-Expressions & Non-Verbal Influence',
+  'Time Perception, Why Years Feel Faster & How to Slow Time',
+  'Communication Mastery, Persuasion & Saying No Gracefully',
+  'Creativity Science, Shower Thoughts & Default Mode Network',
+  'Longevity Habits, Biological Aging & Daily Cellular Repair',
+  'Emotional Regulation, Overthinking & Rewiring Negative Self-Talk',
+  'Everyday Hidden Physics & Surprising Engineering Behind Daily Objects',
+  'Negotiation Psychology, Anchoring & Win-Win Framing',
+  'Decision Fatigue, Minimalism & Designing Low-Friction Environments',
+  'Exercise Neuroscience, BDNF & How Movement Rewires the Brain',
+  'Subconscious Habits, Environmental Cues & Choice Architecture',
+  'Confidence Psychology, Imposter Syndrome & Growth Mindset',
+  'Eye Health, Light Exposure & Screen Ergonomics Science',
+  'Relationship Psychology, Active Listening & Trust Building',
+];
+
+function getDayOfYear(dateStr) {
+  const [y, m, d] = String(dateStr || '2026-01-01').split('-').map(Number);
+  const start = Date.UTC(y || 2026, 0, 1);
+  const cur = Date.UTC(y || 2026, (m || 1) - 1, d || 1);
+  return Math.max(0, Math.floor((cur - start) / 86400000));
+}
+
+function pickUniquePillar(targetDate, slotIndex, attempt = 0) {
+  const dayIdx = getDayOfYear(targetDate);
+  const idx = (dayIdx * 7 + slotIndex * 5 + attempt * 11) % UNIQUE_TOPIC_PILLARS.length;
+  return UNIQUE_TOPIC_PILLARS[idx];
+}
+
+const TH_STOP_RE = /(ความลับ|ทำไม|วิธี|เหตุผล|เรื่องจริง|ความจริง|ของ|ที่|ใน|กับ|และ|หรือ|แต่|ได้|ไม่|เรา|คุณ|คน|ให้|ถึง|เป็น|คือ|จะ|จาก|ทุกวัน|อย่างไร|ยังไง|แค่|มาก|กว่า|ต้อง|รู้|ไหม|หรือเปล่า)/g;
+const EN_STOP_WORDS = new Set(['the','a','an','of','to','in','on','for','with','and','or','is','are','how','why','what','your','our','you','we','secret','secrets','truth','hidden','brain','mind','life','daily','science','psychology']);
+
+function normalizeThaiCore(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^\u0E00-\u0E7Fa-z0-9\s]/g, ' ')
+    .replace(TH_STOP_RE, ' ')
+    .replace(/\s+/g, '')
+    .trim();
+}
+
+function makeCharTrigrams(s) {
+  const set = new Set();
+  if (s.length < 3) { if (s) set.add(s); return set; }
+  for (let i = 0; i <= s.length - 3; i++) set.add(s.slice(i, i + 3));
+  return set;
+}
+
+function extractEnKeywords(str) {
+  return new Set(
+    String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !EN_STOP_WORDS.has(w))
+  );
+}
+
+function jaccardSim(setA, setB) {
+  if (!setA.size || !setB.size) return 0;
+  let inter = 0;
+  for (const x of setA) if (setB.has(x)) inter++;
+  return inter / (setA.size + setB.size - inter);
+}
+
+function findDuplicateMatch(candTh, candEn, usedRecords) {
+  const normTh = normalizeThaiCore(candTh);
+  const triTh = makeCharTrigrams(normTh);
+  const kwEn = extractEnKeywords(candEn);
+  const rawTh = String(candTh || '').trim().toLowerCase();
+
+  for (const rec of usedRecords) {
+    const oldRaw = String(rec.title_th || '').trim().toLowerCase();
+    if (rawTh && oldRaw && (rawTh === oldRaw || (rawTh.length >= 10 && (oldRaw.includes(rawTh) || rawTh.includes(oldRaw))))) {
+      return { matched: rec.title_th, reason: 'exact/substring TH' };
+    }
+    const oldNormTh = normalizeThaiCore(rec.title_th);
+    if (normTh.length >= 8 && oldNormTh.length >= 8) {
+      if (oldNormTh.includes(normTh) || normTh.includes(oldNormTh)) {
+        return { matched: rec.title_th, reason: 'core-concept TH' };
+      }
+      const simTh = jaccardSim(triTh, makeCharTrigrams(oldNormTh));
+      if (simTh >= 0.38) {
+        return { matched: rec.title_th, reason: `TH similarity ${(simTh * 100).toFixed(0)}%` };
+      }
+    }
+    const oldKwEn = extractEnKeywords(rec.title_en);
+    if (kwEn.size >= 2 && oldKwEn.size >= 2) {
+      const simEn = jaccardSim(kwEn, oldKwEn);
+      if (simEn >= 0.45) {
+        return { matched: rec.title_th || rec.title_en, reason: `EN keyword overlap ${(simEn * 100).toFixed(0)}%` };
+      }
+    }
+  }
+  return null;
+}
+
+async function generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir) {
   const customTopic = await pullNextCustomTopic('image');
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const layoutStyle = pickInfographicLayout(targetDate, slot.slot_code);
 
-  const topicDomain = activeMode === 'dark'
-    ? 'Fascinating Neuroscience, Human Brain & Sleep Science, Longevity, or How Everyday Engineering Works'
-    : 'Deep Behavioral Psychology, Cognitive Biases, High-Impact Habits, or Smart Personal Finance Mindset';
-
-  const topicDirective = customTopic
-    ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
-    : `Create 1 high-value, surprising, deeply researched Thai editorial infographic in: ${topicDomain}. Avoid repeating: ${JSON.stringify(recentTitles.slice(0, 30))}.`;
+  const blockedList = usedRecords.slice(0, 120).map((r) => r.title_th).filter(Boolean);
+  let data = null;
+  const rejectedThisSlot = [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const topicDomain = pickUniquePillar(targetDate, slotIndex, attempt);
+    const topicDirective = customTopic
+      ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
+      : `Create 1 BRAND-NEW, high-value, surprising, deeply researched Thai editorial infographic STRICTLY inside this pillar: "${topicDomain}".
+ABSOLUTE ZERO-DUPLICATE RULE: NEVER repeat, rephrase, or cover the same core concept as ANY of these already-used titles: ${JSON.stringify([...rejectedThisSlot, ...blockedList].slice(0, 120))}.`;
 
   const layoutHint = layoutStyle === 'myth_vs_fact'
     ? 'point[0]=Common Myth, point[1]=Scientific Fact, point[2]=Actionable Habit.'
@@ -724,7 +836,17 @@ Return strict JSON:
   "pin_comment_th": "ประโยคคอมเมนต์ปักหมุดเนียนๆ แนะนำของที่ตรงกับเรื่องในภาพนี้"
 }`;
 
-  const data = await callGeminiJson(prompt);
+    const candidate = await callGeminiJson(prompt);
+    if (customTopic) { data = candidate; break; }
+    const dup = findDuplicateMatch(candidate.headline, candidate.badge + ' ' + (candidate.hero_image_prompt || ''), usedRecords);
+    if (!dup) {
+      data = candidate;
+      break;
+    }
+    console.warn(`⚠️ [Dedup Guard] Rejected similar image topic "${candidate.headline}" (matched "${dup.matched}" via ${dup.reason}) -> Retrying (${attempt + 1}/4)...`);
+    rejectedThisSlot.push(candidate.headline);
+    if (attempt === 3) data = candidate;
+  }
 
   // Generate bespoke magazine hero artwork!
   let heroImageDataUrl = '';
@@ -782,7 +904,7 @@ Return strict JSON:
 
   if (error) throw new Error(`DB upsert failed for ${slot.slot_code}: ${error.message}`);
   if (customTopic) await markCustomTopicUsed(customTopic.id, targetDate);
-  recentTitles.unshift(data.headline);
+  usedRecords.unshift({ title_th: data.headline, title_en: data.badge || '' });
   console.log(`✅ Built Magazine Infographic ${slot.slot_code} (${activeMode}/${layoutStyle}, HeroArt: ${Boolean(heroImageDataUrl)}): ${data.headline}`);
 }
 
@@ -932,7 +1054,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   return { totalDuration, sizeMb: Number((stat.size / (1024 * 1024)).toFixed(2)) };
 }
 
-async function generateVideoSlot(slot, targetDate, phase, recentTitles, browser, workDir) {
+async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir) {
   const customTopic = await pullNextCustomTopic('video');
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const persona = pickVoicePersona(slot.slot_code, activeMode, customTopic?.voice_style);
@@ -944,13 +1066,15 @@ async function generateVideoSlot(slot, targetDate, phase, recentTitles, browser,
       ? { scenes: 6, sec: '65 to 85 seconds (~1.1 to 1.4 minutes)', perSceneChars: '140 to 165 Thai characters per scene' }
       : { scenes: 8, sec: '90 to 118 seconds (1:30 to 2:00 minutes — STRICT SWEET SPOT!)', perSceneChars: '145 to 175 Thai characters per scene' };
 
-  const topicDomain = activeMode === 'dark'
-    ? 'Mind-Blowing Human Brain & Body Science, Sleep Neuroscience, Hidden Physics of Everyday Life, or Longevity Research'
-    : 'Deep Human Psychology, Counter-Intuitive Behavioral Economics, High-Leverage Habits, or Timeless Decision-Making Principles';
-
-  const topicDirective = customTopic
-    ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
-    : `Create ONE gripping, deeply researched, counter-intuitive animated explainer topic in: ${topicDomain}. Avoid repeating: ${JSON.stringify(recentTitles.slice(0, 40))}.`;
+  const blockedList = usedRecords.slice(0, 140).map((r) => r.title_th).filter(Boolean);
+  let data = null;
+  const rejectedThisSlot = [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const topicDomain = pickUniquePillar(targetDate, slotIndex, attempt);
+    const topicDirective = customTopic
+      ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
+      : `Create ONE BRAND-NEW, gripping, deeply researched, counter-intuitive animated explainer topic STRICTLY inside this pillar: "${topicDomain}".
+ABSOLUTE ZERO-DUPLICATE RULE: NEVER repeat, rephrase, or cover the same core subject as ANY of these already-used titles (including earlier clips today!): ${JSON.stringify([...rejectedThisSlot, ...blockedList].slice(0, 140))}.`;
 
   const prompt = `You are an elite Kurzgesagt + Vox + TED-Ed Motion Director, Thai scriptwriter, and Affiliate Strategist for Clarity60 TH.
 ${topicDirective}
@@ -1003,7 +1127,17 @@ Return strict JSON:
   ]
 }`;
 
-  const data = await callGeminiJson(prompt);
+    const candidate = await callGeminiJson(prompt);
+    if (customTopic) { data = candidate; break; }
+    const dup = findDuplicateMatch(candidate.title_th, candidate.title_en, usedRecords);
+    if (!dup) {
+      data = candidate;
+      break;
+    }
+    console.warn(`⚠️ [Dedup Guard] Rejected duplicate/similar video "${candidate.title_th}" (matched "${dup.matched}" via ${dup.reason}) -> Retrying with new pillar (${attempt + 1}/4)...`);
+    rejectedThisSlot.push(candidate.title_th);
+    if (attempt === 3) data = candidate;
+  }
   const rawScenes = (data.scenes_th || []).slice(0, lengthSpec.scenes);
   if (rawScenes.length === 0) throw new Error('Gemini returned empty scenes_th');
 
@@ -1083,6 +1217,7 @@ Return strict JSON:
   }, { onConflict: 'item_date,slot_code' });
 
   if (error) throw new Error(`Supabase upsert failed: ${error.message}`);
+  usedRecords.unshift({ title_th: data.title_th, title_en: data.title_en || '' });
   if (customTopic) await markCustomTopicUsed(customTopic.id, targetDate);
   console.log(`✅ Built v5.0 Signature Video ${slot.slot_code} (${activeMode} | ${persona.label}): ${totalDuration}s (${sizeMb} MB) + Cover + Affiliate Picks`);
 }
@@ -1114,8 +1249,13 @@ async function main() {
     return;
   }
 
-  const { data: recentRows } = await supabase.from('clarity60_daily_items').select('title_th').order('created_at', { ascending: false }).limit(40);
-  const recentTitles = (recentRows || []).map((r) => r.title_th).filter(Boolean);
+  const { data: recentRows } = await supabase
+    .from('clarity60_daily_items')
+    .select('title_th, title_en')
+    .order('created_at', { ascending: false })
+    .limit(1000);
+  const usedRecords = (recentRows || []).filter((r) => r.title_th || r.title_en);
+  console.log(`🛡️ Zero-Duplicate Guard loaded ${usedRecords.length} past titles from database.`);
 
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'clarity60-v3-'));
   const browser = await chromium.launch({ headless: true });
@@ -1123,10 +1263,11 @@ async function main() {
   let successCount = 0;
   let failCount = 0;
   try {
-    for (const slot of pendingSlots) {
+    for (let slotIndex = 0; slotIndex < pendingSlots.length; slotIndex++) {
+      const slot = pendingSlots[slotIndex];
       try {
-        if (slot.item_type === 'image') await generateImageSlot(slot, targetDate, phase, recentTitles, browser, workDir);
-        else await generateVideoSlot(slot, targetDate, phase, recentTitles, browser, workDir);
+        if (slot.item_type === 'image') await generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir);
+        else await generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir);
         successCount++;
       } catch (slotErr) {
         failCount++;
