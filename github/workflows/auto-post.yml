@@ -1,0 +1,84 @@
+name: Clarity60 Auto-Post (FB + IG + Shorts)
+
+on:
+  schedule:
+    # 4 Golden Hours daily (Bangkok UTC+7)
+    # 08:00 BKK = 01:00 UTC | 12:00 BKK = 05:00 UTC | 18:00 BKK = 11:00 UTC | 20:30 BKK = 13:30 UTC
+    - cron: '0 1 * * *'
+    - cron: '0 5 * * *'
+    - cron: '0 11 * * *'
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'วันที่ต้องการโพสต์ (YYYY-MM-DD ปล่อยว่าง = วันนี้เวลาไทย)'
+        required: false
+        default: ''
+        type: string
+      post_mode:
+        description: 'จำนวนที่โพสต์ต่อรอบ (next = 1 ชิ้นต่อช่องทาง แนะนำ, all = โพสต์ที่เหลือทั้งหมดวันนี้)'
+        required: false
+        default: 'next'
+        type: choice
+        options:
+          - next
+          - all
+      platforms:
+        description: 'ช่องทางที่ต้องการโพสต์ (เช่น fb,ig,yt หรือ fb,ig)'
+        required: false
+        default: 'fb,ig,yt'
+        type: string
+      yt_privacy:
+        description: 'สถานะคลิป YouTube Shorts (private แนะนำจนกว่าจะผ่านตรวจแอป)'
+        required: false
+        default: 'private'
+        type: choice
+        options:
+          - private
+          - unlisted
+          - public
+      dry_run:
+        description: 'โหมดทดสอบ (true = เช็กอย่างเดียวไม่โพสต์จริง)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  auto-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Supabase client
+        run: npm install --no-audit --no-fund @supabase/supabase-js
+
+      - name: Run Clarity60 Auto-Poster (FB + IG + YouTube Shorts)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TARGET_DATE: ${{ inputs.target_date }}
+          POST_MODE: ${{ inputs.post_mode || 'next' }}
+          POST_PLATFORMS: ${{ inputs.platforms || 'fb,ig,yt' }}
+          YT_PRIVACY_STATUS: ${{ inputs.yt_privacy || 'private' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: node scripts/auto_post.mjs
