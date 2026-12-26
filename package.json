@@ -1,11 +1,12 @@
 {
   "name": "clarity60-auto-studio",
-  "version": "5.0.0",
-  "description": "Clarity60 Auto-Studio v5.0 — Ultimate Signature Edition (24fps Motion + SFX + Viral Covers + Affiliate Basket + Permanent GitHub Archive)",
+  "version": "7.0.0",
+  "description": "Clarity60 Auto-Studio v7.0 — Auto-Post Edition (24fps Motion + Zero-Dup v6.3 + Official Logo + Free FB/IG/Shorts Auto-Post)",
   "type": "module",
   "scripts": {
     "generate": "node scripts/generate_daily.mjs",
-    "cleanup": "node scripts/generate_daily.mjs --cleanup-only"
+    "cleanup": "node scripts/generate_daily.mjs --cleanup-only",
+    "autopost": "node scripts/auto_post.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

@@ -188,7 +188,7 @@
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-top: 1px solid var(--border);
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
   }
   .tab-btn {
@@ -781,6 +781,11 @@
         <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
         <span>คลังย้อนหลัง</span>
       </button>
+      <button class="nav-item" data-view="bio" onclick="switchView('bio')">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>ลิงก์สินค้า Bio</span>
+        <span class="nav-count" id="navBioCount">0</span>
+      </button>
       <button class="nav-item" data-view="settings" onclick="switchView('settings')">
         <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>ตั้งค่าระบบ</span>
@@ -922,6 +927,54 @@
     </section>
 
     <!-- VIEW 4: SETTINGS & CLOUD MONITOR -->
+    <!-- VIEW: BIO AFFILIATE LINKS -->
+    <section id="view-bio" class="hidden">
+      <div class="page-top">
+        <div>
+          <h1 class="page-title">ลิงก์สินค้า Affiliate (Link in Bio)</h1>
+          <p class="page-sub">เพิ่มหรือซ่อนสินค้าได้ทันทีจากหน้านี้ หน้า clarity60th.netlify.app/links จะอัปเดตสดอัตโนมัติ</p>
+        </div>
+        <div class="top-actions">
+          <a class="btn" href="./links.html" target="_blank" rel="noopener" style="text-decoration:none;">เปิดดูหน้า Bio</a>
+          <button class="btn" onclick="copyBioUrl()">คัดลอกลิงก์ Bio</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">เพิ่มสินค้าแนะนำลงหน้าโปรไฟล์</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>ชื่อสินค้า / หัวข้อปุ่ม</label>
+            <input id="bioTitle" class="input" placeholder="เช่น แว่นกรองแสงสีฟ้าก่อนนอน หรือ รวมพิกัดสินค้าทั้งหมด" />
+          </div>
+          <div class="field">
+            <label>ป้ายแพลตฟอร์ม</label>
+            <select id="bioTag" class="input">
+              <option value="Shopee แนะนำ">Shopee แนะนำ</option>
+              <option value="TikTok Shop">TikTok Shop</option>
+              <option value="Lazada แนะนำ">Lazada แนะนำ</option>
+              <option value="รวมพิกัดทั้งหมด">รวมพิกัดทั้งหมด</option>
+              <option value="สินค้าแนะนำ">สินค้าแนะนำ</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>ลิงก์ Affiliate (URL)</label>
+          <input id="bioUrl" class="input" placeholder="https://s.shopee.co.th/..." />
+        </div>
+        <div class="field">
+          <label>คำอธิบายสั้น ๆ (ไม่บังคับ)</label>
+          <input id="bioDesc" class="input" placeholder="เช่น ตัวที่พูดถึงในคลิปวิทยาศาสตร์การนอน ใส่สบายตา" />
+        </div>
+        <button class="btn btn-primary" onclick="addBioLink()">เพิ่มลงหน้า Link-in-Bio</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">รายการสินค้าบนหน้าโปรไฟล์ (<span id="bioActiveCount">0</span> รายการที่แสดงอยู่)</div>
+        <div id="bioList"></div>
+      </div>
+    </section>
+
     <section id="view-settings" class="hidden">
       <div class="page-top">
         <div>
@@ -989,6 +1042,10 @@
   <button class="tab-btn" data-view="archive" onclick="switchView('archive')">
     <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
     <span>คลัง</span>
+  </button>
+  <button class="tab-btn" data-view="bio" onclick="switchView('bio')">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <span>สินค้า</span>
   </button>
   <button class="tab-btn" data-view="settings" onclick="switchView('settings')">
     <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1138,6 +1195,8 @@ const state = {
   settings: { phase_override: 'auto', launch_date: bkkToday(), retention_days: 10 },
   items: [],
   queue: [],
+  bioLinks: [],
+  bioTableMissing: false,
   postStatus: JSON.parse(localStorage.getItem(POST_KEY) || '{}'),
   editId: null,
 };
@@ -1191,7 +1250,7 @@ function toggleTheme() {
 
 function switchView(v) {
   state.view = v;
-  ['today', 'queue', 'archive', 'settings'].forEach((id) => {
+  ['today', 'queue', 'archive', 'bio', 'settings'].forEach((id) => {
     document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
   });
   document.querySelectorAll('[data-view]').forEach((el) => {
@@ -1299,15 +1358,23 @@ async function loadData() {
     return;
   }
   try {
-    const [itemsRes, setRes, qRes] = await Promise.all([
+    const [itemsRes, setRes, qRes, bioRes] = await Promise.all([
       state.sb.from('clarity60_daily_items').select('*').order('item_date', { ascending: false }).order('slot_code', { ascending: true }).limit(180),
       state.sb.from('clarity60_settings').select('*').eq('id', 1).maybeSingle(),
       state.sb.from('clarity60_topic_queue').select('*').order('created_at', { ascending: false }).limit(60),
+      state.sb.from('clarity60_bio_links').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }).limit(100),
     ]);
     if (itemsRes.error) throw itemsRes.error;
     state.items = itemsRes.data || [];
     if (setRes.data) state.settings = setRes.data;
     if (!qRes.error) state.queue = qRes.data || [];
+    if (bioRes && !bioRes.error) {
+      state.bioLinks = bioRes.data || [];
+      state.bioTableMissing = false;
+    } else if (bioRes && bioRes.error) {
+      state.bioLinks = [];
+      state.bioTableMissing = true;
+    }
     renderAll();
   } catch (err) {
     toast('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + (err.message || 'ตรวจสอบคีย์'));
@@ -1377,10 +1444,14 @@ function renderAll() {
   const pendingQ = state.queue.filter((q) => q.status === 'pending').length;
   document.getElementById('navTodayCount').textContent = todayCount;
   document.getElementById('navQueueCount').textContent = pendingQ;
+  const activeBio = state.bioLinks.filter((b) => b.is_active).length;
+  const navBioEl = document.getElementById('navBioCount');
+  if (navBioEl) navBioEl.textContent = activeBio;
 
   renderToday();
   renderQueue();
   renderArchive();
+  renderBioLinks();
 }
 
 function cardHtml(item) {
@@ -1841,6 +1912,99 @@ async function addQueue() {
   document.getElementById('qTitle').value = '';
   renderAll();
   toast('เพิ่มหัวข้อเข้าคิวแล้ว');
+}
+
+function copyBioUrl() {
+  const bioUrl = window.location.origin.startsWith('http')
+    ? `${window.location.origin}/links`
+    : 'https://clarity60th.netlify.app/links';
+  navigator.clipboard.writeText(bioUrl).then(() => toast('คัดลอกลิงก์หน้าโปรไฟล์แล้ว')).catch(() => toast(bioUrl));
+}
+
+function renderBioLinks() {
+  const el = document.getElementById('bioList');
+  const cnt = document.getElementById('bioActiveCount');
+  if (!el) return;
+  const activeCount = state.bioLinks.filter((b) => b.is_active).length;
+  if (cnt) cnt.textContent = activeCount;
+
+  if (state.bioTableMissing) {
+    el.innerHTML = `<div style="color:var(--text-2);font-size:13.5px;line-height:1.6;">
+      ยังไม่ได้สร้างตาราง <code>clarity60_bio_links</code> ใน Supabase ครับ<br/>
+      กรุณานำไฟล์ <strong>supabase_upgrade_v7_2_bio_links.sql</strong> ไปกด Run ใน Supabase SQL Editor 1 ครั้ง แล้วกดรีเฟรชครับ
+    </div>`;
+    return;
+  }
+
+  if (!state.bioLinks.length) {
+    el.innerHTML = `<div style="color:var(--text-3);font-size:13.5px;">ยังไม่มีสินค้า Affiliate — หน้า Link-in-Bio จะซ่อนหมวดสินค้าให้อัตโนมัติจนกว่าคุณจะเพิ่มรายการแรกครับ</div>`;
+    return;
+  }
+
+  el.innerHTML = state.bioLinks.map((b) => `
+    <div class="list-row">
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+          <span class="tag-subtle ${b.is_active ? 'tag-accent' : ''}">${esc(b.tag || 'แนะนำ')}</span>
+          <span style="font-size:12px;font-weight:600;color:${b.is_active ? 'var(--good)' : 'var(--text-3)'};">${b.is_active ? '● กำลังแสดง' : '○ ซ่อนอยู่'}</span>
+        </div>
+        <div style="font-weight:600;font-size:14.5px;margin-bottom:2px;">${esc(b.title)}</div>
+        ${b.description ? `<div style="font-size:12.5px;color:var(--text-2);margin-bottom:2px;">${esc(b.description)}</div>` : ''}
+        <a href="${esc(b.url)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent);word-break:break-all;">${esc(b.url)}</a>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="btn btn-sm" onclick="toggleBioLink('${esc(b.id)}')">${b.is_active ? 'ซ่อน' : 'แสดง'}</button>
+        <button class="btn btn-sm" onclick="delBioLink('${esc(b.id)}')">ลบ</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addBioLink() {
+  const title = document.getElementById('bioTitle').value.trim();
+  const tag = document.getElementById('bioTag').value;
+  const url = document.getElementById('bioUrl').value.trim();
+  const description = document.getElementById('bioDesc').value.trim();
+  if (!title) return toast('กรุณาใส่ชื่อสินค้าก่อนครับ');
+  if (!url || !/^https?:\/\//i.test(url)) return toast('กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https:// ครับ');
+
+  const row = { title, tag, url, description, is_active: true, sort_order: 0 };
+  if (state.demo) {
+    state.bioLinks.unshift({ id: 'demo-bio-' + Date.now(), ...row });
+  } else {
+    const { data, error } = await state.sb.from('clarity60_bio_links').insert(row).select().single();
+    if (error) return toast('เพิ่มไม่สำเร็จ: ' + error.message);
+    state.bioLinks.unshift(data);
+    state.bioTableMissing = false;
+  }
+  document.getElementById('bioTitle').value = '';
+  document.getElementById('bioUrl').value = '';
+  document.getElementById('bioDesc').value = '';
+  renderAll();
+  toast('เพิ่มลงหน้า Link-in-Bio เรียบร้อยแล้ว');
+}
+
+async function toggleBioLink(id) {
+  const item = state.bioLinks.find((b) => b.id === id);
+  if (!item) return;
+  const nextVal = !item.is_active;
+  if (!state.demo) {
+    const { error } = await state.sb.from('clarity60_bio_links').update({ is_active: nextVal }).eq('id', id);
+    if (error) return toast('อัปเดตไม่สำเร็จ: ' + error.message);
+  }
+  item.is_active = nextVal;
+  renderAll();
+  toast(nextVal ? 'เปิดแสดงสินค้าบนหน้า Bio แล้ว' : 'ซ่อนสินค้าจากหน้า Bio แล้ว');
+}
+
+async function delBioLink(id) {
+  if (!state.demo) {
+    const { error } = await state.sb.from('clarity60_bio_links').delete().eq('id', id);
+    if (error) return toast('ลบไม่สำเร็จ: ' + error.message);
+  }
+  state.bioLinks = state.bioLinks.filter((b) => b.id !== id);
+  renderAll();
+  toast('ลบรายการแล้ว');
 }
 
 async function delQueue(id) {

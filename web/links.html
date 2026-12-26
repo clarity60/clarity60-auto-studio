@@ -352,40 +352,66 @@
 
 <script>
   // =========================================================================
-  // 🛍️ พิกัดสินค้า Affiliate (อนาคตพอสมัคร Shopee / TikTok Affiliate แล้ว
-  //    แค่เอาเครื่องหมาย // ออกแล้ววางลิงก์ของคุณ หมวดสินค้าจะโผล่ขึ้นมาอัตโนมัติ!)
+  // 🔗 เชื่อมต่อ Supabase เพื่อดึงสินค้า Affiliate สดอัตโนมัติ (ตั้งค่าครั้งเดียว)
+  //    นำค่า "anon public key" (eyJhbGci...) จาก Supabase -> Project Settings -> API
+  //    มาวางระหว่างเครื่องหมาย '' ด้านล่าง แล้วอัปขึ้น Netlify ครั้งเดียวจบ!
+  //    (หลังจากนั้นเพิ่ม/ซ่อน/ลบสินค้าได้จากหน้า Studio โดยไม่ต้องแตะไฟล์นี้อีกเลย)
   // =========================================================================
-  const AFFILIATE_ITEMS = [
-    // ตัวอย่างการเพิ่มสินค้า (ลบ // หน้าบรรทัดเพื่อเปิดใช้งาน):
-    // {
-    //   tag: 'Shopee แนะนำ',
-    //   title: 'แว่นกรองแสงสีฟ้าก่อนนอน',
-    //   desc: 'ช่วยลดแสงสีฟ้าจากหน้าจอ หลับลึกขึ้นตามคลิปวิทยาศาสตร์การนอน',
-    //   url: 'https://s.shopee.co.th/your-affiliate-link'
-    // },
-  ];
+  const BIO_SUPABASE_URL = 'https://syubmmtwosfaxomnnwoc.supabase.co';
+  const BIO_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5dWJtbXR3b3NmYXhvbW5ud29jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxODY3OTQsImV4cCI6MjExMzc2Mjc5NH0.tijr3RdGNFAm85dblp6tw3lFe1m7_4ipNmGOpovNgoo';
+
+  // สำรองกรณีอยากใส่สินค้าแบบกำหนดเองในโค้ด
+  const AFFILIATE_ITEMS = [];
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  function renderAffiliate() {
-    if (!AFFILIATE_ITEMS.length) return;
+  function renderAffiliate(items) {
+    const valid = (items || []).filter((it) => it && it.title && it.url);
+    if (!valid.length) return;
     const sec = document.getElementById('affSection');
     const list = document.getElementById('affList');
     const cnt = document.getElementById('affCount');
-    cnt.textContent = `${AFFILIATE_ITEMS.length} รายการ`;
-    list.innerHTML = AFFILIATE_ITEMS.map((item) => `
+    cnt.textContent = `${valid.length} รายการ`;
+    list.innerHTML = valid.map((item) => `
       <a class="aff-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
         <div class="link-meta">
           ${item.tag ? `<span class="aff-badge">${esc(item.tag)}</span>` : ''}
           <div class="aff-title">${esc(item.title)}</div>
-          ${item.desc ? `<div class="aff-desc">${esc(item.desc)}</div>` : ''}
+          ${(item.description || item.desc) ? `<div class="aff-desc">${esc(item.description || item.desc)}</div>` : ''}
         </div>
         <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
       </a>
     `).join('');
     sec.classList.add('visible');
+  }
+
+  async function loadAffiliateLinks() {
+    let sbUrl = BIO_SUPABASE_URL.replace(/\/$/, '');
+    let sbKey = BIO_SUPABASE_ANON_KEY.trim();
+    if (!sbKey) {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('clarity60_studio_cfg_v5') || '{}');
+        if (cfg.url) sbUrl = String(cfg.url).replace(/\/$/, '');
+        if (cfg.key) sbKey = String(cfg.key).trim();
+      } catch {}
+    }
+    if (!sbUrl || !sbKey) {
+      renderAffiliate(AFFILIATE_ITEMS);
+      return;
+    }
+    try {
+      const endpoint = `${sbUrl}/rest/v1/clarity60_bio_links?select=id,title,description,tag,url&is_active=eq.true&order=sort_order.asc,created_at.desc`;
+      const res = await fetch(endpoint, {
+        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      renderAffiliate([...(Array.isArray(rows) ? rows : []), ...AFFILIATE_ITEMS]);
+    } catch {
+      renderAffiliate(AFFILIATE_ITEMS);
+    }
   }
 
   function showToast(msg) {
@@ -411,7 +437,7 @@
     }
   }
 
-  renderAffiliate();
+  loadAffiliateLinks();
 </script>
 </body>
 </html>

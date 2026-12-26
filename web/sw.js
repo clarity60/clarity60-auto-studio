@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clarity60-studio-v7-1';
+const CACHE_NAME = 'clarity60-studio-v7-2';
 const SHELL = ['./index.html', './manifest.json', './logo-mark.png', './logo-circle.png', './logo-192.png', './logo-512.png'];
 
 self.addEventListener('install', (e) => {
