@@ -878,6 +878,12 @@ async function generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords
     const topicDomain = pickUniquePillar(targetDate, slotIndex, attempt);
     const topicDirective = customTopic
       ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
+      : trendTopic
+        ? `TIMELY VERIFIED TREND EXPLAINER (PASSED 4-LAYER LEGAL & POLICY SAFETY AUDIT):
+Topic: "${trendTopic.topic_title}"
+Verified Facts (STICK STRICTLY TO THESE FACTS, DO NOT INVENT OR EXAGGERATE): ${trendTopic.verified_facts}
+Educational Angle: ${trendTopic.explainer_angle}
+SAFETY LOCK: Keep 100% neutral, educational, zero defamation, zero naming private individuals, zero unverified claims.`
       : `Create 1 BRAND-NEW, high-value, surprising, deeply researched Thai editorial infographic STRICTLY inside this pillar: "${topicDomain}".
 ABSOLUTE ZERO-DUPLICATE RULE: NEVER repeat, rephrase, or cover the same core concept as ANY of these already-used titles: ${JSON.stringify([...rejectedThisSlot, ...blockedList].slice(0, 120))}.`;
 
@@ -959,7 +965,7 @@ Return strict JSON:
     item_type: 'image',
     visual_mode: activeMode,
     layout_style: layoutStyle,
-    topic_source: customTopic ? 'custom_queue' : 'auto',
+    topic_source: customTopic ? 'custom_queue' : (trendTopic ? 'trend_radar' : 'auto'),
     voice_persona: 'Infographic',
     visual_source: heroImageDataUrl ? 'ai_editorial_art' : 'editorial_svg_art',
     phase,
@@ -1233,6 +1239,104 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   return { totalDuration, sizeMb: Number((stat.size / (1024 * 1024)).toFixed(2)), hasBrollTrack };
 }
 
+
+// ─── v11.1 4-Layer Legal & Platform-Safe Trend Radar (100% Free: Google News TH RSS + Gemini Search Grounding) ───
+const TREND_UNSAFE_BLOCKLIST = [
+  'ฆ่า', 'ยิง', 'ศพ', 'แทง', 'ข่มขืน', 'ยาเสพติด', 'อาชญากรรม', 'เสียชีวิต', 'ตาย', 'ฆาตกรรม',
+  'อุบัติเหตุ', 'ชนดับ', 'ไฟไหม้', 'ระเบิด', 'สงคราม', 'กบฏ', 'รัฐประหาร', 'ม็อบ', 'ประท้วง',
+  'เลือกตั้ง', 'พรรค', 'ส.ส.', 'นายก', 'รัฐมนตรี', 'ศาลตัดสิน', 'จำคุก', 'หมายจับ', 'ตำรวจจับ',
+  'พนัน', 'เว็บพนัน', 'หวย', 'แฉ', 'ฟ้องหมิ่น', 'ชู้', 'ตบ', 'ดราม่าดารา', 'หลุด', 'อนาจาร',
+  'murder', 'killed', 'shooting', 'politics', 'election', 'war', 'scandal', 'gambling', 'lawsuit',
+];
+
+async function fetchVerifiedThaiTrends() {
+  const rssFeeds = [
+    'https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=th&gl=TH&ceid=TH:th',
+    'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=th&gl=TH&ceid=TH:th',
+    'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=th&gl=TH&ceid=TH:th',
+    'https://news.google.com/rss/headlines/section/topic/HEALTH?hl=th&gl=TH&ceid=TH:th',
+  ];
+  const titles = [];
+  for (const feedUrl of rssFeeds) {
+    try {
+      const res = await fetch(feedUrl, { headers: { 'User-Agent': 'Mozilla/5.0 Clarity60TrendRadar/1.0' } });
+      if (!res.ok) continue;
+      const xml = await res.text();
+      const matches = [...xml.matchAll(/<item>[\s\S]*?<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/title>/gi)];
+      for (const m of matches.slice(0, 8)) {
+        const raw = String(m[1] || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+        const clean = raw.replace(/\s*-\s*[^-]+$/, '').trim();
+        if (!clean || clean.length < 12) continue;
+        // Layer 1: Hard Blocklist Filter (crime, violence, politics, gossip, defamation, gambling)
+        const lower = clean.toLowerCase();
+        if (TREND_UNSAFE_BLOCKLIST.some((kw) => lower.includes(kw))) continue;
+        titles.push(clean);
+      }
+    } catch (err) {
+      console.warn(`⚠️ Trend RSS warning: ${err.message}`);
+    }
+  }
+  return [...new Set(titles)].slice(0, 20);
+}
+
+async function pickSafeViralTrendTopic(usedRecords) {
+  const candidates = await fetchVerifiedThaiTrends();
+  if (candidates.length === 0) return null;
+  const blockedList = usedRecords.slice(0, 80).map((r) => r.title_th).filter(Boolean);
+
+  const auditPrompt = `You are the Chief Legal, Policy & Editorial Safety Officer for Clarity60 TH (Thailand's educational Shorts channel).
+Today's live Thai news/trend headlines from official Google News RSS:
+${candidates.map((t, i) => `${i + 1}. ${t}`).join('\n')}
+
+Already-used channel titles (DO NOT repeat): ${JSON.stringify(blockedList.slice(0, 50))}
+
+TASK: Pick the SINGLE best, safest, most fascinating viral/timely trend that passes ALL 4 MANDATORY SAFETY GATES:
+1. ZERO Legal/Defamation/PDPA risk: NEVER name or accuse any private individual, celebrity, politician, or company in a negative/unverified way.
+2. ZERO Platform Demonetization risk: NO crime, violence, death, tragedy, politics, gambling, or unverified medical claims.
+3. 100% Fact-Verified: Use Google Search grounding to verify the core phenomenon/facts are real and accurate.
+4. Clarity60 Explainer Angle: Frame it as an educational "Trend Explainer" (explaining the science, psychology, technology, economics, or practical everyday lesson behind this timely trend).
+
+If NONE of the headlines pass all 4 safety gates cleanly, return {"safe_found": false}.
+Otherwise return strict JSON:
+{
+  "safe_found": true,
+  "topic_title": "Catchy, 100% safe Thai Trend Explainer title (<=38 chars)",
+  "verified_facts": "2-3 concise verified factual sentences in Thai (neutral, objective, zero defamation, zero personal names)",
+  "explainer_angle": "The science/psychology/practical lesson viewers will learn",
+  "source_category": "Tech | Science | Economy | Lifestyle"
+}`;
+
+  const auditModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+  for (const model of auditModels) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: auditPrompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.2 },
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+      const rawText = (payload?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('\n');
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return null;
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (!parsed || !parsed.safe_found || !parsed.topic_title) return null;
+      const dup = findDuplicateMatch(parsed.topic_title, parsed.explainer_angle || '', usedRecords);
+      if (dup) return null;
+      console.log(`📡 [Trend Radar 4-Layer PASS via ${model}] "${parsed.topic_title}" (${parsed.source_category || 'Trend'})`);
+      return parsed;
+    } catch (err) {
+      console.warn(`⚠️ Trend Radar (${model}) warning: ${err.message}`);
+    }
+  }
+  return null;
+}
+
 async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir, usedPixabayIds = new Set()) {
   const daySeed = Math.floor(new Date(targetDate + 'T00:00:00Z').getTime() / 86400000);
   const themeKey = V8_THEMES[(daySeed * 3 + slotIndex * 5) % V8_THEMES.length];
@@ -1244,6 +1348,8 @@ async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords
   const openerModule = V8_OPENERS[(daySeed * 2 + slotIndex) % V8_OPENERS.length];
   const layoutArch = V9_LAYOUTS[(daySeed * 2 + slotIndex) % V9_LAYOUTS.length];
   const customTopic = await pullNextCustomTopic('video');
+  const isTrendSlot = !customTopic && slot.slot_code === 'VID_3';
+  const trendTopic = isTrendSlot ? await pickSafeViralTrendTopic(usedRecords) : null;
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const persona = pickVoicePersona(slot.slot_code, activeMode, customTopic?.voice_style);
 

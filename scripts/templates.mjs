@@ -481,3 +481,76 @@ export function renderInfographicHtml({
 export function renderVideoOverlayHtml({ title = '', subtitle = '', badge = 'Clarity60 TH' } = {}) {
   return `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8" /><style>body{width:1080px;height:1920px;margin:0;background:transparent;font-family:'Noto Sans Thai',sans-serif;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:80px 64px;}</style></head><body><div style="font-size:28px;font-weight:800;">${escapeHtml(badge)}</div><div style="font-size:52px;font-weight:900;">${escapeHtml(title)}<div style="font-size:30px;font-weight:600;margin-top:14px;">${escapeHtml(subtitle)}</div></div></body></html>`;
 }
+
+export function renderCinemaOverlayHtml({ title = '', subtitle = '', badge = 'Clarity60 TH' } = {}) {
+  return renderVideoOverlayHtml({ title, subtitle, badge });
+}
+
+/**
+ * Render 9:16 (1080x1920) High-CTR Reels/Shorts Video Cover featuring the user's 2D Cartoon Mascot
+ */
+export function renderVideoCoverHtml({
+  mode = 'dark',
+  title = '',
+  hookLine = '',
+  durationLabel = '1:00',
+  badge = 'Clarity60 TH',
+} = {}) {
+  const isDark = mode === 'dark';
+  const bg = isDark ? '#080D1A' : '#FAF5EC';
+  const textMain = isDark ? '#FFFFFF' : '#111827';
+  const textSub = isDark ? '#CBD5E1' : '#475569';
+  const accent = isDark ? '#F59E0B' : '#EA580C';
+  const accentText = isDark ? '#090D16' : '#FFFFFF';
+  const cardBg = isDark ? 'rgba(15,23,42,0.86)' : '#FFFFFF';
+  const borderCol = isDark ? 'rgba(245,158,11,0.45)' : '#18181B';
+
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1920px;
+    background-color: ${bg};
+    background-image:
+      radial-gradient(circle at 50% 24%, ${isDark ? 'rgba(245,158,11,0.26)' : 'rgba(234,88,12,0.16)'}, transparent 52%),
+      radial-gradient(circle at 80% 78%, ${isDark ? 'rgba(56,189,248,0.18)' : 'rgba(2,132,199,0.10)'}, transparent 48%);
+    color: ${textMain};
+    font-family: 'Noto Sans Thai', 'Noto Sans', 'Loma', sans-serif;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 86px 70px 104px; overflow: hidden;
+  }
+</style>
+</head>
+<body>
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:14px;background:${cardBg};border:2.5px solid ${borderCol};padding:12px 24px;border-radius:999px;">
+      ${getLogoHtml(46)}
+      <span style="font-size:28px;font-weight:900;color:${textMain};">${escapeHtml(badge)}</span>
+    </div>
+    <div style="background:${accent};color:${accentText};padding:12px 26px;border-radius:999px;font-size:26px;font-weight:900;">
+      ▶ ${escapeHtml(durationLabel)}
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;">
+    <div style="width:460px;height:460px;border-radius:50%;background:${isDark ? 'rgba(255,255,255,0.05)' : '#FFF7ED'};border:5px solid ${accent};box-shadow:0 24px 60px rgba(0,0,0,0.35);display:grid;place-items:center;padding:18px;overflow:hidden;">
+      ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;')}
+    </div>
+    ${hookLine ? `<div style="background:${accent};color:${accentText};padding:10px 30px;border-radius:999px;font-size:30px;font-weight:900;letter-spacing:0.3px;">⚡ ${escapeHtml(hookLine)}</div>` : ''}
+    <div style="font-size:74px;font-weight:900;line-height:1.18;color:${textMain};text-shadow:${isDark ? '0 8px 28px rgba(0,0,0,0.55)' : 'none'};max-width:940px;">
+      ${escapeHtml(title)}
+    </div>
+    <div style="font-size:30px;font-weight:700;color:${textSub};">เข้าใจสมอง วิทย์ และชีวิตใน 60 วินาที</div>
+  </div>
+
+  <div style="display:flex;justify-content:center;">
+    <div style="background:${cardBg};border:2.5px solid ${borderCol};border-radius:999px;padding:16px 36px;font-size:24px;font-weight:800;color:${textMain};">
+      FB / YT: Clarity60 TH • IG: @clarity60th • TikTok: @clarity60.th
+    </div>
+  </div>
+</body>
+</html>`;
+}
