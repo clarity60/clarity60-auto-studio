@@ -18,8 +18,16 @@ try {
  * window.renderFrameDataUrl(timeSec) and piped straight into FFmpeg.
  */
 
+let CREATOR_AVATAR_URI = '';
+try {
+  const avatarPath = path.resolve(__meDir, '../web/creator-avatar.png');
+  if (fs.existsSync(avatarPath)) {
+    CREATOR_AVATAR_URI = 'data:image/png;base64,' + fs.readFileSync(avatarPath).toString('base64');
+  }
+} catch {}
+
 export function buildMotionStudioHtml(spec) {
-  const enrichedSpec = { ...spec, logoDataUri: spec.logoDataUri || OFFICIAL_LOGO_URI };
+  const enrichedSpec = { ...spec, logoDataUri: spec.logoDataUri || OFFICIAL_LOGO_URI, creatorAvatarUri: spec.creatorAvatarUri || CREATOR_AVATAR_URI };
   const safeSpecJson = JSON.stringify(enrichedSpec).replace(/<\/script>/gi, '<\\/script>');
 
   return `<!DOCTYPE html>
@@ -51,6 +59,7 @@ export function buildMotionStudioHtml(spec) {
 <body>
 <canvas id="stage" width="1080" height="1920"></canvas>
 <img id="officialLogo" alt="" style="display:none;" />
+<img id="creatorAvatar" alt="" style="display:none;" />
 <script>
 const SPEC = ${safeSpecJson};
 const W = 1080, H = 1920;
@@ -59,6 +68,21 @@ const ctx = canvas.getContext('2d', { alpha: true });
 const LOGO_IMG = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('officialLogo') : null;
 if (LOGO_IMG && SPEC.logoDataUri) {
   LOGO_IMG.src = SPEC.logoDataUri;
+}
+const CREATOR_IMG = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('creatorAvatar') : null;
+if (CREATOR_IMG && SPEC.creatorAvatarUri) {
+  CREATOR_IMG.src = SPEC.creatorAvatarUri;
+}
+const LAYOUT_ARCH = SPEC.layoutArch || 'cinema_fullbleed';
+const SCENE_ART_IMGS = {};
+if (typeof Image !== 'undefined' && Array.isArray(SPEC.scenes)) {
+  SPEC.scenes.forEach((sc, idx) => {
+    if (sc && sc.art_data_uri) {
+      const im = new Image();
+      im.src = sc.art_data_uri;
+      SCENE_ART_IMGS[idx] = im;
+    }
+  });
 }
 
 // ─── v8.0 Zero-Repeat Palettes (8 Curated Studio Themes) ─────────────────────
@@ -413,6 +437,55 @@ function drawSparkle(c, x, y, size, color) {
 
 // ─── Reusable Animated Cartoon Mascot ("Nong Clarity") ───────────────────────
 function drawCartoonMascot(c, cx, cy, scale, localT, mood = 'happy', talking = true) {
+  if (CREATOR_IMG && CREATOR_IMG.complete && CREATOR_IMG.naturalWidth > 0) {
+    const bob = Math.sin(localT * (talking ? 5.2 : 2.6)) * (talking ? 7 : 4);
+    const tilt = Math.sin(localT * 1.9) * 0.026;
+    const breath = 1 + Math.sin(localT * 2.4) * 0.015;
+    c.save();
+    c.translate(cx, cy + bob);
+    c.scale(scale * breath, scale * breath);
+    c.rotate(tilt);
+
+    // Mood-tinted glowing studio halo behind creator
+    const haloCol = mood === 'stressed' ? T.bad : mood === 'eureka' ? T.accent : mood === 'shocked' ? T.accent3 : T.accent2;
+    const haloR = 235 + Math.sin(localT * 2.8) * 14;
+    c.save();
+    c.globalAlpha = isSketch ? 0.16 : 0.28;
+    const hGrad = c.createRadialGradient(0, -10, 30, 0, -10, haloR);
+    hGrad.addColorStop(0, haloCol);
+    hGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = hGrad;
+    c.beginPath(); c.arc(0, -10, haloR, 0, Math.PI * 2); c.fill();
+    c.restore();
+
+    // Draw crisp custom creator illustration (centered bust)
+    const drawSize = 420;
+    c.save();
+    c.shadowColor = isSketch ? 'rgba(15,23,42,0.22)' : 'rgba(0,0,0,0.55)';
+    c.shadowBlur = 28;
+    c.shadowOffsetY = 12;
+    c.drawImage(CREATOR_IMG, -drawSize / 2, -drawSize / 2 - 12, drawSize, drawSize);
+    c.restore();
+
+    // Floating mood accent badge
+    const moodGlyph = mood === 'eureka' ? '💡' : mood === 'shocked' ? '⚡' : mood === 'stressed' ? '🔥' : mood === 'thinking' ? '❓' : '';
+    if (moodGlyph) {
+      const mPop = easeOutBack(clamp(localT / 0.45));
+      c.save();
+      c.translate(155, -155 + Math.sin(localT * 4.2) * 8);
+      c.scale(mPop, mPop);
+      c.beginPath(); c.arc(0, 0, 38, 0, Math.PI * 2);
+      c.fillStyle = T.cardBg; c.fill();
+      c.lineWidth = 4; c.strokeStyle = haloCol; c.stroke();
+      c.font = '700 34px ' + FONT_FAM;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(moodGlyph, 0, 2);
+      c.restore();
+    }
+    c.restore();
+    return;
+  }
+
   c.save();
   const bob = Math.sin(localT * 3.2) * 10;
   const tilt = Math.sin(localT * 1.7) * 0.04;
@@ -690,7 +763,27 @@ function drawCartoonMascot(c, cx, cy, scale, localT, mood = 'happy', talking = t
 // ─── 10 Animated Motion-Graphics Scene Renderers ─────────────────────────────
 // Stage area: x: 70..1010, y: 200..970 (center: 540, 585)
 
-function renderSceneVisual(scene, localT, sceneDur) {
+function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
+  const artImg = SCENE_ART_IMGS[sceneIdx];
+  if (artImg && artImg.complete && artImg.naturalWidth > 0 && !scene.use_broll) {
+    const prog = clamp(localT / Math.max(1, sceneDur));
+    const enter = easeOutBack(clamp(localT / 0.55));
+    const zoom = 1.0 + 0.08 * prog;
+    const cardW = 860, cardH = 620;
+    ctx.save();
+    ctx.translate(W / 2, 585);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -cardW / 2 - 8, -cardH / 2 - 8, cardW + 16, cardH + 16, 40, T.cardBg, T.accent, 4, true);
+    roundRectPath(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 34);
+    ctx.clip();
+    ctx.scale(zoom, zoom);
+    const ratio = Math.max(cardW / artImg.naturalWidth, cardH / artImg.naturalHeight);
+    const dw = artImg.naturalWidth * ratio;
+    const dh = artImg.naturalHeight * ratio;
+    ctx.drawImage(artImg, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+    return;
+  }
   const prog = clamp(localT / Math.max(1, sceneDur));
   const enter = easeOutBack(clamp(localT / 0.55));
   const kind = scene.visual_type || 'character_story';
@@ -1420,10 +1513,249 @@ function renderSceneVisual(scene, localT, sceneDur) {
   drawCartoonMascot(ctx, 885, 815, 0.56 * enter, localT, scene.mood || 'happy', true);
 }
 
-// ─── Always-On Motion HUD: Top Chapter Bar, Kinetic Title, Subtitles, Waveform ──
+// ─── v9.0 Multi-Architecture HUD (5 Completely Different Structural Layouts) ─
 function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
-  // 1. Top Story-Style Chapter Progress Bar
   const totalScenes = SCENES.length || 1;
+  const sceneFrac = clamp(localT / Math.max(0.2, sceneDur));
+  const chunks = scene.subChunks || [];
+  const activeChunk = chunks.find((ch) => sceneFrac >= ch.startFrac && sceneFrac <= ch.endFrac) || chunks[chunks.length - 1];
+  const chunkProg = activeChunk
+    ? clamp((sceneFrac - activeChunk.startFrac) / Math.max(0.01, activeChunk.endFrac - activeChunk.startFrac))
+    : 1;
+  const popScale = 0.94 + 0.06 * easeOutBack(clamp(chunkProg * 5));
+  const hEnter = easeOutBack(clamp(localT / 0.45));
+  const hSlideY = (1 - easeOutCubic(clamp(localT / 0.4))) * 30;
+  const beatLabel = scene.beat_label || ('ตอนที่ ' + (sceneIdx + 1) + '/' + totalScenes);
+  const arch = LAYOUT_ARCH;
+
+  // ── ARCH 1: CINEMA FULLBLEED (Documentary style — NO pills, NO black box, NO waveform) ──
+  if (arch === 'cinema_fullbleed') {
+    // Sleek 6px edge-to-edge top progress bar
+    const overallFrac = (sceneIdx + sceneFrac) / totalScenes;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(0, 0, W, 8);
+    ctx.fillStyle = T.accent;
+    ctx.fillRect(0, 0, W * overallFrac, 8);
+
+    // Subtle minimal top-left watermark (no pill border)
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth > 0) {
+      ctx.drawImage(LOGO_IMG, 52, 42, 44, 44);
+    }
+    ctx.font = '800 26px ' + FONT_FAM;
+    ctx.fillStyle = isSketch && !scene.use_broll ? T.textMain : '#FFFFFF';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('CLARITY60 TH', 108, 65);
+    ctx.restore();
+
+    // Left-aligned bold magazine headline with vertical accent stripe
+    ctx.save();
+    ctx.translate(64, 1135 + hSlideY);
+    ctx.fillStyle = T.accent;
+    roundRectPath(ctx, 0, -48, 10, 148, 5);
+    ctx.fill();
+    ctx.font = '700 24px ' + FONT_FAM;
+    ctx.fillStyle = T.accent;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(beatLabel.toUpperCase(), 28, -32);
+    ctx.font = '900 58px ' + FONT_FAM;
+    const hLines = wrapTextLines(ctx, scene.headline || '', 910).slice(0, 2);
+    hLines.forEach((ln, idx) => {
+      ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 18;
+      ctx.fillStyle = (isSketch && !scene.use_broll) ? T.textMain : '#FFFFFF';
+      ctx.fillText(ln, 28, 24 + idx * 70);
+      ctx.shadowBlur = 0;
+    });
+    ctx.restore();
+
+    // Clean floating cinematic subtitles (NO black pill box!)
+    if (activeChunk && activeChunk.text) {
+      ctx.save();
+      ctx.translate(W / 2, 1445);
+      ctx.scale(popScale, popScale);
+      ctx.font = '900 50px ' + FONT_FAM;
+      const subLines = wrapTextLines(ctx, activeChunk.text, 940).slice(0, 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      subLines.forEach((ln, idx) => {
+        const ly = (idx - (subLines.length - 1) / 2) * 64;
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = 'rgba(4, 8, 20, 0.88)';
+        ctx.lineJoin = 'round';
+        ctx.strokeText(ln, 0, ly);
+        ctx.fillStyle = idx === 0 ? '#FFFFFF' : '#FDE047';
+        ctx.fillText(ln, 0, ly);
+      });
+      ctx.restore();
+    }
+    return;
+  }
+
+  // ── ARCH 2: CREATOR SPLIT (52/48 Split-Screen starring HIS real character!) ──
+  if (arch === 'creator_split') {
+    // Bottom Studio Host Panel (y: 1005..1920)
+    ctx.save();
+    const pGrad = ctx.createLinearGradient(0, 1005, 0, H);
+    pGrad.addColorStop(0, T.bgMid);
+    pGrad.addColorStop(1, T.bgBot);
+    ctx.fillStyle = pGrad;
+    roundRectPath(ctx, 0, 1005, W, H - 1005, 44);
+    ctx.fill();
+    ctx.strokeStyle = T.accent;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(44, 1007); ctx.lineTo(W - 44, 1007); ctx.stroke();
+    ctx.restore();
+
+    // Creator Host Character standing proudly on left side of lower panel
+    drawCartoonMascot(ctx, 215, 1345, 0.86, localT, scene.mood || 'happy', true);
+
+    // Right side: Beat tag + Headline + Speech Subtitle
+    ctx.save();
+    ctx.translate(415, 1090 + hSlideY * 0.5);
+    ctx.font = '800 24px ' + FONT_FAM;
+    ctx.fillStyle = T.accent;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('● ' + beatLabel, 0, 0);
+
+    ctx.font = '900 46px ' + FONT_FAM;
+    ctx.fillStyle = T.textMain;
+    const hLines = wrapTextLines(ctx, scene.headline || '', 600).slice(0, 2);
+    hLines.forEach((ln, idx) => {
+      ctx.fillText(ln, 0, 56 + idx * 58);
+    });
+    ctx.restore();
+
+    if (activeChunk && activeChunk.text) {
+      ctx.save();
+      ctx.translate(415, 1330);
+      ctx.scale(popScale, popScale);
+      ctx.font = '800 40px ' + FONT_FAM;
+      const subLines = wrapTextLines(ctx, activeChunk.text, 580).slice(0, 3);
+      const boxH = Math.max(120, subLines.length * 52 + 46);
+      drawCard(ctx, 0, 0, 610, boxH, 26, T.cardBg, T.accent2, 3, true);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      subLines.forEach((ln, idx) => {
+        ctx.fillStyle = idx === 0 ? T.textMain : T.accent;
+        ctx.fillText(ln, 28, 36 + idx * 50);
+      });
+      ctx.restore();
+    }
+
+    // Minimal top progress bar
+    const overallFrac = (sceneIdx + sceneFrac) / totalScenes;
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(0, 0, W, 8);
+    ctx.fillStyle = T.accent;
+    ctx.fillRect(0, 0, W * overallFrac, 8);
+    return;
+  }
+
+  // ── ARCH 3: MAGAZINE EDITORIAL (Asymmetric Print Style — Headline at TOP, big chapter number!) ──
+  if (arch === 'magazine_editorial') {
+    const chNum = String(sceneIdx + 1).padStart(2, '0');
+    // Giant faded editorial chapter numeral top-left
+    ctx.save();
+    ctx.font = '900 175px Georgia, serif';
+    ctx.fillStyle = T.accent;
+    ctx.globalAlpha = 0.22;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(chNum, 48, 42);
+    ctx.restore();
+
+    // Editorial top headline (moved to TOP instead of bottom!)
+    ctx.save();
+    ctx.translate(64, 150 + hSlideY * 0.5);
+    ctx.font = '800 24px ' + FONT_FAM;
+    ctx.fillStyle = T.accent;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('CLARITY60 EDITORIAL  •  ' + beatLabel, 0, -28);
+    ctx.font = '900 56px ' + FONT_FAM;
+    ctx.fillStyle = (isSketch && !scene.use_broll) ? T.textMain : '#FFFFFF';
+    const hLines = wrapTextLines(ctx, scene.headline || '', 940).slice(0, 2);
+    hLines.forEach((ln, idx) => {
+      ctx.fillText(ln, 0, 30 + idx * 68);
+    });
+    // Crisp horizontal divider rule
+    ctx.fillStyle = T.accent;
+    ctx.fillRect(0, 30 + hLines.length * 68 - 10, 180, 6);
+    ctx.restore();
+
+    // Minimalist left-striped editorial subtitle bar at bottom (NO black pill, NO waveform!)
+    if (activeChunk && activeChunk.text) {
+      ctx.save();
+      ctx.translate(64, 1390);
+      ctx.scale(popScale, popScale);
+      ctx.font = '800 44px ' + FONT_FAM;
+      const subLines = wrapTextLines(ctx, activeChunk.text, 880).slice(0, 2);
+      const boxH = subLines.length === 1 ? 104 : 162;
+      drawCard(ctx, 0, 0, 952, boxH, 16, T.cardBg, T.cardBorder, 2, true);
+      ctx.fillStyle = T.accent;
+      ctx.fillRect(0, 0, 12, boxH);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      subLines.forEach((ln, idx) => {
+        ctx.fillStyle = T.textMain;
+        ctx.fillText(ln, 38, (boxH / 2) + (idx - (subLines.length - 1) / 2) * 56);
+      });
+      ctx.restore();
+    }
+    return;
+  }
+
+  // ── ARCH 4: SOCIAL REEL POP (Viral TikTok/Reels — Creator PiP Bubble + Highlighter Subtitles!) ──
+  if (arch === 'social_reel_pop') {
+    // Circular Creator PiP Avatar Badge top-left with pulsing ring
+    ctx.save();
+    ctx.translate(118, 126);
+    const ringPulse = 64 + Math.sin(globalT * 6) * 5;
+    ctx.beginPath(); ctx.arc(0, 0, ringPulse, 0, Math.PI * 2);
+    ctx.strokeStyle = T.accent; ctx.lineWidth = 5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.fillStyle = T.cardBg; ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, 54, 0, Math.PI * 2); ctx.clip();
+    if (CREATOR_IMG && CREATOR_IMG.complete && CREATOR_IMG.naturalWidth > 0) {
+      ctx.drawImage(CREATOR_IMG, -56, -54, 112, 112);
+    } else if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth > 0) {
+      ctx.drawImage(LOGO_IMG, -54, -54, 108, 108);
+    }
+    ctx.restore();
+    ctx.restore();
+
+    // Floating topic pill beside Creator PiP
+    ctx.save();
+    ctx.font = '800 28px ' + FONT_FAM;
+    const hShort = String(scene.headline || beatLabel).slice(0, 26);
+    const pillW = Math.min(760, ctx.measureText(hShort).width + 54);
+    drawCard(ctx, 194, 94, pillW, 64, 32, 'rgba(10, 15, 30, 0.78)', T.accent, 3, true);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(hShort, 220, 127);
+    ctx.restore();
+
+    // Viral Highlighter-Marker Karaoke Subtitles (tilted marker strips!)
+    if (activeChunk && activeChunk.text) {
+      ctx.save();
+      ctx.translate(W / 2, 1390);
+      ctx.rotate(-0.018);
+      ctx.scale(popScale, popScale);
+      ctx.font = '900 50px ' + FONT_FAM;
+      const subLines = wrapTextLines(ctx, activeChunk.text, 880).slice(0, 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      subLines.forEach((ln, idx) => {
+        const lw = ctx.measureText(ln).width + 48;
+        const ly = (idx - (subLines.length - 1) / 2) * 76;
+        roundRectPath(ctx, -lw / 2, ly - 34, lw, 68, 16);
+        ctx.fillStyle = idx === 0 ? T.accent : '#FFFFFF';
+        ctx.fill();
+        ctx.fillStyle = idx === 0 ? '#FFFFFF' : '#0F172A';
+        ctx.fillText(ln, 0, ly + 2);
+      });
+      ctx.restore();
+    }
+    return;
+  }
+
+  // ── ARCH 5: INFOGRAPHIC PRO (Refined Data Dashboard — only 1 of 5 layouts with waveform) ──
   const padX = 56, gap = 12;
   const segW = (W - padX * 2 - gap * (totalScenes - 1)) / totalScenes;
   for (let i = 0; i < totalScenes; i++) {
@@ -1431,10 +1763,7 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
     roundRectPath(ctx, sx, 46, segW, 10, 5);
     ctx.fillStyle = isSketch ? 'rgba(30,41,59,0.16)' : 'rgba(255,255,255,0.22)';
     ctx.fill();
-
-    let fillFrac = 0;
-    if (i < sceneIdx) fillFrac = 1;
-    else if (i === sceneIdx) fillFrac = clamp(localT / Math.max(0.2, sceneDur));
+    let fillFrac = i < sceneIdx ? 1 : (i === sceneIdx ? sceneFrac : 0);
     if (fillFrac > 0) {
       roundRectPath(ctx, sx, 46, Math.max(8, segW * fillFrac), 10, 5);
       ctx.fillStyle = T.accent;
@@ -1442,23 +1771,15 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
     }
   }
 
-  // 2. Brand Pill + Beat Tag (y: 86)
   drawCard(ctx, 56, 82, 270, 56, 28, T.cardBg, T.cardBorder, 2, false);
-  // Official Clarity60 circular prism logo
   if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth > 0) {
     ctx.drawImage(LOGO_IMG, 68, 88, 44, 44);
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(92, 97); ctx.lineTo(106, 122); ctx.lineTo(78, 122); ctx.closePath();
-    ctx.fillStyle = T.accent; ctx.fill();
   }
   ctx.font = '800 26px ' + FONT_FAM;
   ctx.fillStyle = T.textMain;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText('Clarity60 TH', 120, 111);
 
-  // Beat Badge on right
-  const beatLabel = scene.beat_label || ('ตอนที่ ' + (sceneIdx + 1) + '/' + totalScenes);
   ctx.font = '800 24px ' + FONT_FAM;
   const bW = Math.min(340, ctx.measureText(beatLabel).width + 52);
   drawCard(ctx, W - 56 - bW, 82, bW, 56, 28, T.accent, null, 0, false);
@@ -1466,49 +1787,31 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
   ctx.textAlign = 'center';
   ctx.fillText(beatLabel, W - 56 - bW / 2, 111);
 
-  // 3. Lower-Middle Kinetic Headline (y: 1025..1210)
-  const hEnter = easeOutBack(clamp(localT / 0.45));
-  const hSlideY = (1 - easeOutCubic(clamp(localT / 0.4))) * 32;
   ctx.save();
   ctx.translate(W / 2, 1085 + hSlideY);
   ctx.scale(0.92 + 0.08 * hEnter, 0.92 + 0.08 * hEnter);
-
   ctx.font = '900 58px ' + FONT_FAM;
   const hLines = wrapTextLines(ctx, scene.headline || '', 930).slice(0, 2);
   hLines.forEach((ln, idx) => {
     const ly = idx * 72;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (!isSketch) {
-      ctx.shadowColor = 'rgba(0,0,0,0.65)';
-      ctx.shadowBlur = 16;
-    }
+    if (!isSketch) { ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 16; }
     ctx.fillStyle = idx === 0 ? T.textMain : T.accent;
     ctx.fillText(ln, 0, ly);
     ctx.shadowBlur = 0;
   });
   ctx.restore();
 
-  // 4. Bottom Kinetic Word-Synced Subtitles (y: 1290..1530 — safely above TikTok/Reels UI!)
-  const sceneFrac = clamp(localT / Math.max(0.2, sceneDur));
-  const chunks = scene.subChunks || [];
-  const activeChunk = chunks.find((ch) => sceneFrac >= ch.startFrac && sceneFrac <= ch.endFrac) || chunks[chunks.length - 1];
-
   if (activeChunk && activeChunk.text) {
-    const chunkProg = clamp((sceneFrac - activeChunk.startFrac) / Math.max(0.01, activeChunk.endFrac - activeChunk.startFrac));
-    const popScale = 0.94 + 0.06 * easeOutBack(clamp(chunkProg * 5));
-
     ctx.save();
     ctx.translate(W / 2, 1410);
     ctx.scale(popScale, popScale);
-
     ctx.font = '800 46px ' + FONT_FAM;
     const subLines = wrapTextLines(ctx, activeChunk.text, 900).slice(0, 2);
     const boxH = subLines.length === 1 ? 104 : 164;
     const maxLineW = Math.max(...subLines.map((l) => ctx.measureText(l).width), 280);
     const boxW = Math.min(970, maxLineW + 76);
-
     drawCard(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 28, T.subBg, T.accent, 3, true);
-
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     subLines.forEach((ln, idx) => {
       const ly = (idx - (subLines.length - 1) / 2) * 58;
@@ -1518,23 +1821,18 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
     ctx.restore();
   }
 
-  // 5. Live Animated Audio Waveform Bar (y: 1580)
-  const bars = 24;
-  const barGap = 14;
-  const totalWaveW = bars * 8 + (bars - 1) * barGap;
-  const startX = (W - totalWaveW) / 2;
+  const bars = 24, barGap = 14;
+  const startX = (W - (bars * 8 + (bars - 1) * barGap)) / 2;
   for (let i = 0; i < bars; i++) {
     const distCenter = 1 - Math.abs(i - bars / 2) / (bars / 2);
     const amp = 10 + (Math.abs(Math.sin(globalT * 9.5 + i * 0.7)) * 34 + Math.abs(Math.cos(globalT * 5.3 - i * 0.4)) * 16) * (0.4 + 0.6 * distCenter);
-    const bx = startX + i * (8 + barGap);
-    roundRectPath(ctx, bx, 1590 - amp / 2, 8, amp, 4);
+    roundRectPath(ctx, startX + i * (8 + barGap), 1590 - amp / 2, 8, amp, 4);
     ctx.fillStyle = i % 2 === 0 ? T.accent : T.accent2;
     ctx.globalAlpha = 0.85;
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
-
 
 // ─── v5.0 Signature Brand Intro (2.0s) & Signature Outro (3.5s) ──────────────
 const INTRO_DUR = Number(SPEC.introDur ?? 2.0);
@@ -1706,7 +2004,7 @@ function drawSignatureOutro(localT) {
   const channels = [
     { kind: 'fb', plat: 'Facebook', name: 'Clarity60 TH', col: '#1877F2' },
     { kind: 'ig', plat: 'Instagram', name: '@clarity60th', col: '#DD2A7B' },
-    { kind: 'tt', plat: 'TikTok', name: '@clarity60th', col: '#25F4EE' },
+    { kind: 'tt', plat: 'TikTok', name: '@clarity60.th', col: '#25F4EE' },
     { kind: 'yt', plat: 'YouTube', name: 'Clarity60 TH', col: '#FF0000' },
   ];
 
@@ -1838,10 +2136,11 @@ window.renderFrame = function(globalT, overlayOnly = false) {
 
       ctx.save();
       ctx.globalAlpha = fadeOut;
-      ctx.translate(W / 2 + camPanX, 580 + enterSlide);
+      const baseCy = LAYOUT_ARCH === 'magazine_editorial' ? 800 : (LAYOUT_ARCH === 'creator_split' ? 500 : 580);
+      ctx.translate(W / 2 + camPanX, baseCy + enterSlide);
       ctx.scale(camScale, camScale);
       ctx.translate(-W / 2, -580);
-      renderSceneVisual(scene, localT, dur);
+      renderSceneVisual(scene, localT, dur, activeIdx);
       ctx.restore();
       drawCinematicVignette();
     }

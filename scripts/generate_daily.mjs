@@ -43,6 +43,7 @@ const V8_THEMES = [
 ];
 const V8_STYLES = ['hybrid_studio', 'cinematic_broll', 'editorial_motion'];
 const V8_OPENERS = ['eureka_reveal', 'vs_split', 'stat_radar', 'chat_bubble', 'character_story'];
+const V9_LAYOUTS = ['cinema_fullbleed', 'creator_split', 'magazine_editorial', 'social_reel_pop', 'infographic_pro'];
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const FORCE_PHASE = process.env.FORCE_PHASE || 'auto';
@@ -1180,6 +1181,7 @@ async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords
         ? 'cinematic_broll'
         : V8_STYLES[(daySeed + slotIndex) % V8_STYLES.length]);
   const openerModule = V8_OPENERS[(daySeed * 2 + slotIndex) % V8_OPENERS.length];
+  const layoutArch = V9_LAYOUTS[(daySeed * 2 + slotIndex) % V9_LAYOUTS.length];
   const customTopic = await pullNextCustomTopic('video');
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const persona = pickVoicePersona(slot.slot_code, activeMode, customTopic?.voice_style);
@@ -1278,7 +1280,24 @@ Return strict JSON:
   const { mp3Path } = await generateStudioVoice(fullScriptTh, 'th', persona, workDir, prefix);
   const audioDuration = await getAudioDuration(mp3Path);
 
-  // 2. Render True 24fps v5.0 Signature Video (Intro + 9 Animated Scenes + SFX + Outro)
+  // 1.5 Generate up to 2 bespoke AI editorial illustrations for key scenes (100% unique per topic!)
+  let aiArtCount = 0;
+  for (let si = 0; si < rawScenes.length && aiArtCount < 2; si++) {
+    const sc = rawScenes[si];
+    const skipForBroll = visualStyle === 'cinematic_broll' || (visualStyle === 'hybrid_studio' && si % 2 === 0);
+    if (skipForBroll) continue;
+    if (['animated_chart', 'vs_split', 'action_stairs', 'timeline_flow', 'stat_radar'].includes(sc.visual_type)) continue;
+    const artPrompt = `${sc.broll_query || data.title_en || data.title_th}, modern editorial illustration style matching ${themeKey}, clean minimalist composition, vivid lighting`;
+    const artPath = path.join(workDir, `${prefix}_art_${si}.png`);
+    const art = await generateGeminiVisual(artPrompt, '4:3', artPath);
+    if (art && art.path) {
+      const b64 = (await fs.readFile(art.path)).toString('base64');
+      sc.art_data_uri = `data:${art.mime};base64,${b64}`;
+      aiArtCount++;
+    }
+  }
+
+  // 2. Render True 24fps v9.0 Signature Creator Video (5 Unique Layouts + Custom Avatar + Pixabay HD + AI Art)
   const outMp4 = path.join(workDir, `${prefix}.mp4`);
   const { totalDuration, sizeMb, hasBrollTrack } = await renderMotionStudioVideo({
     browser,
@@ -1286,6 +1305,7 @@ Return strict JSON:
       mode: (themeKey === 'editorial_sketch' || themeKey === 'minimal_white') ? 'sketch' : 'dark',
       theme: themeKey,
       visualStyle,
+      layoutArch,
       title: data.title_th,
       scenes: rawScenes,
     },
@@ -1325,7 +1345,7 @@ Return strict JSON:
     slot_code: slot.slot_code,
     item_type: 'video',
     visual_mode: activeMode,
-    layout_style: themeKey,
+    layout_style: `${layoutArch}:${themeKey}`,
     topic_source: customTopic ? 'custom_queue' : 'auto',
     voice_persona: persona.label,
     visual_source: hasBrollTrack ? `v8_${visualStyle}_hd` : `v8_${visualStyle}`,
