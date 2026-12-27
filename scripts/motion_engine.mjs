@@ -763,25 +763,111 @@ function drawCartoonMascot(c, cx, cy, scale, localT, mood = 'happy', talking = t
 // ─── 10 Animated Motion-Graphics Scene Renderers ─────────────────────────────
 // Stage area: x: 70..1010, y: 200..970 (center: 540, 585)
 
-function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
-  const artImg = SCENE_ART_IMGS[sceneIdx];
-  if (artImg && artImg.complete && artImg.naturalWidth > 0 && !scene.use_broll) {
-    const prog = clamp(localT / Math.max(1, sceneDur));
-    const enter = easeOutBack(clamp(localT / 0.55));
-    const zoom = 1.0 + 0.08 * prog;
-    const cardW = 860, cardH = 620;
-    ctx.save();
-    ctx.translate(W / 2, 585);
-    ctx.scale(enter, enter);
-    drawCard(ctx, -cardW / 2 - 8, -cardH / 2 - 8, cardW + 16, cardH + 16, 40, T.cardBg, T.accent, 4, true);
-    roundRectPath(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 34);
+function renderFullBleedSceneArt(artImg, localT, sceneDur, sceneIdx = 0) {
+  const prog = clamp(localT / Math.max(1, sceneDur));
+  const fade = clamp(localT / 0.32);
+  const mode = sceneIdx % 4;
+  // 4 alternating cinematic Ken Burns camera moves
+  let zoom = 1.05 + 0.09 * prog;
+  let panX = 0, panY = 0;
+  if (mode === 1) { zoom = 1.14 - 0.08 * prog; }
+  else if (mode === 2) { zoom = 1.10; panX = (prog - 0.5) * 44; }
+  else if (mode === 3) { zoom = 1.10; panX = (0.5 - prog) * 44; panY = (prog - 0.5) * 20; }
+
+  ctx.save();
+  ctx.globalAlpha = fade;
+
+  if (LAYOUT_ARCH === 'creator_split') {
+    // Full-bleed top 56% stage (0..1075px)
+    const stageH = 1075;
+    ctx.beginPath();
+    ctx.rect(0, 0, W, stageH);
     ctx.clip();
+    ctx.translate(W / 2 + panX, stageH / 2 + panY);
     ctx.scale(zoom, zoom);
-    const ratio = Math.max(cardW / artImg.naturalWidth, cardH / artImg.naturalHeight);
+    const ratio = Math.max(W / artImg.naturalWidth, stageH / artImg.naturalHeight);
     const dw = artImg.naturalWidth * ratio;
     const dh = artImg.naturalHeight * ratio;
     ctx.drawImage(artImg, -dw / 2, -dh / 2, dw, dh);
     ctx.restore();
+    return;
+  }
+
+  if (LAYOUT_ARCH === 'magazine_editorial') {
+    // Large editorial hero plate (y: 410..1245)
+    const bx = 52, by = 410, bw = W - 104, bh = 835;
+    roundRectPath(ctx, bx, by, bw, bh, 32);
+    ctx.clip();
+    ctx.translate(bx + bw / 2 + panX * 0.6, by + bh / 2 + panY * 0.6);
+    ctx.scale(zoom, zoom);
+    const ratio = Math.max(bw / artImg.naturalWidth, bh / artImg.naturalHeight);
+    const dw = artImg.naturalWidth * ratio;
+    const dh = artImg.naturalHeight * ratio;
+    ctx.drawImage(artImg, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+    return;
+  }
+
+  // cinema_fullbleed / social_reel_pop / infographic_pro: Edge-to-edge full-screen Anime/3D cinema!
+  ctx.translate(W / 2 + panX, H / 2 + panY);
+  ctx.scale(zoom, zoom);
+  const ratio = Math.max(W / artImg.naturalWidth, H / artImg.naturalHeight);
+  const dw = artImg.naturalWidth * ratio;
+  const dh = artImg.naturalHeight * ratio;
+  ctx.drawImage(artImg, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+
+  // Cinematic bottom gradient scrim so headlines, presenter, and subtitles pop cleanly
+  const scrim = ctx.createLinearGradient(0, H * 0.42, 0, H);
+  scrim.addColorStop(0, 'rgba(6, 10, 22, 0.02)');
+  scrim.addColorStop(0.50, 'rgba(6, 10, 22, 0.46)');
+  scrim.addColorStop(1, 'rgba(6, 10, 22, 0.88)');
+  ctx.fillStyle = scrim;
+  ctx.fillRect(0, H * 0.42, W, H * 0.58);
+}
+
+function drawCreatorHostOverlay(scene, sceneIdx, localT, sceneDur) {
+  // Active cartoon creator presenter overlay for layouts that don't already have a dedicated stage
+  if (!CREATOR_IMG || !CREATOR_IMG.complete || CREATOR_IMG.naturalWidth <= 0) return;
+  if (LAYOUT_ARCH === 'creator_split' || LAYOUT_ARCH === 'social_reel_pop') return;
+
+  const enter = easeOutBack(clamp((localT - 0.08) / 0.50));
+  const isHook = sceneIdx === 0;
+  const sideRight = (sceneIdx % 2 === 0);
+  const hostX = sideRight ? (W - 185) : 185;
+  const hostY = LAYOUT_ARCH === 'magazine_editorial' ? 1165 : 1095;
+  const hostScale = (isHook ? 0.72 : 0.64) * enter;
+  const bob = Math.sin(localT * 5.2) * 6;
+  const tilt = Math.sin(localT * 2.1) * 0.03 * (sideRight ? -1 : 1);
+
+  ctx.save();
+  ctx.translate(hostX, hostY + bob);
+  ctx.scale(hostScale, hostScale);
+  ctx.rotate(tilt);
+
+  // Subtle glowing presenter halo behind cartoon host
+  const haloCol = scene.mood === 'stressed' ? T.bad : scene.mood === 'eureka' ? T.accent : T.accent2;
+  const hGrad = ctx.createRadialGradient(0, 0, 20, 0, 0, 220);
+  hGrad.addColorStop(0, haloCol);
+  hGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.globalAlpha = 0.34;
+  ctx.fillStyle = hGrad;
+  ctx.beginPath(); ctx.arc(0, 0, 220, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Crisp cartoon host cutout with soft studio shadow
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 10;
+  ctx.drawImage(CREATOR_IMG, -205, -205, 410, 410);
+  ctx.restore();
+}
+
+function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
+  const artImg = SCENE_ART_IMGS[sceneIdx];
+  if (artImg && artImg.complete && artImg.naturalWidth > 0 && !scene.use_broll) {
+    // Handled at full-canvas coordinates in renderFrame
     return;
   }
   const prog = clamp(localT / Math.max(1, sceneDur));
@@ -1544,7 +1630,7 @@ function drawMotionHud(scene, sceneIdx, localT, sceneDur, globalT) {
       ctx.drawImage(LOGO_IMG, 52, 42, 44, 44);
     }
     ctx.font = '800 26px ' + FONT_FAM;
-    ctx.fillStyle = isSketch && !scene.use_broll ? T.textMain : '#FFFFFF';
+    ctx.fillStyle = (isSketch && !scene.use_broll && !SCENE_ART_IMGS[sceneIdx]) ? T.textMain : '#FFFFFF';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText('CLARITY60 TH', 108, 65);
     ctx.restore();
@@ -2134,18 +2220,27 @@ window.renderFrame = function(globalT, overlayOnly = false) {
       const camScale = 1.0 + 0.035 * sProg;
       const camPanX = (activeIdx % 2 === 0 ? 1 : -1) * (sProg - 0.5) * 24;
 
-      ctx.save();
-      ctx.globalAlpha = fadeOut;
-      const baseCy = LAYOUT_ARCH === 'magazine_editorial' ? 800 : (LAYOUT_ARCH === 'creator_split' ? 500 : 580);
-      ctx.translate(W / 2 + camPanX, baseCy + enterSlide);
-      ctx.scale(camScale, camScale);
-      ctx.translate(-W / 2, -580);
-      renderSceneVisual(scene, localT, dur, activeIdx);
-      ctx.restore();
+      const artImg = SCENE_ART_IMGS[activeIdx];
+      if (artImg && artImg.complete && artImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        renderFullBleedSceneArt(artImg, localT, dur, activeIdx);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        const baseCy = LAYOUT_ARCH === 'magazine_editorial' ? 800 : (LAYOUT_ARCH === 'creator_split' ? 500 : 580);
+        ctx.translate(W / 2 + camPanX, baseCy + enterSlide);
+        ctx.scale(camScale, camScale);
+        ctx.translate(-W / 2, -580);
+        renderSceneVisual(scene, localT, dur, activeIdx);
+        ctx.restore();
+      }
       drawCinematicVignette();
     }
   }
 
+  drawCreatorHostOverlay(scene, activeIdx, localT, dur);
   drawMotionHud(scene, activeIdx, localT, dur, globalT);
 };
 

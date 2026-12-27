@@ -44,6 +44,38 @@ const V8_THEMES = [
 const V8_STYLES = ['hybrid_studio', 'cinematic_broll', 'editorial_motion'];
 const V8_OPENERS = ['eureka_reveal', 'vs_split', 'stat_radar', 'chat_bubble', 'character_story'];
 const V9_LAYOUTS = ['cinema_fullbleed', 'creator_split', 'magazine_editorial', 'social_reel_pop', 'infographic_pro'];
+const V10_ART_STYLES = [
+  {
+    id: 'anime_cinema',
+    label: 'Anime Cinema',
+    prompt: 'Japanese theatrical anime film still in the style of Makoto Shinkai and modern vibrant anime, expressive storytelling scene, luminous dramatic sky and volumetric lighting, crisp anime cel-shading, rich depth',
+  },
+  {
+    id: 'pixar_3d',
+    label: '3D Pixar Animation',
+    prompt: 'Pixar and Disney style 3D animated movie frame, charming stylized 3D characters and expressive visual metaphors, soft subsurface scattering, warm cinematic rim lighting, shallow depth of field, Octane render',
+  },
+  {
+    id: 'clay_3d',
+    label: '3D Claymation Diorama',
+    prompt: 'Handcrafted 3D claymation and isometric miniature diorama scene, tactile matte clay textures, playful visual storytelling objects, warm softbox studio lighting, tilt-shift depth of field',
+  },
+  {
+    id: 'cyber_3d',
+    label: 'Futuristic 3D Blender',
+    prompt: 'Ultra-clean futuristic 3D Blender and Cinema 4D render, glowing translucent glass sculptures, sleek neon volumetric light beams, modern sci-fi visual metaphor, dramatic studio lighting',
+  },
+  {
+    id: 'ghibli_watercolor',
+    label: 'Ghibli Storybook Anime',
+    prompt: 'Studio Ghibli inspired hand-painted anime watercolor illustration, cozy golden-hour sunlight, lush painterly atmosphere, emotional storytelling artwork, rich color harmony',
+  },
+  {
+    id: 'editorial_3d_sculpt',
+    label: '3D Editorial Sculpture',
+    prompt: 'High-craft 3D editorial motion-graphics still, floating sculptural 3D conceptual metaphors, smooth matte ceramic and metallic shaders, soft architectural shadows, Apple Keynote visual polish',
+  },
+];
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const FORCE_PHASE = process.env.FORCE_PHASE || 'auto';
@@ -295,8 +327,8 @@ async function fetchPixabayVideo(query, outMp4, usedIds = new Set()) {
  * Generate Bespoke AI Cinema Artwork via Gemini Image Models (works with existing GEMINI_API_KEY!)
  */
 async function generateGeminiVisual(imagePrompt, aspectRatio, outPath) {
-  const imgModels = ['gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image'];
-  const fullPrompt = `${imagePrompt}. Ultra-high-craft cinematic editorial visual, atmospheric studio lighting, rich depth of field, clean composition, strictly text-free, no words, no letters, no watermarks, no logos.`;
+  const imgModels = ['gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+  const fullPrompt = `${imagePrompt}. Vertical 9:16 cinematic composition, visually captivating focal subject in the upper-center area, clean breathing room near the bottom for subtitles, strictly text-free, no words, no letters, no numbers, no watermarks, no UI overlays.`;
 
   for (const model of imgModels) {
     try {
@@ -319,12 +351,40 @@ async function generateGeminiVisual(imagePrompt, aspectRatio, outPath) {
       if (!imgPart) throw new Error('No image data');
       const buf = Buffer.from(imgPart.inlineData.data, 'base64');
       await fs.writeFile(outPath, buf);
-      return { path: outPath, mime: imgPart.inlineData.mimeType || 'image/png' };
+      return { path: outPath, mime: imgPart.inlineData.mimeType || 'image/png', source: model };
     } catch (err) {
       console.warn(`⚠️ Gemini Image (${model}) warning: ${err.message}`);
     }
   }
   return null;
+}
+
+async function fetchPixabayFallbackPhoto(query, outPath, usedIds) {
+  if (!PIXABAY_API_KEY) return null;
+  try {
+    const q = encodeURIComponent(String(query || 'abstract mind light').slice(0, 80));
+    const url = `https://pixabay.com/api/?key=${encodeURIComponent(PIXABAY_API_KEY)}&q=${q}&image_type=illustration&orientation=vertical&safesearch=true&per_page=10`;
+    let res = await fetch(url);
+    let data = res.ok ? await res.json() : null;
+    let hits = (data && Array.isArray(data.hits)) ? data.hits : [];
+    if (hits.length === 0) {
+      const url2 = `https://pixabay.com/api/?key=${encodeURIComponent(PIXABAY_API_KEY)}&q=${q}&image_type=photo&orientation=vertical&safesearch=true&per_page=10`;
+      res = await fetch(url2);
+      data = res.ok ? await res.json() : null;
+      hits = (data && Array.isArray(data.hits)) ? data.hits : [];
+    }
+    const pick = hits.find((h) => !usedIds.has(`photo_${h.id}`)) || hits[0];
+    if (!pick || !pick.largeImageURL) return null;
+    usedIds.add(`photo_${pick.id}`);
+    const imgRes = await fetch(pick.largeImageURL);
+    if (!imgRes.ok) return null;
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    await fs.writeFile(outPath, buf);
+    return { path: outPath, mime: 'image/jpeg', source: 'pixabay_photo' };
+  } catch (err) {
+    console.warn(`⚠️ Pixabay photo fallback warning: ${err.message}`);
+    return null;
+  }
 }
 
 async function getAudioDuration(mp3Path) {
@@ -1280,22 +1340,32 @@ Return strict JSON:
   const { mp3Path } = await generateStudioVoice(fullScriptTh, 'th', persona, workDir, prefix);
   const audioDuration = await getAudioDuration(mp3Path);
 
-  // 1.5 Generate up to 2 bespoke AI editorial illustrations for key scenes (100% unique per topic!)
+  // 1.5 v10.0 Full Anime / 3D Animation / Cinematic Scene Artwork Engine (NO repetitive vector boxes!)
+  const clipArtStyle = V10_ART_STYLES[(daySeed * 3 + slotIndex) % V10_ART_STYLES.length];
+  const altArtStyle = V10_ART_STYLES[(daySeed * 3 + slotIndex + 2) % V10_ART_STYLES.length];
   let aiArtCount = 0;
-  for (let si = 0; si < rawScenes.length && aiArtCount < 2; si++) {
+  for (let si = 0; si < rawScenes.length; si++) {
     const sc = rawScenes[si];
-    const skipForBroll = visualStyle === 'cinematic_broll' || (visualStyle === 'hybrid_studio' && si % 2 === 0);
+    const skipForBroll = (visualStyle === 'cinematic_broll' && si % 2 === 1) || (visualStyle === 'hybrid_studio' && si % 3 === 1);
     if (skipForBroll) continue;
-    if (['animated_chart', 'vs_split', 'action_stairs', 'timeline_flow', 'stat_radar'].includes(sc.visual_type)) continue;
-    const artPrompt = `${sc.broll_query || data.title_en || data.title_th}, modern editorial illustration style matching ${themeKey}, clean minimalist composition, vivid lighting`;
+    const activeStyle = (si % 4 === 3) ? altArtStyle : clipArtStyle;
+    const sceneConcept = sc.broll_query || sc.headline || data.title_en || data.title_th;
+    const moodCue = sc.mood === 'stressed' ? 'tense dramatic contrast' : sc.mood === 'eureka' ? 'radiant golden breakthrough light' : sc.mood === 'shocked' ? 'electric dynamic energy' : 'warm engaging atmosphere';
+    const artPrompt = `Visual storytelling scene depicting: ${sceneConcept}. Art direction: ${activeStyle.prompt}. Mood: ${moodCue}.`;
     const artPath = path.join(workDir, `${prefix}_art_${si}.png`);
-    const art = await generateGeminiVisual(artPrompt, '4:3', artPath);
+    let art = await generateGeminiVisual(artPrompt, '9:16', artPath);
+    if (!art) {
+      art = await fetchPixabayFallbackPhoto(sc.broll_query || data.title_en || 'brain light', artPath, usedPixabayIds);
+    }
     if (art && art.path) {
       const b64 = (await fs.readFile(art.path)).toString('base64');
       sc.art_data_uri = `data:${art.mime};base64,${b64}`;
+      sc.art_style_id = activeStyle.id;
       aiArtCount++;
     }
+    await new Promise((r) => setTimeout(r, 450));
   }
+  console.log(`🎨 v10.0 Visual Engine: style=${clipArtStyle.id} | layout=${layoutArch} | custom scenes=${aiArtCount}/${rawScenes.length}`);
 
   // 2. Render True 24fps v9.0 Signature Creator Video (5 Unique Layouts + Custom Avatar + Pixabay HD + AI Art)
   const outMp4 = path.join(workDir, `${prefix}.mp4`);
@@ -1306,6 +1376,7 @@ Return strict JSON:
       theme: themeKey,
       visualStyle,
       layoutArch,
+      artStyle: clipArtStyle.id,
       title: data.title_th,
       scenes: rawScenes,
     },
@@ -1345,7 +1416,7 @@ Return strict JSON:
     slot_code: slot.slot_code,
     item_type: 'video',
     visual_mode: activeMode,
-    layout_style: `${layoutArch}:${themeKey}`,
+    layout_style: `${layoutArch}:${clipArtStyle.id}:${themeKey}`,
     topic_source: customTopic ? 'custom_queue' : 'auto',
     voice_persona: persona.label,
     visual_source: hasBrollTrack ? `v8_${visualStyle}_hd` : `v8_${visualStyle}`,
