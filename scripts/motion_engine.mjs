@@ -61,56 +61,105 @@ if (LOGO_IMG && SPEC.logoDataUri) {
   LOGO_IMG.src = SPEC.logoDataUri;
 }
 
-// ─── Palettes ────────────────────────────────────────────────────────────────
+// ─── v8.0 Zero-Repeat Palettes (8 Curated Studio Themes) ─────────────────────
 const THEMES = {
-  dark: {
-    bgTop: '#080C1C',
-    bgMid: '#121B3A',
-    bgBot: '#070A16',
-    cardBg: 'rgba(18, 28, 58, 0.84)',
-    cardBorder: 'rgba(255, 255, 255, 0.14)',
-    textMain: '#F8FAFC',
-    textSub: '#CBD5E1',
-    accent: '#F59E0B',
-    accent2: '#38BDF8',
-    accent3: '#A78BFA',
-    good: '#34D399',
-    bad: '#FB7185',
-    ink: '#0F172A',
-    skin: '#FCD9B6',
-    skinShade: '#F2B885',
-    hair: '#1E293B',
-    hoodie: '#38BDF8',
-    hoodieShade: '#0284C7',
-    subBg: 'rgba(8, 12, 28, 0.82)',
-    grid: 'rgba(148, 163, 184, 0.08)',
+  midnight_gold: {
+    isLight: false, bgPattern: 'orbs',
+    bgTop: '#080C1C', bgMid: '#121B3A', bgBot: '#070A16',
+    cardBg: 'rgba(18, 28, 58, 0.86)', cardBorder: 'rgba(255, 255, 255, 0.14)',
+    textMain: '#F8FAFC', textSub: '#CBD5E1',
+    accent: '#F59E0B', accent2: '#38BDF8', accent3: '#A78BFA',
+    good: '#34D399', bad: '#FB7185', ink: '#0F172A',
+    skin: '#FCD9B6', skinShade: '#F2B885', hair: '#1E293B',
+    hoodie: '#38BDF8', hoodieShade: '#0284C7',
+    subBg: 'rgba(8, 12, 28, 0.84)', grid: 'rgba(148, 163, 184, 0.08)',
   },
-  sketch: {
-    bgTop: '#FFFBF2',
-    bgMid: '#FAF3E3',
-    bgBot: '#F3E8D2',
-    cardBg: 'rgba(255, 255, 255, 0.94)',
-    cardBorder: '#1E293B',
-    textMain: '#18181B',
-    textSub: '#475569',
-    accent: '#EA580C',
-    accent2: '#0284C7',
-    accent3: '#7C3AED',
-    good: '#059669',
-    bad: '#E11D48',
-    ink: '#1E293B',
-    skin: '#FDE0C1',
-    skinShade: '#F3C191',
-    hair: '#27272A',
-    hoodie: '#EA580C',
-    hoodieShade: '#C2410C',
-    subBg: 'rgba(24, 24, 27, 0.92)',
-    grid: 'rgba(30, 41, 59, 0.07)',
-  }
+  editorial_sketch: {
+    isLight: true, bgPattern: 'dots',
+    bgTop: '#FFFBF2', bgMid: '#FAF3E3', bgBot: '#F3E8D2',
+    cardBg: 'rgba(255, 255, 255, 0.94)', cardBorder: '#1E293B',
+    textMain: '#18181B', textSub: '#475569',
+    accent: '#EA580C', accent2: '#0284C7', accent3: '#7C3AED',
+    good: '#059669', bad: '#E11D48', ink: '#1E293B',
+    skin: '#FDE0C1', skinShade: '#F3C191', hair: '#27272A',
+    hoodie: '#EA580C', hoodieShade: '#C2410C',
+    subBg: 'rgba(24, 24, 27, 0.92)', grid: 'rgba(30, 41, 59, 0.07)',
+  },
+  emerald_bio: {
+    isLight: false, bgPattern: 'grid',
+    bgTop: '#041C16', bgMid: '#0A2E25', bgBot: '#03130F',
+    cardBg: 'rgba(10, 46, 37, 0.86)', cardBorder: 'rgba(52, 211, 153, 0.22)',
+    textMain: '#ECFDF5', textSub: '#A7F3D0',
+    accent: '#10B981', accent2: '#2DD4BF', accent3: '#FBBF24',
+    good: '#34D399', bad: '#FB7185', ink: '#022C22',
+    skin: '#FCD9B6', skinShade: '#F2B885', hair: '#1E293B',
+    hoodie: '#10B981', hoodieShade: '#047857',
+    subBg: 'rgba(4, 28, 22, 0.86)', grid: 'rgba(52, 211, 153, 0.09)',
+  },
+  cyber_violet: {
+    isLight: false, bgPattern: 'beams',
+    bgTop: '#120826', bgMid: '#211145', bgBot: '#0B0518',
+    cardBg: 'rgba(33, 17, 69, 0.86)', cardBorder: 'rgba(192, 132, 252, 0.22)',
+    textMain: '#F5F3FF', textSub: '#DDD6FE',
+    accent: '#22D3EE', accent2: '#C084FC', accent3: '#F472B6',
+    good: '#34D399', bad: '#FB7185', ink: '#1E1B4B',
+    skin: '#FCD9B6', skinShade: '#F2B885', hair: '#1E1B4B',
+    hoodie: '#A855F7', hoodieShade: '#7E22CE',
+    subBg: 'rgba(18, 8, 38, 0.86)', grid: 'rgba(192, 132, 252, 0.09)',
+  },
+  sunset_amber: {
+    isLight: false, bgPattern: 'orbs',
+    bgTop: '#1F110A', bgMid: '#331B0E', bgBot: '#140A05',
+    cardBg: 'rgba(51, 27, 14, 0.86)', cardBorder: 'rgba(251, 146, 60, 0.24)',
+    textMain: '#FFF7ED', textSub: '#FED7AA',
+    accent: '#FB923C', accent2: '#FACC15', accent3: '#F43F5E',
+    good: '#4ADE80', bad: '#FB7185', ink: '#271207',
+    skin: '#FCD9B6', skinShade: '#F2B885', hair: '#292524',
+    hoodie: '#F97316', hoodieShade: '#C2410C',
+    subBg: 'rgba(28, 15, 8, 0.86)', grid: 'rgba(251, 146, 60, 0.08)',
+  },
+  minimal_white: {
+    isLight: true, bgPattern: 'grid',
+    bgTop: '#F8FAFC', bgMid: '#F1F5F9', bgBot: '#E2E8F0',
+    cardBg: 'rgba(255, 255, 255, 0.96)', cardBorder: '#CBD5E1',
+    textMain: '#0F172A', textSub: '#475569',
+    accent: '#2563EB', accent2: '#0EA5E9', accent3: '#8B5CF6',
+    good: '#059669', bad: '#E11D48', ink: '#0F172A',
+    skin: '#FDE0C1', skinShade: '#F3C191', hair: '#1E293B',
+    hoodie: '#2563EB', hoodieShade: '#1D4ED8',
+    subBg: 'rgba(15, 23, 42, 0.92)', grid: 'rgba(15, 23, 42, 0.06)',
+  },
+  crimson_impact: {
+    isLight: false, bgPattern: 'beams',
+    bgTop: '#1A080C', bgMid: '#2E0F16', bgBot: '#100407',
+    cardBg: 'rgba(42, 14, 20, 0.88)', cardBorder: 'rgba(251, 113, 133, 0.24)',
+    textMain: '#FFF1F2', textSub: '#FECDD3',
+    accent: '#F43F5E', accent2: '#F59E0B', accent3: '#38BDF8',
+    good: '#34D399', bad: '#FB7185', ink: '#1F0A0E',
+    skin: '#FCD9B6', skinShade: '#F2B885', hair: '#18181B',
+    hoodie: '#E11D48', hoodieShade: '#9F1239',
+    subBg: 'rgba(24, 6, 10, 0.88)', grid: 'rgba(251, 113, 133, 0.08)',
+  },
+  ocean_teal: {
+    isLight: false, bgPattern: 'orbs',
+    bgTop: '#061B26', bgMid: '#0D2F40', bgBot: '#04121A',
+    cardBg: 'rgba(13, 47, 64, 0.86)', cardBorder: 'rgba(56, 189, 248, 0.22)',
+    textMain: '#F0F9FF', textSub: '#BAE6FD',
+    accent: '#06B6D4', accent2: '#FB7185', accent3: '#FBBF24',
+    good: '#34D399', bad: '#FB7185', ink: '#082F49',
+    skin: '#FCD9B6', skinShade: '#F2B885', hair: '#0F172A',
+    hoodie: '#06B6D4', hoodieShade: '#0E7490',
+    subBg: 'rgba(6, 27, 38, 0.86)', grid: 'rgba(56, 189, 248, 0.08)',
+  },
 };
+THEMES.dark = THEMES.midnight_gold;
+THEMES.sketch = THEMES.editorial_sketch;
 
-const T = THEMES[SPEC.mode === 'sketch' ? 'sketch' : 'dark'];
-const isSketch = SPEC.mode === 'sketch';
+const THEME_KEY = SPEC.theme && THEMES[SPEC.theme]
+  ? SPEC.theme
+  : (SPEC.mode === 'sketch' ? 'editorial_sketch' : 'midnight_gold');
+const T = THEMES[THEME_KEY];
+const isSketch = !!T.isLight;
 const FONT_FAM = "'ClarityThai', 'Noto Sans Thai', 'Noto Looped Thai', sans-serif";
 
 // ─── Easing & Math Helpers ───────────────────────────────────────────────────
@@ -242,22 +291,63 @@ function drawBackground(t) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  if (!isSketch) {
-    // Moving soft glowing nebula orbs (Kurzgesagt space warmth)
+  const pat = T.bgPattern || (isSketch ? 'dots' : 'orbs');
+
+  if (pat === 'orbs') {
     const orbs = [
-      { x: 240 + Math.sin(t * 0.45) * 90, y: 420 + Math.cos(t * 0.35) * 70, r: 420, col: 'rgba(56, 189, 248, 0.14)' },
-      { x: 840 + Math.cos(t * 0.4) * 80, y: 780 + Math.sin(t * 0.5) * 90, r: 460, col: 'rgba(245, 158, 11, 0.13)' },
-      { x: 520 + Math.sin(t * 0.3) * 110, y: 1380 + Math.cos(t * 0.42) * 60, r: 440, col: 'rgba(167, 139, 250, 0.11)' },
+      { x: 240 + Math.sin(t * 0.45) * 90, y: 420 + Math.cos(t * 0.35) * 70, r: 420, col: T.accent2, a: 0.16 },
+      { x: 840 + Math.cos(t * 0.4) * 80, y: 780 + Math.sin(t * 0.5) * 90, r: 460, col: T.accent, a: 0.15 },
+      { x: 520 + Math.sin(t * 0.3) * 110, y: 1380 + Math.cos(t * 0.42) * 60, r: 440, col: T.accent3, a: 0.12 },
     ];
     for (const o of orbs) {
+      ctx.save();
+      ctx.globalAlpha = o.a;
       const rg = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
       rg.addColorStop(0, o.col);
       rg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     }
+  } else if (pat === 'beams') {
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const bx = -200 + i * 380 + Math.sin(t * 0.35 + i) * 60;
+      const bg = ctx.createLinearGradient(bx, 0, bx + 260, H);
+      bg.addColorStop(0, i % 2 === 0 ? T.accent : T.accent2);
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(bx, 0);
+      ctx.lineTo(bx + 220, 0);
+      ctx.lineTo(bx + 540, H);
+      ctx.lineTo(bx + 320, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (pat === 'grid') {
+    const step = 64;
+    const shift = (t * 16) % step;
+    ctx.save();
+    ctx.strokeStyle = T.grid;
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x <= W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = -step + shift; y <= H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.globalAlpha = isSketch ? 0.09 : 0.14;
+    const rg = ctx.createRadialGradient(W / 2, 540, 20, W / 2, 540, 560);
+    rg.addColorStop(0, T.accent);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   } else {
-    // Warm editorial dot-grid pattern gently drifting
+    // Editorial dot-grid pattern gently drifting
     const offset = (t * 14) % 48;
     ctx.fillStyle = T.grid;
     for (let x = 24; x < W; x += 48) {
@@ -267,18 +357,15 @@ function drawBackground(t) {
         ctx.fill();
       }
     }
-    // Soft pastel editorial watercolor blobs
-    const blobs = [
-      { x: 180 + Math.sin(t * 0.4) * 50, y: 360, r: 320, col: 'rgba(234, 88, 12, 0.07)' },
-      { x: 900 + Math.cos(t * 0.35) * 50, y: 860, r: 340, col: 'rgba(2, 132, 199, 0.07)' },
-    ];
-    for (const b of blobs) {
-      const rg = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
-      rg.addColorStop(0, b.col);
-      rg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = rg;
-      ctx.fillRect(0, 0, W, H);
-    }
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    const rg1 = ctx.createRadialGradient(180 + Math.sin(t * 0.4) * 50, 360, 10, 180, 360, 340);
+    rg1.addColorStop(0, T.accent); rg1.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg1; ctx.fillRect(0, 0, W, H);
+    const rg2 = ctx.createRadialGradient(900 + Math.cos(t * 0.35) * 50, 860, 10, 900, 860, 340);
+    rg2.addColorStop(0, T.accent2); rg2.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   }
 
   // Floating parallax particles
@@ -288,7 +375,7 @@ function drawBackground(t) {
     const py = (p.y - t * p.speedY + H * 4) % H;
     const pulse = 0.45 + 0.55 * Math.sin(t * 2.2 + p.phase);
     ctx.save();
-    ctx.globalAlpha = isSketch ? 0.28 * pulse : 0.34 * pulse;
+    ctx.globalAlpha = isSketch ? 0.25 * pulse : 0.32 * pulse;
     ctx.fillStyle = pCols[p.colorIdx];
     ctx.strokeStyle = pCols[p.colorIdx];
     ctx.lineWidth = 3;
@@ -1159,6 +1246,149 @@ function renderSceneVisual(scene, localT, sceneDur) {
     return;
   }
 
+  if (kind === 'timeline_flow') {
+    const steps = (Array.isArray(scene.steps) && scene.steps.length >= 3)
+      ? scene.steps.slice(0, 3)
+      : ['จุดเริ่มต้น', 'จุดเปลี่ยนสำคัญ', 'ผลลัพธ์ใหม่'];
+    ctx.save();
+    ctx.translate(cx, cy - 10);
+    // Animated vertical glowing rail
+    const lineH = 440 * easeOutCubic(clamp(localT / 0.9));
+    ctx.strokeStyle = T.accent;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-340, -210);
+    ctx.lineTo(-340, -210 + lineH);
+    ctx.stroke();
+
+    const cols = [T.accent2, T.accent, T.good];
+    steps.forEach((st, i) => {
+      const delay = 0.2 + i * 0.35;
+      const p = easeOutBack(clamp((localT - delay) / 0.45));
+      if (p <= 0.01) return;
+      const ny = -200 + i * 200;
+      ctx.save();
+      ctx.translate(0, ny);
+      ctx.scale(p, p);
+      // Glowing node circle
+      ctx.beginPath();
+      ctx.arc(-340, 0, 30, 0, Math.PI * 2);
+      ctx.fillStyle = cols[i % 3];
+      ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      ctx.font = '800 28px ' + FONT_FAM;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), -340, 2);
+
+      // Step card
+      drawCard(ctx, -280, -64, 710, 128, 28, T.cardBg, cols[i % 3], 4, true);
+      ctx.font = '800 38px ' + FONT_FAM;
+      ctx.fillStyle = T.textMain;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const sLines = wrapTextLines(ctx, String(st), 640).slice(0, 2);
+      sLines.forEach((ln, li) => {
+        ctx.fillText(ln, -242, (li - (sLines.length - 1) / 2) * 44);
+      });
+      ctx.restore();
+    });
+    ctx.restore();
+    return;
+  }
+
+  if (kind === 'stat_radar') {
+    const pct = clamp(Number(scene.meter_percent || 84), 10, 100);
+    const animPct = pct * easeOutCubic(clamp(localT / 1.1));
+    ctx.save();
+    ctx.translate(cx, cy - 10);
+    ctx.scale(enter, enter);
+    // Pulsing outer radar halos
+    for (let r = 0; r < 3; r++) {
+      const wave = (localT * 0.55 + r * 0.33) % 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 210 + wave * 140, 0, Math.PI * 2);
+      ctx.strokeStyle = T.accent;
+      ctx.globalAlpha = (1 - wave) * 0.32;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Inner dial disc
+    ctx.beginPath();
+    ctx.arc(0, 0, 230, 0, Math.PI * 2);
+    ctx.fillStyle = T.cardBg;
+    ctx.fill();
+    // Track arc (270 deg)
+    const startA = Math.PI * 0.75;
+    const sweepA = Math.PI * 1.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, 195, startA, startA + sweepA);
+    ctx.strokeStyle = isSketch ? 'rgba(30,41,59,0.14)' : 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 28;
+    ctx.stroke();
+    // Active arc
+    ctx.beginPath();
+    ctx.arc(0, 0, 195, startA, startA + sweepA * (animPct / 100));
+    ctx.strokeStyle = T.accent;
+    ctx.shadowColor = T.accent; ctx.shadowBlur = 24;
+    ctx.lineWidth = 28;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    // Center stat text
+    const bigStat = scene.stat ? String(scene.stat) : (Math.round(animPct) + '%');
+    ctx.font = '900 84px ' + FONT_FAM;
+    ctx.fillStyle = T.textMain;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(bigStat.slice(0, 12), 0, -14);
+    if (scene.visual_badge) {
+      ctx.font = '700 32px ' + FONT_FAM;
+      ctx.fillStyle = T.accent2;
+      ctx.fillText(String(scene.visual_badge).slice(0, 26), 0, 66);
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (kind === 'chat_bubble') {
+    const msgs = [];
+    if (scene.compare_left) msgs.push({ side: 'left', text: scene.compare_left, label: 'ความคิดเดิม' });
+    if (scene.compare_right) msgs.push({ side: 'right', text: scene.compare_right, label: 'ความจริง' });
+    if (Array.isArray(scene.steps) && msgs.length < 2) {
+      scene.steps.slice(0, 3).forEach((s, i) => msgs.push({ side: i % 2 === 0 ? 'left' : 'right', text: String(s), label: i % 2 === 0 ? 'คำถาม' : 'คำตอบ' }));
+    }
+    if (msgs.length === 0) {
+      msgs.push({ side: 'left', text: scene.visual_badge || 'จริงเหรอ?', label: 'สงสัย' });
+      msgs.push({ side: 'right', text: scene.headline || 'คำตอบอยู่ที่นี่', label: 'Clarity60' });
+    }
+    ctx.save();
+    ctx.translate(cx, cy - 20);
+    msgs.slice(0, 3).forEach((m, i) => {
+      const p = easeOutBack(clamp((localT - i * 0.45) / 0.45));
+      if (p <= 0.01) return;
+      const isRight = m.side === 'right';
+      const by = -180 + i * 185;
+      const bx = isRight ? -180 : -430;
+      const bw = 610;
+      ctx.save();
+      ctx.translate(bx + bw / 2, by);
+      ctx.scale(p, p);
+      drawCard(ctx, -bw / 2, -68, bw, 136, 30, isRight ? T.accent : T.cardBg, isRight ? T.accent : T.accent2, 4, true);
+      ctx.font = '700 22px ' + FONT_FAM;
+      ctx.fillStyle = isRight ? '#FFFFFF' : T.accent2;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(m.label, -bw / 2 + 28, -52);
+      ctx.font = '800 36px ' + FONT_FAM;
+      ctx.fillStyle = isRight ? '#FFFFFF' : T.textMain;
+      const lines = wrapTextLines(ctx, String(m.text), bw - 56).slice(0, 2);
+      lines.forEach((ln, li) => ctx.fillText(ln, -bw / 2 + 28, -14 + li * 42));
+      ctx.restore();
+    });
+    ctx.restore();
+    return;
+  }
+
   // Default / quote_spotlight: Cinematic editorial spotlight card + animated mini-mascot
   ctx.save();
   ctx.translate(cx, cy - 20);
@@ -1561,23 +1791,60 @@ window.renderFrame = function(globalT, overlayOnly = false) {
   const scene = SCENES[activeIdx];
   const dur = scene.duration || 10;
 
-  if (!overlayOnly) {
-    drawBackground(globalT);
-    // Cinema Camera Motion: smooth slow push-in + subtle horizontal drift + transition slide
-    const sProg = clamp(localT / Math.max(0.5, dur));
-    const enterSlide = (1 - easeOutQuart(clamp(localT / 0.35))) * 55;
-    const fadeOut = dur - localT < 0.22 ? clamp((dur - localT) / 0.22) : 1;
-    const camScale = 1.0 + 0.035 * sProg;
-    const camPanX = (activeIdx % 2 === 0 ? 1 : -1) * (sProg - 0.5) * 24;
+  const isBrollScene = !!(SPEC.hasBrollTrack && scene && scene.use_broll);
 
-    ctx.save();
-    ctx.globalAlpha = fadeOut;
-    ctx.translate(W / 2 + camPanX, 580 + enterSlide);
-    ctx.scale(camScale, camScale);
-    ctx.translate(-W / 2, -580);
-    renderSceneVisual(scene, localT, dur);
-    ctx.restore();
-    drawCinematicVignette();
+  if (!overlayOnly) {
+    if (isBrollScene) {
+      // Transparent canvas over real Pixabay HD Video B-Roll + cinematic gradient scrims
+      const topG = ctx.createLinearGradient(0, 0, 0, 480);
+      topG.addColorStop(0, 'rgba(6, 10, 22, 0.78)');
+      topG.addColorStop(1, 'rgba(6, 10, 22, 0.0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(0, 0, W, 480);
+
+      const botG = ctx.createLinearGradient(0, 1020, 0, H);
+      botG.addColorStop(0, 'rgba(6, 10, 22, 0.0)');
+      botG.addColorStop(0.35, 'rgba(6, 10, 22, 0.72)');
+      botG.addColorStop(1, 'rgba(6, 10, 22, 0.94)');
+      ctx.fillStyle = botG;
+      ctx.fillRect(0, 1020, W, H - 1020);
+
+      // Sleek kinetic callout card floating cleanly over the real video without hiding it
+      const callout = scene.stat || scene.visual_badge || '';
+      if (callout) {
+        const pop = easeOutBack(clamp((localT - 0.12) / 0.42));
+        ctx.save();
+        ctx.translate(W / 2, 310);
+        ctx.scale(pop, pop);
+        drawCard(ctx, -380, -64, 760, 128, 32, 'rgba(10, 16, 34, 0.78)', T.accent, 4, true);
+        ctx.font = '800 40px ' + FONT_FAM;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const cLines = wrapTextLines(ctx, String(callout), 690).slice(0, 2);
+        cLines.forEach((ln, idx) => {
+          ctx.fillText(ln, 0, (idx - (cLines.length - 1) / 2) * 46);
+        });
+        ctx.restore();
+      }
+    } else {
+      drawBackground(globalT);
+      // Cinema Camera Motion: smooth slow push-in + subtle horizontal drift + transition slide
+      const sProg = clamp(localT / Math.max(0.5, dur));
+      const enterSlide = (1 - easeOutQuart(clamp(localT / 0.35))) * 55;
+      const fadeOut = dur - localT < 0.22 ? clamp((dur - localT) / 0.22) : 1;
+      const camScale = 1.0 + 0.035 * sProg;
+      const camPanX = (activeIdx % 2 === 0 ? 1 : -1) * (sProg - 0.5) * 24;
+
+      ctx.save();
+      ctx.globalAlpha = fadeOut;
+      ctx.translate(W / 2 + camPanX, 580 + enterSlide);
+      ctx.scale(camScale, camScale);
+      ctx.translate(-W / 2, -580);
+      renderSceneVisual(scene, localT, dur);
+      ctx.restore();
+      drawCinematicVignette();
+    }
   }
 
   drawMotionHud(scene, activeIdx, localT, dur, globalT);
@@ -1585,7 +1852,7 @@ window.renderFrame = function(globalT, overlayOnly = false) {
 
 window.renderFrameDataUrl = function(globalT, overlayOnly = false) {
   window.renderFrame(globalT, overlayOnly);
-  return overlayOnly ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.90);
+  return (overlayOnly || SPEC.hasBrollTrack) ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.90);
 };
 
 // Auto-render preview frame if ?t= is in URL (helpful for local visual inspection)

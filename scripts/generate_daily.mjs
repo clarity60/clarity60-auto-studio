@@ -28,7 +28,21 @@ const execFileAsync = promisify(execFile);
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const PIXABAY_API_KEY = process.env.PIXABAY_API_KEY || '';
-const VISUAL_SOURCE_MODE = process.env.VISUAL_SOURCE_MODE || 'motion_studio'; // motion_studio | hybrid | pixabay_motion
+const VISUAL_SOURCE_MODE = process.env.VISUAL_SOURCE_MODE || 'hybrid'; // hybrid (v8.0 default) | motion_studio | pixabay_motion
+
+// ─── v8.0 Zero-Repeat Visual Diversity Pools ─────────────────────────────────
+const V8_THEMES = [
+  'midnight_gold',
+  'editorial_sketch',
+  'emerald_bio',
+  'cyber_violet',
+  'sunset_amber',
+  'minimal_white',
+  'crimson_impact',
+  'ocean_teal',
+];
+const V8_STYLES = ['hybrid_studio', 'cinematic_broll', 'editorial_motion'];
+const V8_OPENERS = ['eureka_reveal', 'vs_split', 'stat_radar', 'chat_bubble', 'character_story'];
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const FORCE_PHASE = process.env.FORCE_PHASE || 'auto';
@@ -254,7 +268,8 @@ async function fetchPixabayVideo(query, outMp4, usedIds = new Set()) {
       hits.sort((a, b) => {
         const aVert = (a.videos?.medium?.height || 0) > (a.videos?.medium?.width || 0) ? 1 : 0;
         const bVert = (b.videos?.medium?.height || 0) > (b.videos?.medium?.width || 0) ? 1 : 0;
-        return bVert - aVert;
+        if (bVert !== aVert) return bVert - aVert;
+        return Math.random() - 0.5;
       });
       for (const h of hits) {
         const pick = h.videos?.medium?.url || h.videos?.large?.url || h.videos?.small?.url;
@@ -913,7 +928,77 @@ Return strict JSON:
  * Includes: 2.0s Signature Intro + 3.5s Signature Outro + Procedural Studio SFX (Intro Swell, Scene Whooshes, Outro Chime)
  * + Dynamic Ambient Pad + Voiceover locked strictly after Intro with ZERO truncation!
  */
-async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDuration, outMp4, ambientMusic = true }) {
+/**
+ * v8.0 Zero-Repeat B-Roll Builder: downloads unique Pixabay HD clips per scene
+ * and stitches a clean 1080x1920 24fps background track with ZERO duplicate video IDs.
+ */
+async function buildBrollTrack(timedScenes, outroDur, outBrollMp4, workDir, usedPixabayIds) {
+  if (!PIXABAY_API_KEY) return null;
+  const segFiles = [];
+  let realClipCount = 0;
+
+  for (let i = 0; i < timedScenes.length; i++) {
+    const sc = timedScenes[i];
+    const dur = Math.max(1.0, Number(sc.duration || 6));
+    const segOut = path.join(workDir, `broll_seg_${i}_${Date.now()}.mp4`);
+
+    if (sc.use_broll) {
+      const rawDl = path.join(workDir, `pixabay_raw_${i}_${Date.now()}.mp4`);
+      const q = sc.broll_query || sc.headline || 'abstract cinematic light';
+      const got = await fetchPixabayVideo(q, rawDl, usedPixabayIds);
+      if (got) {
+        try {
+          await execFileAsync('ffmpeg', [
+            '-y', '-stream_loop', '-1', '-i', rawDl,
+            '-t', dur.toFixed(3),
+            '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=24',
+            '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24', '-pix_fmt', 'yuv420p',
+            segOut,
+          ], { maxBuffer: 20 * 1024 * 1024 });
+          segFiles.push(segOut);
+          realClipCount++;
+          continue;
+        } catch (err) {
+          console.warn(`⚠️ B-Roll normalize failed on scene ${i}: ${err.message}`);
+          sc.use_broll = false;
+        }
+      } else {
+        sc.use_broll = false;
+      }
+    }
+
+    // Non-B-roll scene spacer (will be 100% covered by opaque themed 24fps motion scene)
+    await execFileAsync('ffmpeg', [
+      '-y', '-f', 'lavfi', '-i', `color=c=black:s=1080x1920:r=24:d=${dur.toFixed(3)}`,
+      '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p',
+      segOut,
+    ], { maxBuffer: 10 * 1024 * 1024 });
+    segFiles.push(segOut);
+  }
+
+  if (realClipCount === 0) return null;
+
+  // Add spacer for Signature Outro
+  const outroSeg = path.join(workDir, `broll_outro_${Date.now()}.mp4`);
+  await execFileAsync('ffmpeg', [
+    '-y', '-f', 'lavfi', '-i', `color=c=black:s=1080x1920:r=24:d=${(outroDur + 0.5).toFixed(3)}`,
+    '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p',
+    outroSeg,
+  ], { maxBuffer: 10 * 1024 * 1024 });
+  segFiles.push(outroSeg);
+
+  const listPath = path.join(workDir, `broll_concat_${Date.now()}.txt`);
+  await fs.writeFile(listPath, segFiles.map((f) => `file '${f.replace(/'/g, '\'\\\'\'')}'`).join('\n'), 'utf-8');
+  await execFileAsync('ffmpeg', [
+    '-y', '-f', 'concat', '-safe', '0', '-i', listPath,
+    '-c', 'copy', outBrollMp4,
+  ], { maxBuffer: 20 * 1024 * 1024 });
+
+  console.log(`🎬 Built Pixabay HD B-Roll Track (${realClipCount}/${timedScenes.length} real HD scenes)!`);
+  return outBrollMp4;
+}
+
+async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDuration, outMp4, ambientMusic = true, workDir = null, usedPixabayIds = new Set() }) {
   const fps = 24;
   const introDur = 0.0; // Instant 3-second scroll-stopping hook at 0.0s!
   const outroDur = 3.5;
@@ -927,17 +1012,30 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
   let usedTime = 0;
   const sceneStartTimes = [];
+  const style = motionSpec.visualStyle || 'editorial_motion';
   const timedScenes = scenes.map((s, idx) => {
     sceneStartTimes.push(Number((introDur + usedTime).toFixed(2)));
     const dur = idx === scenes.length - 1
       ? Math.max(3.5, Number((contentDuration - usedTime).toFixed(3)))
       : Math.max(4.0, Number(((weights[idx] / totalWeight) * contentDuration).toFixed(3)));
     usedTime += dur;
-    return { ...s, duration: dur };
+    const wantBroll = style === 'cinematic_broll'
+      ? true
+      : (style === 'hybrid_studio' ? (idx % 2 === 0) : false);
+    return { ...s, duration: dur, use_broll: wantBroll };
   });
+
+  // Build real Pixabay HD B-Roll track when style uses B-Roll
+  let brollTrackPath = null;
+  if ((style === 'cinematic_broll' || style === 'hybrid_studio') && workDir && PIXABAY_API_KEY) {
+    const candidateBroll = path.join(workDir, `broll_master_${Date.now()}.mp4`);
+    brollTrackPath = await buildBrollTrack(timedScenes, outroDur, candidateBroll, workDir, usedPixabayIds);
+  }
+  const hasBrollTrack = Boolean(brollTrackPath);
 
   const html = buildMotionStudioHtml({
     ...motionSpec,
+    hasBrollTrack,
     introDur,
     outroDur,
     hasAffiliate: true,
@@ -947,15 +1045,34 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
 
-  // Build FFmpeg Audio Graph: Voiceover (delayed by introDur) + Intro Swell + Scene Transition Chimes + Outro Chime + Ambient Pad
-  const ffmpegArgs = [
-    '-y',
-    '-f', 'image2pipe',
-    '-vcodec', 'mjpeg',
-    '-framerate', String(fps),
-    '-i', 'pipe:0',
-    '-i', mp3Path,
-  ];
+  // Build FFmpeg Inputs (shift audio indices by +1 when brollTrackPath is input 0)
+  const ffmpegArgs = ['-y'];
+  if (hasBrollTrack) {
+    ffmpegArgs.push(
+      '-i', brollTrackPath, // Input 0: Real HD B-Roll video
+      '-f', 'image2pipe',
+      '-vcodec', 'png',
+      '-framerate', String(fps),
+      '-i', 'pipe:0',       // Input 1: Transparent RGBA Motion HUD & Graphics
+      '-i', mp3Path         // Input 2: Voiceover
+    );
+  } else {
+    ffmpegArgs.push(
+      '-f', 'image2pipe',
+      '-vcodec', 'mjpeg',
+      '-framerate', String(fps),
+      '-i', 'pipe:0',       // Input 0: Opaque 24fps Motion Graphics
+      '-i', mp3Path         // Input 1: Voiceover
+    );
+  }
+
+  const aOff = hasBrollTrack ? 1 : 0; // Audio index offset
+  const voIdx = 1 + aOff;
+  const introSfxIdx = 2 + aOff;
+  const outroSfxIdx = 3 + aOff;
+  const pad1Idx = 4 + aOff;
+  const pad2Idx = 5 + aOff;
+  const trBaseIdx = 6 + aOff;
 
   const introDelayMs = Math.round(introDur * 1000);
   const outroDelayMs = Math.round((introDur + contentDuration) * 1000);
@@ -963,9 +1080,6 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   const baseFreq1 = motionSpec.mode === 'sketch' ? 220 : 174.61;
   const baseFreq2 = motionSpec.mode === 'sketch' ? 329.63 : 261.63;
 
-  // Input 2: Intro warm shimmer swell (0.9s)
-  // Input 3: Outro signature chime (1.4s)
-  // Input 4 & 5: Soft ambient chord pad
   ffmpegArgs.push(
     '-f', 'lavfi', '-i', 'sine=frequency=523.25:duration=0.75',
     '-f', 'lavfi', '-i', 'sine=frequency=659.25:duration=1.2',
@@ -973,31 +1087,34 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
     '-f', 'lavfi', '-i', `sine=frequency=${baseFreq2}:duration=${padDur}`
   );
 
-  // Add subtle soft pop/tick SFX on up to 6 scene transitions (indices 6..)
   const transitionMs = sceneStartTimes.slice(1, 7).map((sec) => Math.round(sec * 1000));
   for (let i = 0; i < transitionMs.length; i++) {
     const freq = i % 2 === 0 ? 440 : 587.33;
     ffmpegArgs.push('-f', 'lavfi', '-i', `sine=frequency=${freq}:duration=0.14`);
   }
 
-  const filterParts = [
-    `[1:a]adelay=${introDelayMs}|${introDelayMs},apad=pad_dur=${(outroDur + 1).toFixed(1)}[vo]`,
-    `[2:a]volume=0.12,afade=t=in:st=0:d=0.18,afade=t=out:st=0.25:d=0.5[intro_sfx]`,
-    `[3:a]volume=0.11,afade=t=in:st=0:d=0.05,afade=t=out:st=0.2:d=1.0,adelay=${outroDelayMs}|${outroDelayMs}[outro_sfx]`,
-  ];
+  const filterParts = [];
+  if (hasBrollTrack) {
+    filterParts.push(`[0:v][1:v]overlay=0:0:shortest=1[vout]`);
+  }
+  filterParts.push(
+    `[${voIdx}:a]adelay=${introDelayMs}|${introDelayMs},apad=pad_dur=${(outroDur + 1).toFixed(1)}[vo]`,
+    `[${introSfxIdx}:a]volume=0.12,afade=t=in:st=0:d=0.18,afade=t=out:st=0.25:d=0.5[intro_sfx]`,
+    `[${outroSfxIdx}:a]volume=0.11,afade=t=in:st=0:d=0.05,afade=t=out:st=0.2:d=1.0,adelay=${outroDelayMs}|${outroDelayMs}[outro_sfx]`
+  );
 
   const mixInputs = ['[vo]', '[intro_sfx]', '[outro_sfx]'];
   if (ambientMusic) {
     filterParts.push(
-      `[4:a]volume=0.020,lowpass=f=420[p1]`,
-      `[5:a]volume=0.014,lowpass=f=480[p2]`,
+      `[${pad1Idx}:a]volume=0.020,lowpass=f=420[p1]`,
+      `[${pad2Idx}:a]volume=0.014,lowpass=f=480[p2]`,
       `[p1][p2]amix=inputs=2:duration=shortest,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(1, totalDuration - 1.8).toFixed(2)}:d=1.8[pad]`
     );
     mixInputs.push('[pad]');
   }
 
   transitionMs.forEach((ms, idx) => {
-    const inIdx = 6 + idx;
+    const inIdx = trBaseIdx + idx;
     filterParts.push(`[${inIdx}:a]volume=0.08,afade=t=in:st=0:d=0.02,afade=t=out:st=0.04:d=0.10,adelay=${ms}|${ms}[tr${idx}]`);
     mixInputs.push(`[tr${idx}]`);
   });
@@ -1006,7 +1123,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
 
   ffmpegArgs.push(
     '-filter_complex', filterParts.join(';'),
-    '-map', '0:v:0',
+    '-map', hasBrollTrack ? '[vout]' : '0:v:0',
     '-map', '[aout]',
     '-c:v', 'libx264',
     '-preset', 'veryfast',
@@ -1031,7 +1148,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   });
 
   try {
-    console.log(`🎨 Rendering v5.0 Signature 24fps Video + SFX (${totalFrames} frames / ${totalDuration}s)...`);
+    console.log(`🎨 Rendering v8.0 ${style} (${motionSpec.theme || motionSpec.mode}${hasBrollTrack ? ' + Pixabay HD' : ''}) — ${totalFrames} frames / ${totalDuration}s...`);
     for (let f = 0; f < totalFrames; f++) {
       const t = f / fps;
       const dataUrl = await page.evaluate((timeSec) => window.renderFrameDataUrl(timeSec, false), t);
@@ -1051,10 +1168,18 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   }
 
   const stat = await fs.stat(outMp4);
-  return { totalDuration, sizeMb: Number((stat.size / (1024 * 1024)).toFixed(2)) };
+  return { totalDuration, sizeMb: Number((stat.size / (1024 * 1024)).toFixed(2)), hasBrollTrack };
 }
 
-async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir) {
+async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir, usedPixabayIds = new Set()) {
+  const daySeed = Math.floor(new Date(targetDate + 'T00:00:00Z').getTime() / 86400000);
+  const themeKey = V8_THEMES[(daySeed * 3 + slotIndex * 5) % V8_THEMES.length];
+  const visualStyle = VISUAL_SOURCE_MODE === 'motion_studio'
+    ? 'editorial_motion'
+    : (VISUAL_SOURCE_MODE === 'pixabay_motion'
+        ? 'cinematic_broll'
+        : V8_STYLES[(daySeed + slotIndex) % V8_STYLES.length]);
+  const openerModule = V8_OPENERS[(daySeed * 2 + slotIndex) % V8_OPENERS.length];
   const customTopic = await pullNextCustomTopic('video');
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const persona = pickVoicePersona(slot.slot_code, activeMode, customTopic?.voice_style);
@@ -1082,7 +1207,7 @@ ${topicDirective}
 CRITICAL STORYBOARD, DURATION & AFFILIATE RULES:
 - Target spoken duration: **${lengthSpec.sec}** across **EXACTLY ${lengthSpec.scenes} animated scenes** (must NEVER be shorter than 65 seconds and NEVER longer than 165 seconds).
 - Each scene's "narration" MUST be natural, warm, human spoken Thai of **${lengthSpec.perSceneChars}** (no bullet markers, no stage directions, DO NOT mention LINE or any external chat app).
-- Choose a DIVERSE "visual_type" for each scene (NEVER repeat the same visual_type back-to-back!) from these exact 10 animated modules:
+- Choose a DIVERSE "visual_type" for each scene (NEVER repeat the same visual_type back-to-back, and NEVER use any visual_type more than twice in the same video!) from these exact 13 animated modules:
   1. "character_story" (Animated cartoon mascot — set "mood": "happy"|"thinking"|"shocked"|"stressed"|"eureka")
   2. "brain_dopamine" (Animated cartoon brain with firing neural synapses — set "meter_percent": 65..95)
   3. "animated_chart" (Vox-style growing bar chart — MUST include "chart_bars": [{"label":"<=10 chars","value":number,"unit":"%"} x 3])
@@ -1093,7 +1218,11 @@ CRITICAL STORYBOARD, DURATION & AFFILIATE RULES:
   8. "phone_trap" (Animated smartphone scrolling feed with popping notifications)
   9. "action_stairs" (Animated 3-step ascending staircase — MUST include "steps": [3 actionable Thai steps <=22 chars])
   10. "quote_spotlight" (Cinematic spotlight card + animated mini-mascot)
-- **3-SECOND VIRAL HOOK (CRITICAL)**: Scene 0 MUST open immediately with a jaw-dropping question, myth-buster, or counter-intuitive fact in the VERY FIRST 12 Thai words so viewers stop scrolling within 3 seconds! Use "character_story" (mood: "shocked" or "thinking"), and the final scene MUST be "action_stairs" or "character_story" (mood: "eureka" or "happy")!
+  11. "timeline_flow" (Animated 3-node vertical progression timeline — MUST include "steps": [3 short Thai labels <=20 chars])
+  12. "stat_radar" (Animated glowing circular radial impact gauge — set "meter_percent": 20..98 and "stat" <=12 chars)
+  13. "chat_bubble" (Animated modern chat / inner-dialogue bubbles — set "compare_left" and "compare_right" or 2-3 "steps")
+- **3-SECOND VIRAL HOOK & OPENING DIVERSITY (CRITICAL)**: Scene 0 MUST open immediately with a jaw-dropping question, myth-buster, or counter-intuitive fact in the VERY FIRST 12 Thai words so viewers stop scrolling within 3 seconds! Scene 0 MUST use "${openerModule}" as its visual_type (so consecutive videos NEVER look identical!), and the final scene MUST be "action_stairs" or "timeline_flow" or "quote_spotlight"!
+- **PIXABAY HD B-ROLL QUERY**: On EVERY scene, include "broll_query": 2 to 3 clean English search words describing concrete real-world video footage matching that scene (e.g., "coffee cup steam", "person sleeping night", "brain neon light", "busy city street", "forest morning sunlight").
 - **SMART AFFILIATE BASKET (CRITICAL)**: Recommend **3 high-converting physical products or books** sold on TikTok Shop / Shopee Thailand that DIRECTLY solve the problem discussed in this video (never random/unrelated items!), plus a natural Thai soft-sell pinned comment ("pin_comment_th") that points viewers to the basket without sounding pushy.
 
 Return strict JSON:
@@ -1112,7 +1241,8 @@ Return strict JSON:
   "scenes_th": [
     {
       "beat_label": "ตอนที่ 1 • เปิดประเด็น",
-      "visual_type": "character_story",
+      "visual_type": "${openerModule}",
+      "broll_query": "2-3 English Pixabay video keywords",
       "mood": "shocked",
       "visual_badge": "ข้อความสั้นในกรอบพูด (<=28 chars)",
       "headline": "หัวข้อหลักประจำฉาก (<=28 chars)",
@@ -1150,10 +1280,12 @@ Return strict JSON:
 
   // 2. Render True 24fps v5.0 Signature Video (Intro + 9 Animated Scenes + SFX + Outro)
   const outMp4 = path.join(workDir, `${prefix}.mp4`);
-  const { totalDuration, sizeMb } = await renderMotionStudioVideo({
+  const { totalDuration, sizeMb, hasBrollTrack } = await renderMotionStudioVideo({
     browser,
     motionSpec: {
-      mode: activeMode,
+      mode: (themeKey === 'editorial_sketch' || themeKey === 'minimal_white') ? 'sketch' : 'dark',
+      theme: themeKey,
+      visualStyle,
       title: data.title_th,
       scenes: rawScenes,
     },
@@ -1161,6 +1293,8 @@ Return strict JSON:
     audioDuration,
     outMp4,
     ambientMusic: AMBIENT_MUSIC,
+    workDir,
+    usedPixabayIds,
   });
 
   // 3. Render High-CTR 9:16 Viral Cover Thumbnail
@@ -1191,10 +1325,10 @@ Return strict JSON:
     slot_code: slot.slot_code,
     item_type: 'video',
     visual_mode: activeMode,
-    layout_style: 'signature_v5',
+    layout_style: themeKey,
     topic_source: customTopic ? 'custom_queue' : 'auto',
     voice_persona: persona.label,
-    visual_source: 'motion_studio_v5',
+    visual_source: hasBrollTrack ? `v8_${visualStyle}_hd` : `v8_${visualStyle}`,
     phase,
     platforms: slot.platforms,
     title_th: data.title_th,
@@ -1260,6 +1394,7 @@ async function main() {
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'clarity60-v3-'));
   const browser = await chromium.launch({ headless: true });
 
+  const usedPixabayIds = new Set();
   let successCount = 0;
   let failCount = 0;
   try {
@@ -1267,7 +1402,7 @@ async function main() {
       const slot = pendingSlots[slotIndex];
       try {
         if (slot.item_type === 'image') await generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir);
-        else await generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir);
+        else await generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir, usedPixabayIds);
         successCount++;
       } catch (slotErr) {
         failCount++;
