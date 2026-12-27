@@ -28,7 +28,7 @@ const execFileAsync = promisify(execFile);
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const PIXABAY_API_KEY = process.env.PIXABAY_API_KEY || '';
-const VISUAL_SOURCE_MODE = process.env.VISUAL_SOURCE_MODE || 'hybrid'; // hybrid (v8.0 default) | motion_studio | pixabay_motion
+const VISUAL_SOURCE_MODE = process.env.VISUAL_SOURCE_MODE || 'motion_studio'; // v11.0 Master Pro: custom-designed motion studio (zero stock spam)
 
 // ─── v8.0 Zero-Repeat Visual Diversity Pools ─────────────────────────────────
 const V8_THEMES = [
@@ -724,9 +724,10 @@ async function markCustomTopicUsed(queueId, targetDate) {
 }
 
 function pickInfographicLayout(targetDate, slotCode) {
-  const layouts = ['editorial', 'myth_vs_fact', 'timeline'];
+  const layouts = ['magazine_cover', 'myth_vs_fact', 'step_roadmap', 'bento_grid', 'creator_quote_poster', 'checklist_cheatsheet'];
   const dayNum = parseInt(targetDate.slice(-2), 10) || 1;
-  return layouts[(dayNum + (slotCode === 'IMG_2' ? 1 : 0)) % layouts.length];
+  const offset = slotCode === 'IMG_2' ? 3 : 0;
+  return layouts[(dayNum * 2 + offset) % layouts.length];
 }
 
 function getDailySlotPlan(phase) {
@@ -1268,8 +1269,15 @@ ${topicDirective}
 
 CRITICAL STORYBOARD, DURATION & AFFILIATE RULES:
 - Target spoken duration: **${lengthSpec.sec}** across **EXACTLY ${lengthSpec.scenes} animated scenes** (must NEVER be shorter than 65 seconds and NEVER longer than 165 seconds).
-- Each scene's "narration" MUST be natural, warm, human spoken Thai of **${lengthSpec.perSceneChars}** (no bullet markers, no stage directions, DO NOT mention LINE or any external chat app).
-- Choose a DIVERSE "visual_type" for each scene (NEVER repeat the same visual_type back-to-back, and NEVER use any visual_type more than twice in the same video!) from these exact 13 animated modules:
+- PRO THAI STORYTELLING STANDARD (CRITICAL): Write like Thailand's #1 viral educational storyteller (8 บรรทัดครึ่ง + Mission To The Moon + Kurzgesagt):
+  • Every scene's "narration" MUST be crisp, warm, natural everyday spoken Thai (${lengthSpec.perSceneChars}) — NEVER stiff translated textbook language, NEVER robotic filler, NO bullet markers, NO LINE mentions.
+  • Scene 0 MUST open with a 1-sentence stop-scroll curiosity hook or counter-intuitive everyday question.
+  • Each scene explains ONE clear idea with a relatable real-life analogy or concrete number so viewers instantly understand and love it.
+  • Every scene's "headline" MUST be punchy, readable in 1 second (3-6 Thai words, <= 26 chars).
+  • Final scene MUST deliver 1 unforgettable practical takeaway viewers want to save and share.
+- Choose a COMPLETELY UNIQUE "visual_type" for EVERY scene (STRICTLY ZERO REPEATS within the same video!) from these 21 studio-grade animated & 3D modules (prioritize the 3D & modern modules so videos never look repetitive!):
+  • NEW 3D & EDITORIAL MODULES: "brain_3d_network" (3D glowing neural synapse cluster), "icon_spotlight_3d" (3D floating glass sphere + stat + 2 side pills in "items"), "scale_balance_3d" (3D animated balance scale comparing 2 ideas in "items"), "battery_energy_3d" (3D glass energy/focus battery + stat), "iceberg_depth" (animated iceberg: visible tip vs hidden root cause in "items"), "funnel_filter" (3-tier glowing filter funnel using 3 labels in "items"), "compass_focus" (3D glowing focus compass locking onto insight), "before_after_wipe" (animated Before vs After transformation using 2 labels in "items").
+  • CLASSIC STUDIO MODULES:
   1. "character_story" (Animated cartoon mascot — set "mood": "happy"|"thinking"|"shocked"|"stressed"|"eureka")
   2. "brain_dopamine" (Animated cartoon brain with firing neural synapses — set "meter_percent": 65..95)
   3. "animated_chart" (Vox-style growing bar chart — MUST include "chart_bars": [{"label":"<=10 chars","value":number,"unit":"%"} x 3])
@@ -1340,32 +1348,43 @@ Return strict JSON:
   const { mp3Path } = await generateStudioVoice(fullScriptTh, 'th', persona, workDir, prefix);
   const audioDuration = await getAudioDuration(mp3Path);
 
-  // 1.5 v10.0 Full Anime / 3D Animation / Cinematic Scene Artwork Engine (NO repetitive vector boxes!)
-  const clipArtStyle = V10_ART_STYLES[(daySeed * 3 + slotIndex) % V10_ART_STYLES.length];
-  const altArtStyle = V10_ART_STYLES[(daySeed * 3 + slotIndex + 2) % V10_ART_STYLES.length];
-  let aiArtCount = 0;
+  // 1.5 v11.0 Master Pro: Strict Zero-Repeat 21-Module Visual Enforcer + 1 Occasional Bespoke 3D Insert (NO online stock spam!)
+  const V11_POOL = [
+    'icon_spotlight_3d', 'brain_3d_network', 'scale_balance_3d', 'battery_energy_3d',
+    'iceberg_depth', 'funnel_filter', 'compass_focus', 'before_after_wipe',
+    'vs_split', 'animated_chart', 'timeline_flow', 'stat_radar', 'chat_bubble',
+    'eureka_reveal', 'action_stairs', 'habit_loop', 'character_story', 'brain_dopamine',
+  ];
+  const usedModules = new Set();
+  const clipStartOffset = (daySeed * 5 + slotIndex * 3) % V11_POOL.length;
   for (let si = 0; si < rawScenes.length; si++) {
     const sc = rawScenes[si];
-    const skipForBroll = (visualStyle === 'cinematic_broll' && si % 2 === 1) || (visualStyle === 'hybrid_studio' && si % 3 === 1);
-    if (skipForBroll) continue;
-    const activeStyle = (si % 4 === 3) ? altArtStyle : clipArtStyle;
-    const sceneConcept = sc.broll_query || sc.headline || data.title_en || data.title_th;
-    const moodCue = sc.mood === 'stressed' ? 'tense dramatic contrast' : sc.mood === 'eureka' ? 'radiant golden breakthrough light' : sc.mood === 'shocked' ? 'electric dynamic energy' : 'warm engaging atmosphere';
-    const artPrompt = `Visual storytelling scene depicting: ${sceneConcept}. Art direction: ${activeStyle.prompt}. Mood: ${moodCue}.`;
-    const artPath = path.join(workDir, `${prefix}_art_${si}.png`);
-    let art = await generateGeminiVisual(artPrompt, '9:16', artPath);
-    if (!art) {
-      art = await fetchPixabayFallbackPhoto(sc.broll_query || data.title_en || 'brain light', artPath, usedPixabayIds);
+    if (!sc.visual_type || usedModules.has(sc.visual_type)) {
+      let pick = V11_POOL[(clipStartOffset + si * 2) % V11_POOL.length];
+      for (let k = 0; k < V11_POOL.length; k++) {
+        const cand = V11_POOL[(clipStartOffset + si + k) % V11_POOL.length];
+        if (!usedModules.has(cand)) { pick = cand; break; }
+      }
+      sc.visual_type = pick;
     }
+    usedModules.add(sc.visual_type);
+  }
+
+  // Generate 1 bespoke 3D conceptual visual insert on a standout middle scene (pure Gemini 3D art, ZERO stock photo fallback)
+  let aiArtCount = 0;
+  const insertIdx = Math.min(rawScenes.length - 1, 1 + ((daySeed + slotIndex) % Math.max(1, rawScenes.length - 2)));
+  if (rawScenes[insertIdx]) {
+    const sc = rawScenes[insertIdx];
+    const artPrompt = `Clean minimal 3D isometric studio render illustrating the concept of "${sc.broll_query || sc.headline || data.title_en}", floating sculptural 3D glass and matte ceramic objects, soft studio lighting, sleek editorial infographic aesthetic matching ${themeKey}, strictly zero text, no letters, no watermarks`;
+    const artPath = path.join(workDir, `${prefix}_3d_insert_${insertIdx}.png`);
+    const art = await generateGeminiVisual(artPrompt, '4:3', artPath);
     if (art && art.path) {
       const b64 = (await fs.readFile(art.path)).toString('base64');
       sc.art_data_uri = `data:${art.mime};base64,${b64}`;
-      sc.art_style_id = activeStyle.id;
-      aiArtCount++;
+      aiArtCount = 1;
     }
-    await new Promise((r) => setTimeout(r, 450));
   }
-  console.log(`🎨 v10.0 Visual Engine: style=${clipArtStyle.id} | layout=${layoutArch} | custom scenes=${aiArtCount}/${rawScenes.length}`);
+  console.log(`🎨 v11.0 Master Pro Studio: theme=${themeKey} | unique modules=[${rawScenes.map(s => s.visual_type).join(', ')}] | 3D insert=${aiArtCount}`);
 
   // 2. Render True 24fps v9.0 Signature Creator Video (5 Unique Layouts + Custom Avatar + Pixabay HD + AI Art)
   const outMp4 = path.join(workDir, `${prefix}.mp4`);
@@ -1376,7 +1395,6 @@ Return strict JSON:
       theme: themeKey,
       visualStyle,
       layoutArch,
-      artStyle: clipArtStyle.id,
       title: data.title_th,
       scenes: rawScenes,
     },
@@ -1416,7 +1434,7 @@ Return strict JSON:
     slot_code: slot.slot_code,
     item_type: 'video',
     visual_mode: activeMode,
-    layout_style: `${layoutArch}:${clipArtStyle.id}:${themeKey}`,
+    layout_style: `v11_pro:${themeKey}`,
     topic_source: customTopic ? 'custom_queue' : 'auto',
     voice_persona: persona.label,
     visual_source: hasBrollTrack ? `v8_${visualStyle}_hd` : `v8_${visualStyle}`,

@@ -73,7 +73,7 @@ const CREATOR_IMG = (typeof document !== 'undefined' && document.getElementById)
 if (CREATOR_IMG && SPEC.creatorAvatarUri) {
   CREATOR_IMG.src = SPEC.creatorAvatarUri;
 }
-const LAYOUT_ARCH = SPEC.layoutArch || 'cinema_fullbleed';
+const LAYOUT_ARCH = 'infographic_pro'; // v11.0 Locked Signature Clarity60 HUD (top pills + bottom waveform)
 const SCENE_ART_IMGS = {};
 if (typeof Image !== 'undefined' && Array.isArray(SPEC.scenes)) {
   SPEC.scenes.forEach((sc, idx) => {
@@ -438,9 +438,9 @@ function drawSparkle(c, x, y, size, color) {
 // ─── Reusable Animated Cartoon Mascot ("Nong Clarity") ───────────────────────
 function drawCartoonMascot(c, cx, cy, scale, localT, mood = 'happy', talking = true) {
   if (CREATOR_IMG && CREATOR_IMG.complete && CREATOR_IMG.naturalWidth > 0) {
-    const bob = Math.sin(localT * (talking ? 5.2 : 2.6)) * (talking ? 7 : 4);
-    const tilt = Math.sin(localT * 1.9) * 0.026;
-    const breath = 1 + Math.sin(localT * 2.4) * 0.015;
+    const bob = Math.sin(localT * 2.0) * 3.5;
+    const tilt = Math.sin(localT * 1.1) * 0.008;
+    const breath = 1 + Math.sin(localT * 1.8) * 0.010;
     c.save();
     c.translate(cx, cy + bob);
     c.scale(scale * breath, scale * breath);
@@ -865,15 +865,349 @@ function drawCreatorHostOverlay(scene, sceneIdx, localT, sceneDur) {
 }
 
 function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
-  const artImg = SCENE_ART_IMGS[sceneIdx];
-  if (artImg && artImg.complete && artImg.naturalWidth > 0 && !scene.use_broll) {
-    // Handled at full-canvas coordinates in renderFrame
-    return;
-  }
   const prog = clamp(localT / Math.max(1, sceneDur));
   const enter = easeOutBack(clamp(localT / 0.55));
-  const kind = scene.visual_type || 'character_story';
   const cx = W / 2, cy = 580;
+
+  // Occasional bespoke 3D AI visual showcase card (with sleek 3D floating depth + glass bezel)
+  const artImg = SCENE_ART_IMGS[sceneIdx];
+  if (artImg && artImg.complete && artImg.naturalWidth > 0 && !scene.use_broll) {
+    const zoom = 1.03 + 0.07 * prog;
+    const cardW = 870, cardH = 610;
+    ctx.save();
+    ctx.translate(cx, cy + 5);
+    ctx.scale(enter, enter);
+    // 3D depth pedestal shadow
+    drawCard(ctx, -cardW / 2 - 12, -cardH / 2 + 12, cardW + 24, cardH + 20, 42, 'rgba(0,0,0,0.22)', 'transparent', 0, false);
+    drawCard(ctx, -cardW / 2 - 8, -cardH / 2 - 8, cardW + 16, cardH + 16, 40, T.cardBg, T.accent, 4, true);
+    roundRectPath(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 34);
+    ctx.clip();
+    ctx.scale(zoom, zoom);
+    const ratio = Math.max(cardW / artImg.naturalWidth, cardH / artImg.naturalHeight);
+    const dw = artImg.naturalWidth * ratio;
+    const dh = artImg.naturalHeight * ratio;
+    ctx.drawImage(artImg, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+
+    if (scene.visual_badge || scene.stat) {
+      const bPop = easeOutBack(clamp((localT - 0.25) / 0.45));
+      ctx.save();
+      ctx.translate(cx, cy + cardH / 2 - 14);
+      ctx.scale(bPop, bPop);
+      drawCard(ctx, -230, -34, 460, 68, 34, T.cardBg, T.accent, 3.5, true);
+      ctx.font = '800 28px ' + FONT_FAM;
+      ctx.fillStyle = T.textMain;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(scene.visual_badge || scene.stat).slice(0, 26), 0, 2);
+      ctx.restore();
+    }
+    return;
+  }
+
+  const kind = scene.visual_type || 'icon_spotlight_3d';
+
+  // ── v11.0 NEW MODULE 1: 3D GLOWING NEURAL SYNAPSE NETWORK ──
+  if (kind === 'brain_3d_network') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    const nodes = [
+      { x: 0, y: -15, r: 44, col: T.accent, main: true },
+      { x: -240, y: -125, r: 26, col: T.accent2 },
+      { x: 240, y: -120, r: 26, col: T.accent3 },
+      { x: -270, y: 75, r: 24, col: T.good },
+      { x: 265, y: 80, r: 24, col: T.accent },
+      { x: -120, y: -185, r: 20, col: T.accent3 },
+      { x: 125, y: -180, r: 20, col: T.accent2 },
+      { x: -115, y: 155, r: 22, col: T.accent2 },
+      { x: 120, y: 155, r: 22, col: T.good },
+    ];
+    const links = [[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[1,5],[2,6],[3,7],[4,8],[5,6],[7,8]];
+    links.forEach(([a, b], li) => {
+      const na = nodes[a], nb = nodes[b];
+      ctx.strokeStyle = isSketch ? 'rgba(30,41,59,0.22)' : 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(na.x, na.y); ctx.lineTo(nb.x, nb.y); ctx.stroke();
+      const pulse = (localT * 0.9 + li * 0.23) % 1;
+      const px = na.x + (nb.x - na.x) * pulse;
+      const py = na.y + (nb.y - na.y) * pulse;
+      ctx.fillStyle = li % 2 === 0 ? T.accent : T.accent2;
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+    });
+    nodes.forEach((n, ni) => {
+      const bob = Math.sin(localT * 2.4 + ni) * 5;
+      const g = ctx.createRadialGradient(n.x - n.r * 0.3, n.y + bob - n.r * 0.3, 4, n.x, n.y + bob, n.r * 1.4);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.35, n.col);
+      g.addColorStop(1, 'rgba(0,0,0,0.45)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(n.x, n.y + bob, n.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = n.main ? 3.5 : 2; ctx.stroke();
+    });
+    const label = scene.visual_badge || scene.stat || 'โครงข่ายประสาท 3D';
+    drawCard(ctx, -230, 198, 460, 62, 31, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.92)', T.accent, 3, true);
+    ctx.font = '800 28px ' + FONT_FAM; ctx.fillStyle = T.textMain;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(label).slice(0, 26), 0, 230);
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 2: 3D FLOATING ICON SPOTLIGHT PEDESTAL ──
+  if (kind === 'icon_spotlight_3d') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    // 3D isometric pedestal base
+    ctx.save();
+    ctx.translate(0, 75);
+    const pGrad = ctx.createLinearGradient(-180, -40, 180, 60);
+    pGrad.addColorStop(0, T.accent2); pGrad.addColorStop(1, T.accent3);
+    ctx.fillStyle = pGrad;
+    ctx.globalAlpha = 0.25;
+    ctx.beginPath(); ctx.ellipse(0, 45, 200, 48, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = T.accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 32, 165, 36, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    // Orbiting 3D glass sphere
+    const floatY = -55 + Math.sin(localT * 2.6) * 12;
+    const spG = ctx.createRadialGradient(-35, floatY - 40, 14, 0, floatY, 128);
+    spG.addColorStop(0, '#FFFFFF');
+    spG.addColorStop(0.28, T.accent);
+    spG.addColorStop(0.85, T.accent3);
+    spG.addColorStop(1, '#0F172A');
+    ctx.fillStyle = spG;
+    ctx.beginPath(); ctx.arc(0, floatY, 118, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 4; ctx.stroke();
+    // Bold stat or glowing prism inside 3D sphere
+    ctx.font = '900 54px ' + FONT_FAM; ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const bigStat = scene.stat ? String(scene.stat).slice(0, 8) : '✦';
+    ctx.fillText(bigStat, 0, floatY + 4);
+    // Two floating side insight pills
+    const pills = (Array.isArray(scene.items) && scene.items.length >= 2)
+      ? scene.items.slice(0, 2)
+      : [scene.visual_badge || 'จุดเปลี่ยนสำคัญ', scene.headline || 'เข้าใจใน 60 วิ'];
+    pills.forEach((txt, pi) => {
+      const px = pi === 0 ? -245 : 245;
+      const py = pi === 0 ? -155 : 155;
+      drawCard(ctx, px - 155, py - 34, 310, 68, 22, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.92)', pi === 0 ? T.accent2 : T.accent, 3, true);
+      ctx.font = '800 24px ' + FONT_FAM; ctx.fillStyle = T.textMain;
+      ctx.fillText(String(txt).slice(0, 18), px, py + 2);
+    });
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 3: 3D ANIMATED BALANCE SCALE ──
+  if (kind === 'scale_balance_3d') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    const tiltAngle = Math.sin(localT * 1.4) * 0.14 - 0.08 * easeOutCubic(clamp(localT / 1.5));
+    // Pillar
+    ctx.fillStyle = T.accent;
+    roundRectPath(ctx, -16, -90, 32, 260, 14); ctx.fill();
+    roundRectPath(ctx, -110, 155, 220, 28, 14); ctx.fill();
+    // Beam
+    ctx.save();
+    ctx.translate(0, -80);
+    ctx.rotate(tiltAngle);
+    ctx.fillStyle = T.textMain;
+    roundRectPath(ctx, -290, -10, 580, 20, 10); ctx.fill();
+    // Left & Right 3D pans
+    const leftTxt = (scene.items && scene.items[0]) || 'วิธีเดิม';
+    const rightTxt = (scene.items && scene.items[1]) || 'วิธีใหม่';
+    [[-250, T.bad, leftTxt], [250, T.good, rightTxt]].forEach(([px, col, txt]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px, 10); ctx.lineTo(px - 60, 115); ctx.moveTo(px, 10); ctx.lineTo(px + 60, 115); ctx.stroke();
+      drawCard(ctx, px - 125, 110, 250, 82, 24, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.94)', col, 4, true);
+      ctx.font = '800 24px ' + FONT_FAM; ctx.fillStyle = T.textMain;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(txt).slice(0, 16), px, 152);
+    });
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 4: 3D GLASS ENERGY / FOCUS BATTERY ──
+  if (kind === 'battery_energy_3d') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    const fillFrac = 0.22 + 0.68 * easeOutCubic(clamp(localT / Math.max(1.8, sceneDur * 0.65)));
+    const bw = 500, bh = 210;
+    // Battery terminal
+    ctx.fillStyle = T.accent;
+    roundRectPath(ctx, bw / 2 + 4, -46, 28, 92, 12); ctx.fill();
+    // Outer 3D glass casing
+    drawCard(ctx, -bw / 2, -bh / 2, bw, bh, 36, isSketch ? '#F8FAFC' : 'rgba(15,23,42,0.85)', T.textMain, 5, true);
+    // Glowing liquid fill
+    const innerW = (bw - 28) * fillFrac;
+    const fGrad = ctx.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+    fGrad.addColorStop(0, T.accent2); fGrad.addColorStop(0.5, T.good); fGrad.addColorStop(1, T.accent);
+    ctx.fillStyle = fGrad;
+    roundRectPath(ctx, -bw / 2 + 14, -bh / 2 + 14, Math.max(36, innerW), bh - 28, 24);
+    ctx.fill();
+    // Specular glass highlight strip
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    roundRectPath(ctx, -bw / 2 + 24, -bh / 2 + 22, bw - 48, 28, 14); ctx.fill();
+    // Percentage readout
+    const pct = Math.round(fillFrac * 100);
+    ctx.font = '900 68px ' + FONT_FAM; ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(scene.stat ? String(scene.stat).slice(0, 10) : (pct + '%'), 0, 4);
+    ctx.font = '700 28px ' + FONT_FAM; ctx.fillStyle = T.textSub;
+    ctx.fillText(String(scene.visual_badge || 'ระดับพลังงานและโฟกัส').slice(0, 28), 0, 175);
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 5: ICEBERG DEPTH (SURFACE VS HIDDEN CAUSE) ──
+  if (kind === 'iceberg_depth') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    // Water horizon
+    const waterY = -45;
+    const wGrad = ctx.createLinearGradient(0, waterY, 0, 275);
+    wGrad.addColorStop(0, 'rgba(56,189,248,0.32)');
+    wGrad.addColorStop(1, 'rgba(15,23,42,0.72)');
+    ctx.fillStyle = wGrad;
+    roundRectPath(ctx, -412, waterY, 824, 322, 28); ctx.fill();
+    // Tip above water
+    ctx.fillStyle = '#E0F2FE';
+    ctx.beginPath(); ctx.moveTo(0, -235); ctx.lineTo(110, waterY); ctx.lineTo(-105, waterY); ctx.closePath(); ctx.fill();
+    // Giant submerged mass
+    const subG = ctx.createLinearGradient(0, waterY, 0, 235);
+    subG.addColorStop(0, T.accent2); subG.addColorStop(1, T.accent3);
+    ctx.fillStyle = subG;
+    ctx.beginPath(); ctx.moveTo(-105, waterY); ctx.lineTo(110, waterY); ctx.lineTo(220, 95); ctx.lineTo(45, 235); ctx.lineTo(-190, 145); ctx.closePath(); ctx.fill();
+    // Animated wave line
+    ctx.strokeStyle = '#7DD3FC'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let wx = -400; wx <= 400; wx += 20) {
+      const wy = waterY + Math.sin(wx * 0.03 + localT * 3.5) * 6;
+      if (wx === -400) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+    const topLbl = (scene.items && scene.items[0]) || 'สิ่งที่เห็นภายนอก';
+    const botLbl = (scene.items && scene.items[1]) || 'ต้นตอที่ซ่อนอยู่';
+    drawCard(ctx, 130, -195, 265, 66, 20, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.9)', T.accent2, 3, true);
+    ctx.font = '800 23px ' + FONT_FAM; ctx.fillStyle = T.textMain; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(topLbl).slice(0, 18), 262, -161);
+    drawCard(ctx, -395, 110, 310, 72, 20, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.92)', T.accent, 3.5, true);
+    ctx.fillText(String(botLbl).slice(0, 20), -240, 147);
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 6: 3-STAGE DECISION FUNNEL ──
+  if (kind === 'funnel_filter') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    const stages = (Array.isArray(scene.items) && scene.items.length >= 3)
+      ? scene.items.slice(0, 3)
+      : ['สิ่งรบกวนรอบตัว', 'คัดกรองเฉพาะจุดสำคัญ', 'ผลลัพธ์ที่เปลี่ยนชีวิต'];
+    const widths = [640, 460, 290];
+    const cols = [T.accent2, T.accent3, T.accent];
+    stages.forEach((st, si) => {
+      const sy = -185 + si * 145;
+      const w = widths[si];
+      drawCard(ctx, -w / 2, sy, w, 98, 28, cols[si], '#FFFFFF', 3, true);
+      ctx.font = '800 28px ' + FONT_FAM; ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(st).slice(0, 24), 0, sy + 50);
+    });
+    // Animated flowing light particle
+    const py = -220 + ((localT * 140) % 440);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(0, py, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 7: 3D PRECISION COMPASS / FOCUS DIAL ──
+  if (kind === 'compass_focus') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    // Dial rings
+    ctx.strokeStyle = T.accent2; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, -18, 178, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = T.accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -18, 148, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.strokeStyle = i % 3 === 0 ? T.accent : T.textSub;
+      ctx.lineWidth = i % 3 === 0 ? 5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 155, -18 + Math.sin(a) * 155);
+      ctx.lineTo(Math.cos(a) * 174, -18 + Math.sin(a) * 174);
+      ctx.stroke();
+    }
+    // Sweeping compass needle locking onto target
+    const angle = -Math.PI / 2 + Math.sin(localT * 1.8) * 0.25 * (1 - clamp(localT / 3.0));
+    ctx.save();
+    ctx.translate(0, -18);
+    ctx.rotate(angle);
+    ctx.fillStyle = T.accent;
+    ctx.beginPath(); ctx.moveTo(125, 0); ctx.lineTo(-14, -18); ctx.lineTo(-14, 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = T.accent2;
+    ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(-14, -14); ctx.lineTo(-14, 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    drawCard(ctx, -260, 195, 520, 66, 33, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.92)', T.accent, 3.5, true);
+    ctx.font = '800 28px ' + FONT_FAM; ctx.fillStyle = T.textMain;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(scene.visual_badge || scene.stat || 'โฟกัสให้ถูกทิศ').slice(0, 26), 0, 229);
+    ctx.restore();
+    return;
+  }
+
+  // ── v11.0 NEW MODULE 8: BEFORE VS AFTER TRANSFORMATION WIPE ──
+  if (kind === 'before_after_wipe') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(enter, enter);
+    drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
+    const split = -40 + easeOutCubic(clamp(localT / 1.4)) * 40;
+    const bTxt = (scene.items && scene.items[0]) || 'ก่อนปรับวิธีคิด';
+    const aTxt = (scene.items && scene.items[1]) || 'หลังเปลี่ยนระบบ';
+    // Left BEFORE card
+    drawCard(ctx, -395, -230, 370, 460, 30, isSketch ? '#FEF2F2' : 'rgba(127,29,29,0.28)', T.bad, 4, true);
+    ctx.font = '900 26px ' + FONT_FAM; ctx.fillStyle = T.bad; ctx.textAlign = 'center';
+    ctx.fillText('BEFORE', -210, -165);
+    ctx.font = '800 32px ' + FONT_FAM; ctx.fillStyle = T.textMain;
+    wrapTextLines(ctx, String(bTxt), 310).slice(0, 3).forEach((ln, i) => ctx.fillText(ln, -210, -25 + i * 44));
+    // Right AFTER card
+    drawCard(ctx, 25, -230, 370, 460, 30, isSketch ? '#ECFDF5' : 'rgba(6,78,59,0.32)', T.good, 4, true);
+    ctx.font = '900 26px ' + FONT_FAM; ctx.fillStyle = T.good; ctx.textAlign = 'center';
+    ctx.fillText('AFTER', 210, -165);
+    ctx.font = '800 32px ' + FONT_FAM; ctx.fillStyle = T.textMain;
+    wrapTextLines(ctx, String(aTxt), 310).slice(0, 3).forEach((ln, i) => ctx.fillText(ln, 210, -25 + i * 44));
+    // Glowing center arrow badge
+    ctx.save();
+    ctx.translate(split, 0);
+    ctx.fillStyle = T.accent;
+    ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '900 38px ' + FONT_FAM; ctx.fillStyle = '#FFFFFF'; ctx.textBaseline = 'middle';
+    ctx.fillText('→', 0, 3);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
 
   if (kind === 'character_story') {
     // Floating thought/speech bubble above mascot
@@ -2220,27 +2554,17 @@ window.renderFrame = function(globalT, overlayOnly = false) {
       const camScale = 1.0 + 0.035 * sProg;
       const camPanX = (activeIdx % 2 === 0 ? 1 : -1) * (sProg - 0.5) * 24;
 
-      const artImg = SCENE_ART_IMGS[activeIdx];
-      if (artImg && artImg.complete && artImg.naturalWidth > 0) {
-        ctx.save();
-        ctx.globalAlpha = fadeOut;
-        renderFullBleedSceneArt(artImg, localT, dur, activeIdx);
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.globalAlpha = fadeOut;
-        const baseCy = LAYOUT_ARCH === 'magazine_editorial' ? 800 : (LAYOUT_ARCH === 'creator_split' ? 500 : 580);
-        ctx.translate(W / 2 + camPanX, baseCy + enterSlide);
-        ctx.scale(camScale, camScale);
-        ctx.translate(-W / 2, -580);
-        renderSceneVisual(scene, localT, dur, activeIdx);
-        ctx.restore();
-      }
+      ctx.save();
+      ctx.globalAlpha = fadeOut;
+      ctx.translate(W / 2 + camPanX, 580 + enterSlide);
+      ctx.scale(camScale, camScale);
+      ctx.translate(-W / 2, -580);
+      renderSceneVisual(scene, localT, dur, activeIdx);
+      ctx.restore();
       drawCinematicVignette();
     }
   }
 
-  drawCreatorHostOverlay(scene, activeIdx, localT, dur);
   drawMotionHud(scene, activeIdx, localT, dur, globalT);
 };
 
