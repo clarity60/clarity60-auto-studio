@@ -12,13 +12,20 @@ try {
   }
 } catch {}
 
-let CREATOR_AVATAR_URI = '';
-try {
-  const avatarPath = path.resolve(__tplDir, '../web/creator-avatar.png');
-  if (fs.existsSync(avatarPath)) {
-    CREATOR_AVATAR_URI = 'data:image/png;base64,' + fs.readFileSync(avatarPath).toString('base64');
-  }
-} catch {}
+const CREATOR_AVATARS = { happy: '', thinking: '', shocked: '', stressed: '', eureka: '' };
+for (const [k, rel] of Object.entries({
+  happy: '../web/creator-avatar.png',
+  thinking: '../web/creator-thinking.png',
+  shocked: '../web/creator-shocked.png',
+  stressed: '../web/creator-stressed.png',
+  eureka: '../web/creator-eureka.png',
+})) {
+  try {
+    const p = path.resolve(__tplDir, rel);
+    if (fs.existsSync(p)) CREATOR_AVATARS[k] = 'data:image/png;base64,' + fs.readFileSync(p).toString('base64');
+  } catch {}
+}
+let CREATOR_AVATAR_URI = CREATOR_AVATARS.happy || '';
 
 /**
  * Clarity60 Auto-Studio v11.0 Master Pro — Multi-Style Social Post Infographic Engine
@@ -45,9 +52,10 @@ function getLogoHtml(size = 42) {
   return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#0F172A;border:2px solid #F59E0B;display:grid;place-items:center;color:#F59E0B;font-weight:900;font-size:${Math.round(size * 0.45)}px;">▲</div>`;
 }
 
-function getCreatorImgTag(styleStr = '') {
-  if (!CREATOR_AVATAR_URI) return '';
-  return `<img src="${CREATOR_AVATAR_URI}" alt="Clarity60 Host" style="${styleStr}" />`;
+function getCreatorImgTag(styleStr = '', mood = 'happy') {
+  const uri = CREATOR_AVATARS[mood] || CREATOR_AVATAR_URI;
+  if (!uri) return '';
+  return `<img src="${uri}" alt="Clarity60 Host" style="${styleStr}" />`;
 }
 
 const POST_PALETTES = {
@@ -285,7 +293,7 @@ export function renderInfographicHtml({
           <div style="font-size:22px;color:${P.textSub};margin-top:8px;line-height:1.38;">${escapeHtml(subtitle)}</div>
         </div>
         <div style="width:215px;height:215px;flex-shrink:0;border-radius:28px;background:${P.surfaceAlt};border:${borderW} solid ${P.border};box-shadow:${P.shadow};display:grid;place-items:center;overflow:hidden;padding:8px;">
-          ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;')}
+          ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;', 'thinking')}
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0;">
@@ -332,7 +340,7 @@ export function renderInfographicHtml({
       </div>
       <div style="display:flex;align-items:center;gap:18px;background:${P.surfaceAlt};border:${borderW} solid ${P.border};border-radius:22px;padding:12px 24px;box-shadow:${P.shadow};">
         <div style="width:118px;height:118px;flex-shrink:0;">
-          ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;')}
+          ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;', 'eureka')}
         </div>
         <div style="flex:1;">
           <div style="font-size:17px;font-weight:900;color:${P.accent};margin-bottom:4px;">สรุปจาก Clarity60 TH</div>
@@ -359,7 +367,7 @@ export function renderInfographicHtml({
         </div>
         <div style="background:${P.surfaceAlt};border:${borderW} solid ${P.border};border-radius:26px;padding:18px;box-shadow:${P.shadow};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
           <div style="width:225px;height:225px;">
-            ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;')}
+            ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;', 'shocked')}
           </div>
           <div style="margin-top:6px;font-size:18px;font-weight:900;color:${P.accent};">Clarity60 TH • เซฟไว้ดูซ้ำ</div>
         </div>
@@ -419,7 +427,7 @@ export function renderInfographicHtml({
           <div style="font-size:22px;color:${P.textSub};margin-top:8px;line-height:1.4;">${escapeHtml(subtitle)}</div>
         </div>
         <div style="width:205px;height:205px;flex-shrink:0;border-radius:50%;background:${P.surfaceAlt};border:4px solid ${P.accent};box-shadow:${P.shadow};overflow:hidden;padding:8px;">
-          ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;')}
+          ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;', 'eureka')}
         </div>
       </div>
       <div style="background:${P.surface};border:${borderW} solid ${P.border};border-radius:26px;padding:24px 28px;box-shadow:${P.shadow};display:flex;flex-direction:column;gap:20px;margin:12px 0 16px;">
@@ -537,7 +545,7 @@ export function renderVideoCoverHtml({
 
   <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;">
     <div style="width:460px;height:460px;border-radius:50%;background:${isDark ? 'rgba(255,255,255,0.05)' : '#FFF7ED'};border:5px solid ${accent};box-shadow:0 24px 60px rgba(0,0,0,0.35);display:grid;place-items:center;padding:18px;overflow:hidden;">
-      ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;')}
+      ${getCreatorImgTag('width:100%;height:100%;object-fit:contain;', 'eureka')}
     </div>
     ${hookLine ? `<div style="background:${accent};color:${accentText};padding:10px 30px;border-radius:999px;font-size:30px;font-weight:900;letter-spacing:0.3px;">⚡ ${escapeHtml(hookLine)}</div>` : ''}
     <div style="font-size:74px;font-weight:900;line-height:1.18;color:${textMain};text-shadow:${isDark ? '0 8px 28px rgba(0,0,0,0.55)' : 'none'};max-width:940px;">

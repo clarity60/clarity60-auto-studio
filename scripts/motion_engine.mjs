@@ -18,16 +18,31 @@ try {
  * window.renderFrameDataUrl(timeSec) and piped straight into FFmpeg.
  */
 
-let CREATOR_AVATAR_URI = '';
-try {
-  const avatarPath = path.resolve(__meDir, '../web/creator-avatar.png');
-  if (fs.existsSync(avatarPath)) {
-    CREATOR_AVATAR_URI = 'data:image/png;base64,' + fs.readFileSync(avatarPath).toString('base64');
-  }
-} catch {}
+const CREATOR_AVATAR_URIS = { happy: '', thinking: '', shocked: '', stressed: '', eureka: '' };
+const AVATAR_FILES = {
+  happy: '../web/creator-avatar.png',
+  thinking: '../web/creator-thinking.png',
+  shocked: '../web/creator-shocked.png',
+  stressed: '../web/creator-stressed.png',
+  eureka: '../web/creator-eureka.png',
+};
+for (const [moodKey, relPath] of Object.entries(AVATAR_FILES)) {
+  try {
+    const p = path.resolve(__meDir, relPath);
+    if (fs.existsSync(p)) {
+      CREATOR_AVATAR_URIS[moodKey] = 'data:image/png;base64,' + fs.readFileSync(p).toString('base64');
+    }
+  } catch {}
+}
+let CREATOR_AVATAR_URI = CREATOR_AVATAR_URIS.happy || '';
 
 export function buildMotionStudioHtml(spec) {
-  const enrichedSpec = { ...spec, logoDataUri: spec.logoDataUri || OFFICIAL_LOGO_URI, creatorAvatarUri: spec.creatorAvatarUri || CREATOR_AVATAR_URI };
+  const enrichedSpec = {
+    ...spec,
+    logoDataUri: spec.logoDataUri || OFFICIAL_LOGO_URI,
+    creatorAvatarUri: spec.creatorAvatarUri || CREATOR_AVATAR_URI,
+    creatorAvatars: { ...CREATOR_AVATAR_URIS, ...(spec.creatorAvatars || {}) },
+  };
   const safeSpecJson = JSON.stringify(enrichedSpec).replace(/<\/script>/gi, '<\\/script>');
 
   return `<!DOCTYPE html>
@@ -72,6 +87,16 @@ if (LOGO_IMG && SPEC.logoDataUri) {
 const CREATOR_IMG = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('creatorAvatar') : null;
 if (CREATOR_IMG && SPEC.creatorAvatarUri) {
   CREATOR_IMG.src = SPEC.creatorAvatarUri;
+}
+const CREATOR_IMGS = { happy: CREATOR_IMG };
+if (typeof Image !== 'undefined' && SPEC.creatorAvatars) {
+  for (const mk of ['happy', 'thinking', 'shocked', 'stressed', 'eureka']) {
+    if (SPEC.creatorAvatars[mk]) {
+      const im = new Image();
+      im.src = SPEC.creatorAvatars[mk];
+      CREATOR_IMGS[mk] = im;
+    }
+  }
 }
 const LAYOUT_ARCH = 'infographic_pro'; // v11.0 Locked Signature Clarity60 HUD (top pills + bottom waveform)
 const SCENE_ART_IMGS = {};
@@ -437,7 +462,10 @@ function drawSparkle(c, x, y, size, color) {
 
 // ─── Reusable Animated Cartoon Mascot ("Nong Clarity") ───────────────────────
 function drawCartoonMascot(c, cx, cy, scale, localT, mood = 'happy', talking = true) {
-  if (CREATOR_IMG && CREATOR_IMG.complete && CREATOR_IMG.naturalWidth > 0) {
+  const activeAvatar = (CREATOR_IMGS && CREATOR_IMGS[mood] && CREATOR_IMGS[mood].complete && CREATOR_IMGS[mood].naturalWidth > 0)
+    ? CREATOR_IMGS[mood]
+    : CREATOR_IMG;
+  if (activeAvatar && activeAvatar.complete && activeAvatar.naturalWidth > 0) {
     const bob = Math.sin(localT * 2.0) * 3.5;
     const tilt = Math.sin(localT * 1.1) * 0.008;
     const breath = 1 + Math.sin(localT * 1.8) * 0.010;
@@ -464,7 +492,7 @@ function drawCartoonMascot(c, cx, cy, scale, localT, mood = 'happy', talking = t
     c.shadowColor = isSketch ? 'rgba(15,23,42,0.22)' : 'rgba(0,0,0,0.55)';
     c.shadowBlur = 28;
     c.shadowOffsetY = 12;
-    c.drawImage(CREATOR_IMG, -drawSize / 2, -drawSize / 2 - 12, drawSize, drawSize);
+    c.drawImage(activeAvatar, -drawSize / 2, -drawSize / 2 - 12, drawSize, drawSize);
     c.restore();
 
     // Floating mood accent badge
@@ -1020,8 +1048,8 @@ function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
     ctx.fillStyle = T.textMain;
     roundRectPath(ctx, -290, -10, 580, 20, 10); ctx.fill();
     // Left & Right 3D pans
-    const leftTxt = (scene.items && scene.items[0]) || 'วิธีเดิม';
-    const rightTxt = (scene.items && scene.items[1]) || 'วิธีใหม่';
+    const leftTxt = (scene.items && scene.items[0]) || scene.compare_left || (scene.steps && scene.steps[0]) || 'ฝั่งที่ 1';
+    const rightTxt = (scene.items && scene.items[1]) || scene.compare_right || (scene.steps && scene.steps[1]) || scene.headline || 'ฝั่งที่ 2';
     [[-250, T.bad, leftTxt], [250, T.good, rightTxt]].forEach(([px, col, txt]) => {
       ctx.strokeStyle = col; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(px, 10); ctx.lineTo(px - 60, 115); ctx.moveTo(px, 10); ctx.lineTo(px + 60, 115); ctx.stroke();
@@ -1098,8 +1126,8 @@ function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
       if (wx === -400) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
     }
     ctx.stroke();
-    const topLbl = (scene.items && scene.items[0]) || 'สิ่งที่เห็นภายนอก';
-    const botLbl = (scene.items && scene.items[1]) || 'ต้นตอที่ซ่อนอยู่';
+    const topLbl = (scene.items && scene.items[0]) || scene.compare_left || scene.visual_badge || 'ผิวเผิน';
+    const botLbl = (scene.items && scene.items[1]) || scene.compare_right || scene.headline || 'เบื้องหลังจริง';
     drawCard(ctx, 130, -195, 265, 66, 20, isSketch ? '#FFFFFF' : 'rgba(15,23,42,0.9)', T.accent2, 3, true);
     ctx.font = '800 23px ' + FONT_FAM; ctx.fillStyle = T.textMain; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(topLbl).slice(0, 18), 262, -161);
@@ -1117,7 +1145,7 @@ function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
     drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
     const stages = (Array.isArray(scene.items) && scene.items.length >= 3)
       ? scene.items.slice(0, 3)
-      : ['สิ่งรบกวนรอบตัว', 'คัดกรองเฉพาะจุดสำคัญ', 'ผลลัพธ์ที่เปลี่ยนชีวิต'];
+      : (Array.isArray(scene.steps) && scene.steps.length >= 3 ? scene.steps.slice(0, 3) : [scene.compare_left || 'จุดเริ่มต้น', scene.visual_badge || 'กลไกสำคัญ', scene.compare_right || scene.headline || 'ผลลัพธ์']);
     const widths = [640, 460, 290];
     const cols = [T.accent2, T.accent3, T.accent];
     stages.forEach((st, si) => {
@@ -1183,8 +1211,8 @@ function renderSceneVisual(scene, localT, sceneDur, sceneIdx = 0) {
     ctx.scale(enter, enter);
     drawCard(ctx, -430, -295, 860, 590, 40, T.cardBg, T.cardBorder, 3.5, true);
     const split = -40 + easeOutCubic(clamp(localT / 1.4)) * 40;
-    const bTxt = (scene.items && scene.items[0]) || 'ก่อนปรับวิธีคิด';
-    const aTxt = (scene.items && scene.items[1]) || 'หลังเปลี่ยนระบบ';
+    const bTxt = (scene.items && scene.items[0]) || scene.compare_left || 'ก่อนปรับเปลี่ยน';
+    const aTxt = (scene.items && scene.items[1]) || scene.compare_right || scene.headline || 'หลังปรับเปลี่ยน';
     // Left BEFORE card
     drawCard(ctx, -395, -230, 370, 460, 30, isSketch ? '#FEF2F2' : 'rgba(127,29,29,0.28)', T.bad, 4, true);
     ctx.font = '900 26px ' + FONT_FAM; ctx.fillStyle = T.bad; ctx.textAlign = 'center';
@@ -2312,34 +2340,37 @@ function drawSignatureIntro(t) {
   ctx.save();
   ctx.globalAlpha = exitAlpha;
 
-  // Expanding shockwave ring
+  // Expanding shockwave ring behind cartoon host
   ctx.beginPath();
-  ctx.arc(W / 2, 680, 110 + easeOutQuart(p) * 340, 0, Math.PI * 2);
-  ctx.strokeStyle = isSketch ? 'rgba(234,88,12,' + (1 - p) * 0.45 + ')' : 'rgba(245,158,11,' + (1 - p) * 0.55 + ')';
+  ctx.arc(W / 2, 695, 130 + easeOutQuart(p) * 340, 0, Math.PI * 2);
+  ctx.strokeStyle = isSketch ? 'rgba(234,88,12,' + (1 - p) * 0.42 + ')' : 'rgba(245,158,11,' + (1 - p) * 0.52 + ')';
   ctx.lineWidth = 8;
   ctx.stroke();
 
-  // Animated Clarity60 Prism Logo
+  // Glowing Clarity60 Prism Logo above host
   ctx.save();
-  ctx.translate(W / 2, 680);
+  ctx.translate(W / 2, 340);
   ctx.scale(logoPop, logoPop);
-  drawPrismLogo(ctx, 0, 0, 220, (1 - easeOutCubic(clamp(t / 0.7))) * -0.45);
+  drawPrismLogo(ctx, 0, 0, 165, (1 - easeOutCubic(clamp(t / 0.6))) * -0.35);
   ctx.restore();
+
+  // Animated 2D Cartoon Host (Eureka / Happy Pose)
+  drawCartoonMascot(ctx, W / 2, 695, 1.18 * logoPop, t, 'eureka', true);
 
   // Brand Tag Pill
   ctx.save();
-  ctx.translate(W / 2, 875);
+  ctx.translate(W / 2, 955);
   ctx.scale(titlePop, titlePop);
-  drawCard(ctx, -260, -34, 520, 68, 34, T.accent, null, 0, true);
-  ctx.font = '900 32px ' + FONT_FAM;
+  drawCard(ctx, -250, -32, 500, 64, 32, T.accent, null, 0, true);
+  ctx.font = '900 30px ' + FONT_FAM;
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('CLARITY60 TH • รู้ให้ชัดใน 2 นาที', 0, 2);
+  ctx.fillText('CLARITY60 TH • เข้าใจใน 60 วิ', 0, 2);
   ctx.restore();
 
   // Episode Title Flash
   ctx.save();
-  ctx.translate(W / 2, 1080 + (1 - easeOutCubic(clamp((t - 0.25) / 0.5))) * 45);
+  ctx.translate(W / 2, 1175 + (1 - easeOutCubic(clamp((t - 0.25) / 0.5))) * 45);
   ctx.scale(titlePop, titlePop);
   ctx.font = '900 68px ' + FONT_FAM;
   ctx.fillStyle = T.textMain;

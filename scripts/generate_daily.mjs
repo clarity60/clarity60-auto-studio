@@ -356,6 +356,23 @@ async function generateGeminiVisual(imagePrompt, aspectRatio, outPath) {
       console.warn(`⚠️ Gemini Image (${model}) warning: ${err.message}`);
     }
   }
+  // Free commercial-safe Flux fallback (Pollinations.ai) when Gemini free-tier image quota is 0
+  try {
+    const [w, h] = aspectRatio === '16:9' ? [1024, 576] : aspectRatio === '9:16' ? [768, 1344] : [1024, 768];
+    const seed = Math.floor(Math.random() * 999999);
+    const enc = encodeURIComponent(fullPrompt.slice(0, 420));
+    const pollUrl = `https://image.pollinations.ai/prompt/${enc}?width=${w}&height=${h}&seed=${seed}&nologo=true&enhance=true`;
+    const res = await fetch(pollUrl, { headers: { 'User-Agent': 'Mozilla/5.0 Clarity60Studio/12.0' } });
+    if (res.ok && String(res.headers.get('content-type') || '').startsWith('image/')) {
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > 15000) {
+        await fs.writeFile(outPath, buf);
+        return { path: outPath, mime: res.headers.get('content-type').split(';')[0] || 'image/jpeg', source: 'pollinations_flux' };
+      }
+    }
+  } catch (err) {
+    console.warn(`⚠️ Pollinations fallback warning: ${err.message}`);
+  }
   return null;
 }
 
@@ -1068,7 +1085,7 @@ async function buildBrollTrack(timedScenes, outroDur, outBrollMp4, workDir, used
 
 async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDuration, outMp4, ambientMusic = true, workDir = null, usedPixabayIds = new Set() }) {
   const fps = 24;
-  const introDur = 0.0; // Instant 3-second scroll-stopping hook at 0.0s!
+  const introDur = 2.2; // v12.0 Signature Animated Title Opener (Cartoon Host + Episode Title)
   const outroDur = 3.5;
   const contentDuration = Number((audioDuration + 0.8).toFixed(2));
   const totalDuration = Number((introDur + contentDuration + outroDur).toFixed(2));
@@ -1428,7 +1445,8 @@ Return strict JSON:
       "chart_bars": [{"label":"เดิม","value":25,"unit":"%"},{"label":"ปรับ","value":68,"unit":"%"},{"label":"ใหม่","value":92,"unit":"%"}],
       "compare_left": "ความเชื่อเดิม",
       "compare_right": "ความจริงใหม่",
-      "steps": ["ขั้นที่ 1", "ขั้นที่ 2", "ขั้นที่ 3"]
+      "steps": ["ขั้นที่ 1", "ขั้นที่ 2", "ขั้นที่ 3"],
+      "items": ["คำสั้นเฉพาะเรื่องที่ 1 (<=16 ตัวอักษร)", "คำสั้นเฉพาะเรื่องที่ 2 (<=16 ตัวอักษร)", "คำสั้นเฉพาะเรื่องที่ 3 (<=16 ตัวอักษร)"]
     }
   ]
 }`;
@@ -1476,21 +1494,41 @@ Return strict JSON:
     usedModules.add(sc.visual_type);
   }
 
-  // Generate 1 bespoke 3D conceptual visual insert on a standout middle scene (pure Gemini 3D art, ZERO stock photo fallback)
+  // v12.0 Living Animation Mixer:
+  // 1) Guarantee 2 expressive Character Storytelling scenes with DISTINCT moods (never static!)
+  const moodArc = ['thinking', 'shocked', 'stressed', 'eureka'];
+  if (rawScenes[0]) {
+    rawScenes[0].visual_type = 'character_story';
+    rawScenes[0].mood = moodArc[(daySeed + slotIndex) % 2]; // thinking or shocked hook
+  }
+  const midCharIdx = Math.min(rawScenes.length - 1, Math.max(2, Math.floor(rawScenes.length * 0.55)));
+  if (rawScenes[midCharIdx]) {
+    rawScenes[midCharIdx].visual_type = 'character_story';
+    rawScenes[midCharIdx].mood = (slotIndex % 2 === 0) ? 'eureka' : 'stressed';
+  }
+
+  // 2) Generate 3 bespoke Pixar-3D / Anime storytelling illustration cards for middle scenes!
+  const v12ArtStyles = [
+    'Pixar and Disney style 3D animated movie frame, expressive stylized 3D visual storytelling, warm cinematic rim lighting, Octane render',
+    'Vibrant Japanese anime film still in the style of Makoto Shinkai, luminous dramatic lighting, rich atmospheric depth, crisp cel-shading',
+    'Handcrafted 3D claymation miniature diorama scene, tactile matte textures, charming storytelling props, warm studio softbox lighting',
+  ];
+  const clipStylePrompt = v12ArtStyles[(daySeed + slotIndex) % v12ArtStyles.length];
   let aiArtCount = 0;
-  const insertIdx = Math.min(rawScenes.length - 1, 1 + ((daySeed + slotIndex) % Math.max(1, rawScenes.length - 2)));
-  if (rawScenes[insertIdx]) {
-    const sc = rawScenes[insertIdx];
-    const artPrompt = `Clean minimal 3D isometric studio render illustrating the concept of "${sc.broll_query || sc.headline || data.title_en}", floating sculptural 3D glass and matte ceramic objects, soft studio lighting, sleek editorial infographic aesthetic matching ${themeKey}, strictly zero text, no letters, no watermarks`;
-    const artPath = path.join(workDir, `${prefix}_3d_insert_${insertIdx}.png`);
+  for (let si = 1; si < rawScenes.length - 1 && aiArtCount < 3; si++) {
+    if (si === midCharIdx) continue;
+    const sc = rawScenes[si];
+    if (['animated_chart', 'vs_split', 'action_stairs'].includes(sc.visual_type)) continue;
+    const artPrompt = `${clipStylePrompt}, depicting the visual concept of: ${sc.broll_query || sc.headline || data.title_en}, clean focal composition, strictly text-free, no words, no letters, no watermarks`;
+    const artPath = path.join(workDir, `${prefix}_anim_art_${si}.png`);
     const art = await generateGeminiVisual(artPrompt, '4:3', artPath);
     if (art && art.path) {
       const b64 = (await fs.readFile(art.path)).toString('base64');
       sc.art_data_uri = `data:${art.mime};base64,${b64}`;
-      aiArtCount = 1;
+      aiArtCount++;
     }
   }
-  console.log(`🎨 v11.0 Master Pro Studio: theme=${themeKey} | unique modules=[${rawScenes.map(s => s.visual_type).join(', ')}] | 3D insert=${aiArtCount}`);
+  console.log(`🎬 v12.0 Living Animation Studio: theme=${themeKey} | 5-mood character + ${aiArtCount} illustrated 3D/Anime scenes | modules=[${rawScenes.map(s => s.visual_type).join(', ')}]`);
 
   // 2. Render True 24fps v9.0 Signature Creator Video (5 Unique Layouts + Custom Avatar + Pixabay HD + AI Art)
   const outMp4 = path.join(workDir, `${prefix}.mp4`);
