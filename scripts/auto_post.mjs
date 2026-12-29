@@ -105,7 +105,7 @@ export function buildPlatformCaptions(item) {
   const ytDesc = [
     title,
     cap,
-    '━━━━━━━━━━━━━━━\n📌 ติดตาม Clarity60 TH ได้ทุกช่องทาง\n• Facebook: Clarity60 TH\n• Instagram: @clarity60th\n• TikTok: @clarity60th\n• YouTube: Clarity60 TH\n━━━━━━━━━━━━━━━',
+    '━━━━━━━━━━━━━━━\n📌 ติดตาม Clarity60 TH ได้ทุกช่องทาง\n• Facebook: Clarity60 TH\n• Instagram: @clarity60th\n• TikTok: @clarity60.th\n• YouTube: Clarity60 TH\n━━━━━━━━━━━━━━━',
     ytTags,
   ].filter(Boolean).join('\n\n');
 

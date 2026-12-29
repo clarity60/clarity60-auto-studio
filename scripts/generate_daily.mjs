@@ -885,6 +885,7 @@ function findDuplicateMatch(candTh, candEn, usedRecords) {
 
 async function generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir) {
   const customTopic = await pullNextCustomTopic('image');
+  const trendTopic = null;
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const layoutStyle = pickInfographicLayout(targetDate, slot.slot_code);
 
