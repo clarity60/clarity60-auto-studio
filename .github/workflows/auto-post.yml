@@ -2,10 +2,13 @@ name: Clarity60 Auto-Post (FB + IG + Shorts)
 
 on:
   schedule:
-    # 4 Golden Hours daily (Bangkok UTC+7)
-    # 08:00 BKK = 01:00 UTC | 12:00 BKK = 05:00 UTC | 18:00 BKK = 11:00 UTC | 20:30 BKK = 13:30 UTC
+    # 6 Golden Hours daily (Bangkok UTC+7) — covers all 4 Reels + 2 Images on FB & IG every day
+    # 08:00 BKK = 01:00 UTC | 10:30 BKK = 03:30 UTC | 12:30 BKK = 05:30 UTC
+    # 15:30 BKK = 08:30 UTC | 18:00 BKK = 11:00 UTC | 20:30 BKK = 13:30 UTC
     - cron: '0 1 * * *'
-    - cron: '0 5 * * *'
+    - cron: '30 3 * * *'
+    - cron: '30 5 * * *'
+    - cron: '30 8 * * *'
     - cron: '0 11 * * *'
     - cron: '30 13 * * *'
   workflow_dispatch:
