@@ -21,7 +21,7 @@ on:
           - week1
           - week2
       visual_source_mode:
-        description: 'รูปแบบภาพเคลื่อนไหว (motion_studio = การ์ตูนและโมชันแอนิเมชัน 24fps สร้างเอง 100%)'
+        description: 'รูปแบบภาพเคลื่อนไหว (hybrid = ผสมคลิปจริง Pixabay + 8 ธีมโมชันไม่ซ้ำ แนะนำ v8.0)'
         required: false
         default: 'motion_studio'
         type: choice
@@ -72,7 +72,7 @@ permissions:
 jobs:
   build-daily-content:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -100,7 +100,7 @@ jobs:
           npm install
           npx playwright install chromium
 
-      - name: Run Clarity60 v5.2 Ultimate Signature Studio
+      - name: Run Clarity60 v8.0 Zero-Repeat Visual Studio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
