@@ -83,5 +83,6 @@ jobs:
           POST_MODE: ${{ inputs.post_mode || 'next' }}
           POST_PLATFORMS: ${{ inputs.platforms || 'fb,ig,yt' }}
           YT_PRIVACY_STATUS: ${{ inputs.yt_privacy || 'private' }}
+          YT_DAILY_CAP: '2'
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: node scripts/auto_post.mjs
