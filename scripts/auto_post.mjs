@@ -29,6 +29,7 @@ const YT_CLIENT_ID = (process.env.YT_CLIENT_ID || '').trim();
 const YT_CLIENT_SECRET = (process.env.YT_CLIENT_SECRET || '').trim();
 const YT_REFRESH_TOKEN = (process.env.YT_REFRESH_TOKEN || '').trim();
 const YT_PRIVACY_STATUS = (process.env.YT_PRIVACY_STATUS || 'private').trim(); // private | unlisted | public
+const YT_DAILY_CAP = Math.max(1, Number(process.env.YT_DAILY_CAP || 2)); // v13.0 Growth Cap: 2 top Shorts/day so clips don't cannibalize seed views
 
 // Controls
 const POST_MODE = (process.env.POST_MODE || 'next').trim(); // next (1 per platform) | all
@@ -110,6 +111,22 @@ export function buildPlatformCaptions(item) {
   ].filter(Boolean).join('\n\n');
 
   return { fb, ig, ytTitle, ytDesc, ytTagArray };
+}
+
+function orderInterleavedItems(items) {
+  const videos = items
+    .filter((i) => i.item_type === 'video')
+    .sort((a, b) => String(a.slot_code || '').localeCompare(String(b.slot_code || '')));
+  const images = items
+    .filter((i) => i.item_type !== 'video')
+    .sort((a, b) => String(a.slot_code || '').localeCompare(String(b.slot_code || '')));
+  const ordered = [];
+  const maxLen = Math.max(videos.length, images.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (videos[i]) ordered.push(videos[i]);
+    if (images[i]) ordered.push(images[i]);
+  }
+  return ordered;
 }
 
 function sleep(ms) {
@@ -331,7 +348,7 @@ async function main() {
   const igReady = Boolean(IG_USER_ID && FB_PAGE_ACCESS_TOKEN) && REQUESTED_PLATFORMS.has('ig');
   const ytReady = Boolean(YT_CLIENT_ID && YT_CLIENT_SECRET && YT_REFRESH_TOKEN) && REQUESTED_PLATFORMS.has('yt');
 
-  console.log(`🚀 Clarity60 Auto-Poster v7.0 | Date: ${TARGET_DATE} | Mode: ${POST_MODE} | DryRun: ${DRY_RUN}`);
+  console.log(`🚀 Clarity60 Auto-Poster v7.2 (6-Slot FB/IG + 2/Day YT Growth Cap) | Date: ${TARGET_DATE} | Mode: ${POST_MODE} | DryRun: ${DRY_RUN}`);
   console.log(`   Channels active -> FB: ${fbReady ? 'ON' : 'SKIP'} | IG: ${igReady ? 'ON' : 'SKIP'} | YT Shorts: ${ytReady ? 'ON' : 'SKIP'} (privacy=${YT_PRIVACY_STATUS})`);
 
   if (!fbReady && !igReady && !ytReady && !DRY_RUN) {
@@ -352,10 +369,15 @@ async function main() {
     return;
   }
 
+  const orderedItems = orderInterleavedItems(items);
+  console.log(`   Queue order: ${orderedItems.map((i) => i.slot_code).join(' -> ')}`);
+
+  const ytAlreadyPostedToday = items.filter((i) => Boolean(i.yt_video_id)).length;
   const counts = { fb: 0, ig: 0, yt: 0 };
+  console.log(`   YT Daily Cap: ${ytAlreadyPostedToday}/${YT_DAILY_CAP} uploaded today`);
   const limitPerPlatform = POST_MODE === 'all' ? 99 : 1;
 
-  for (const item of items) {
+  for (const item of orderedItems) {
     if (!item.media_th_url) {
       console.log(`⏭️ Skipping ${item.slot_code} (no active media_th_url)`);
       continue;
@@ -406,7 +428,7 @@ async function main() {
     }
 
     // YouTube Shorts (Video only)
-    if ((ytReady || DRY_RUN) && REQUESTED_PLATFORMS.has('yt') && item.item_type === 'video' && plats.includes('yt_th') && !item.yt_video_id && counts.yt < limitPerPlatform) {
+    if ((ytReady || DRY_RUN) && REQUESTED_PLATFORMS.has('yt') && item.item_type === 'video' && plats.includes('yt_th') && !item.yt_video_id && counts.yt < limitPerPlatform && (ytAlreadyPostedToday + counts.yt) < YT_DAILY_CAP) {
       try {
         if (DRY_RUN) {
           console.log(`[DRY RUN] YT Shorts ${item.slot_code}: "${caps.ytTitle}" (${caps.ytTitle.length}/100 chars)`);

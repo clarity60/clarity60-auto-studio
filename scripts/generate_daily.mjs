@@ -809,6 +809,22 @@ function getDayOfYear(dateStr) {
   return Math.max(0, Math.floor((cur - start) / 86400000));
 }
 
+const VIRAL_TITLE_FORMULAS = [
+  'SHOCK STAT / NUMBER (e.g., "แค่ 15 นาทีนี้ สมองพังไม่รู้ตัว", "70% ของคนเก่งพลาดเรื่องนี้") — NEVER start with กับดัก',
+  'RELATABLE QUESTION (e.g., "เคยเดินเข้าห้องแล้วลืมไหม?", "ทำไมยิ่งพัก ยิ่งเหนื่อย?") — NEVER start with กับดัก',
+  'MYTH BUSTER (e.g., "เลิกเชื่อเรื่องนอน 8 ชม. ได้แล้ว", "ความจริงเรื่องกาแฟที่คนไม่รู้") — NEVER start with กับดัก',
+  'SHARP VS COMPARISON (e.g., "ตื่นตี 5 vs นอนดึก สมองต่างกันยังไง?") — NEVER start with กับดัก',
+  'INSTANT RULE / HACK (e.g., "กฎ 2 นาที หยุดผัดวันประกันพรุ่ง", "วิธีรีเซ็ตสมองใน 60 วิ") — NEVER start with กับดัก',
+  'PSYCHOLOGY SECRET (e.g., "สัญญาณเงียบที่บอกว่าเขากำลังโกหก", "ทำไมเราชอบคนที่ไม่ชอบเรา?") — NEVER start with กับดัก',
+  'SCIENCE DISCOVERY (e.g., "นักวิทย์พบวิธีจำแม่นขึ้น 2 เท่า", "สมองทำอะไรตอนเรากำลังเหม่อ?") — NEVER start with กับดัก',
+  'HIDDEN DAILY HABIT (e.g., "นิสัยตอนเช้าที่ขโมยพลังงานทั้งวัน", "อย่าทำสิ่งนี้ก่อนนอนเด็ดขาด") — NEVER start with กับดัก',
+];
+
+function isBannedTitlePattern(title) {
+  const t = String(title || '').trim();
+  return t.includes('กับดัก');
+}
+
 function pickUniquePillar(targetDate, slotIndex, attempt = 0) {
   const dayIdx = getDayOfYear(targetDate);
   const idx = (dayIdx * 7 + slotIndex * 5 + attempt * 11) % UNIQUE_TOPIC_PILLARS.length;
@@ -894,6 +910,7 @@ async function generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords
   const rejectedThisSlot = [];
   for (let attempt = 0; attempt < 4; attempt++) {
     const topicDomain = pickUniquePillar(targetDate, slotIndex, attempt);
+    const titleFormula = VIRAL_TITLE_FORMULAS[(daySeed + slotIndex * 2 + attempt) % VIRAL_TITLE_FORMULAS.length];
     const topicDirective = customTopic
       ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
       : trendTopic
@@ -918,7 +935,7 @@ ${layoutHint}
 Return strict JSON:
 {
   "badge": "Short Thai category badge (2-3 words)",
-  "headline": "Scroll-stopping Thai headline (<=36 chars)",
+  "headline": "Scroll-stopping Thai headline (<=34 chars, STRICTLY FORBIDDEN to use the word กับดัก — use a punchy question, number, myth-buster, or direct insight)",
   "subtitle": "1 sharp Thai sentence (<=72 chars) explaining the real-world impact",
   "hero_image_prompt": "Detailed English prompt for a wide 16:9 editorial magazine illustration or cinematic macro photo capturing this topic (strictly no text)",
   "points": [
@@ -939,6 +956,12 @@ Return strict JSON:
 
     const candidate = await callGeminiJson(prompt);
     if (customTopic) { data = candidate; break; }
+    if (isBannedTitlePattern(candidate.headline)) {
+      console.warn(`⚠️ [Title Diversity Guard] Rejected cliché "กับดัก" image headline "${candidate.headline}" -> Retrying (${attempt + 1}/4)...`);
+      rejectedThisSlot.push(candidate.headline);
+      if (attempt === 3) { candidate.headline = candidate.headline.replace(/^กับดัก[^:：\s]*[:：]?\s*/u, '').trim() || candidate.headline; data = candidate; }
+      continue;
+    }
     const dup = findDuplicateMatch(candidate.headline, candidate.badge + ' ' + (candidate.hero_image_prompt || ''), usedRecords);
     if (!dup) {
       data = candidate;
@@ -1086,9 +1109,9 @@ async function buildBrollTrack(timedScenes, outroDur, outBrollMp4, workDir, used
 
 async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDuration, outMp4, ambientMusic = true, workDir = null, usedPixabayIds = new Set() }) {
   const fps = 24;
-  const introDur = 2.2; // v12.0 Signature Animated Title Opener (Cartoon Host + Episode Title)
+  const introDur = 1.35; // v13.0 Snappy Animated Title Opener (Voiceover starts IMMEDIATELY at 0.0s!)
   const outroDur = 3.5;
-  const contentDuration = Number((audioDuration + 0.8).toFixed(2));
+  const contentDuration = Math.max(8, Number((audioDuration + 0.4 - introDur).toFixed(2)));
   const totalDuration = Number((introDur + contentDuration + outroDur).toFixed(2));
   const totalFrames = Math.max(48, Math.ceil(totalDuration * fps));
 
@@ -1160,7 +1183,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
   const pad2Idx = 5 + aOff;
   const trBaseIdx = 6 + aOff;
 
-  const introDelayMs = Math.round(introDur * 1000);
+  const introDelayMs = 0; // v13.0 ZERO-DELAY HOOK: voice starts immediately at 0.0s!
   const outroDelayMs = Math.round((introDur + contentDuration) * 1000);
   const padDur = (totalDuration + 1).toFixed(2);
   const baseFreq1 = motionSpec.mode === 'sketch' ? 220 : 174.61;
@@ -1184,7 +1207,7 @@ async function renderMotionStudioVideo({ browser, motionSpec, mp3Path, audioDura
     filterParts.push(`[0:v][1:v]overlay=0:0:shortest=1[vout]`);
   }
   filterParts.push(
-    `[${voIdx}:a]adelay=${introDelayMs}|${introDelayMs},apad=pad_dur=${(outroDur + 1).toFixed(1)}[vo]`,
+    `[${voIdx}:a]apad=pad_dur=${(outroDur + 1).toFixed(1)}[vo]`,
     `[${introSfxIdx}:a]volume=0.12,afade=t=in:st=0:d=0.18,afade=t=out:st=0.25:d=0.5[intro_sfx]`,
     `[${outroSfxIdx}:a]volume=0.11,afade=t=in:st=0:d=0.05,afade=t=out:st=0.2:d=1.0,adelay=${outroDelayMs}|${outroDelayMs}[outro_sfx]`
   );
@@ -1371,12 +1394,12 @@ async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
   const persona = pickVoicePersona(slot.slot_code, activeMode, customTopic?.voice_style);
 
-  // Target 1.5 - 2.5 minutes (strictly > 60s and < 180s) for max TikTok Creator Rewards, Reels & Shorts RPM!
+  // v13.0 Viral Shorts & Reels Sweet Spot: 42-58 seconds (6 punchy scenes, high >85% retention & replay rate!)
   const lengthSpec = CLIP_LENGTH === 'deep'
-    ? { scenes: 9, sec: '110 to 135 seconds (~1.8 to 2.2 minutes)', perSceneChars: '170 to 200 Thai characters per scene' }
+    ? { scenes: 8, sec: '75 to 95 seconds (~1.3 to 1.6 minutes)', perSceneChars: '130 to 155 Thai characters per scene' }
     : CLIP_LENGTH === 'short'
-      ? { scenes: 6, sec: '65 to 85 seconds (~1.1 to 1.4 minutes)', perSceneChars: '140 to 165 Thai characters per scene' }
-      : { scenes: 8, sec: '90 to 118 seconds (1:30 to 2:00 minutes — STRICT SWEET SPOT!)', perSceneChars: '145 to 175 Thai characters per scene' };
+      ? { scenes: 5, sec: '32 to 42 seconds (ultra-fast viral Short)', perSceneChars: '75 to 95 Thai characters per scene' }
+      : { scenes: 6, sec: '42 to 58 seconds (STRICT VIRAL SHORTS & REELS SWEET SPOT — fast, zero filler!)', perSceneChars: '85 to 108 Thai characters per scene' };
 
   const blockedList = usedRecords.slice(0, 140).map((r) => r.title_th).filter(Boolean);
   let data = null;
@@ -1392,7 +1415,8 @@ ABSOLUTE ZERO-DUPLICATE RULE: NEVER repeat, rephrase, or cover the same core sub
 ${topicDirective}
 
 CRITICAL STORYBOARD, DURATION & AFFILIATE RULES:
-- Target spoken duration: **${lengthSpec.sec}** across **EXACTLY ${lengthSpec.scenes} animated scenes** (must NEVER be shorter than 65 seconds and NEVER longer than 165 seconds).
+- Target spoken duration: **${lengthSpec.sec}** across **EXACTLY ${lengthSpec.scenes} animated scenes** (keep it tight, punchy, and fast-paced — zero rambling!).
+- **MANDATORY VIRAL TITLE FORMULA (CRITICAL)**: Your "title_th" MUST follow this style: **${titleFormula}**. STRICTLY FORBIDDEN to use the word "กับดัก" anywhere in "title_th", "cover_hook_th", or scene headlines!
 - PRO THAI STORYTELLING STANDARD (CRITICAL): Write like Thailand's #1 viral educational storyteller (8 บรรทัดครึ่ง + Mission To The Moon + Kurzgesagt):
   • Every scene's "narration" MUST be crisp, warm, natural everyday spoken Thai (${lengthSpec.perSceneChars}) — NEVER stiff translated textbook language, NEVER robotic filler, NO bullet markers, NO LINE mentions.
   • Scene 0 MUST open with a 1-sentence stop-scroll curiosity hook or counter-intuitive everyday question.
@@ -1454,6 +1478,12 @@ Return strict JSON:
 
     const candidate = await callGeminiJson(prompt);
     if (customTopic) { data = candidate; break; }
+    if (isBannedTitlePattern(candidate.title_th)) {
+      console.warn(`⚠️ [Title Diversity Guard] Rejected cliché "กับดัก" video title "${candidate.title_th}" -> Retrying (${attempt + 1}/4)...`);
+      rejectedThisSlot.push(candidate.title_th);
+      if (attempt === 3) { candidate.title_th = candidate.title_th.replace(/^กับดัก[^:：\s]*[:：]?\s*/u, '').trim() || candidate.title_th; data = candidate; }
+      continue;
+    }
     const dup = findDuplicateMatch(candidate.title_th, candidate.title_en, usedRecords);
     if (!dup) {
       data = candidate;
@@ -1495,17 +1525,26 @@ Return strict JSON:
     usedModules.add(sc.visual_type);
   }
 
-  // v12.0 Living Animation Mixer:
-  // 1) Guarantee 2 expressive Character Storytelling scenes with DISTINCT moods (never static!)
-  const moodArc = ['thinking', 'shocked', 'stressed', 'eureka'];
+  // v13.0 High-CTR Opening Diversity + Living Animation Mixer:
+  // 1) Rotate Scene 0 across top-performing scroll-stopping visuals (battery/scale/VS/chart/3D/mascot) so thumbnails NEVER look identical!
+  const V13_HIGH_CTR_OPENERS = ['battery_energy_3d', 'vs_split', 'scale_balance_3d', 'animated_chart', 'icon_spotlight_3d', 'character_story'];
+  const hookVisual = V13_HIGH_CTR_OPENERS[(daySeed + slotIndex) % V13_HIGH_CTR_OPENERS.length];
   if (rawScenes[0]) {
-    rawScenes[0].visual_type = 'character_story';
-    rawScenes[0].mood = moodArc[(daySeed + slotIndex) % 2]; // thinking or shocked hook
+    rawScenes[0].visual_type = hookVisual;
+    if (hookVisual === 'character_story') rawScenes[0].mood = (slotIndex % 2 === 0) ? 'shocked' : 'thinking';
   }
-  const midCharIdx = Math.min(rawScenes.length - 1, Math.max(2, Math.floor(rawScenes.length * 0.55)));
-  if (rawScenes[midCharIdx]) {
+  // 2) Keep 2 expressive Character Storytelling scenes with DISTINCT moods inside the video (never identical pose!)
+  const firstCharIdx = hookVisual === 'character_story' ? 0 : Math.min(rawScenes.length - 2, 1);
+  const midCharIdx = Math.min(rawScenes.length - 1, Math.max(firstCharIdx + 2, Math.floor(rawScenes.length * 0.65)));
+  const charMoodPairs = [['shocked', 'eureka'], ['thinking', 'happy'], ['stressed', 'eureka'], ['thinking', 'shocked']];
+  const [m1, m2] = charMoodPairs[(daySeed + slotIndex) % charMoodPairs.length];
+  if (rawScenes[firstCharIdx]) {
+    rawScenes[firstCharIdx].visual_type = 'character_story';
+    rawScenes[firstCharIdx].mood = m1;
+  }
+  if (rawScenes[midCharIdx] && midCharIdx !== firstCharIdx) {
     rawScenes[midCharIdx].visual_type = 'character_story';
-    rawScenes[midCharIdx].mood = (slotIndex % 2 === 0) ? 'eureka' : 'stressed';
+    rawScenes[midCharIdx].mood = m2;
   }
 
   // 2) Generate 3 bespoke Pixar-3D / Anime storytelling illustration cards for middle scenes!
@@ -1624,7 +1663,7 @@ async function main() {
   else if (settings?.phase_override === 'week1' || settings?.phase_override === 'week2') phase = settings.phase_override;
   else phase = daysSinceLaunch >= 7 ? 'week2' : 'week1';
 
-  console.log(`🚀 Clarity60 v6.0 Apex Signature Edition (1:30-2:00m + 3s Hook + 4-Platform Outro + Affiliate) | Date: ${targetDate} | Phase: ${phase} | Length: ${CLIP_LENGTH} | Archive: ${ARCHIVE_TO_GITHUB ? 'GitHub Releases ON' : 'OFF'}`);
+  console.log(`🚀 Clarity60 v13.0 Viral Retention Engine (45-58s + 0.0s Zero-Delay Hook + Diverse Titles & Openers) | Date: ${targetDate} | Phase: ${phase} | Length: ${CLIP_LENGTH} | Archive: ${ARCHIVE_TO_GITHUB ? 'GitHub Releases ON' : 'OFF'}`);
 
   const slotPlan = getDailySlotPlan(phase);
   const { data: existingRows } = await supabase.from('clarity60_daily_items').select('slot_code, status').eq('item_date', targetDate);

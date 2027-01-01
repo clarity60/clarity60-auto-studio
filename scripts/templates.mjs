@@ -224,7 +224,7 @@ export function renderInfographicHtml({
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <div style="display:flex;align-items:center;gap:12px;font-size:25px;font-weight:900;letter-spacing:-0.3px;">
         ${getLogoHtml(42)}
-        <div>${escapeHtml(brandLabel.replace('60', ''))}<span style="color:${P.accent};">60</span></div>
+        <div>Clarity<span style="color:${P.accent};">60</span> TH</div>
       </div>
       <div style="padding:8px 22px;border-radius:999px;border:2px solid ${P.accent};color:${P.accent};font-size:19px;font-weight:800;background:${P.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)'};">
         ${escapeHtml(badge || '60-SEC INSIGHT')}
