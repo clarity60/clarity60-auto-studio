@@ -326,6 +326,7 @@ async function fetchPixabayVideo(query, outMp4, usedIds = new Set()) {
 /**
  * Generate Bespoke AI Cinema Artwork via Gemini Image Models (works with existing GEMINI_API_KEY!)
  */
+let geminiImageQuotaExhausted = false;
 async function generateGeminiVisual(imagePrompt, aspectRatio, outPath) {
   const imgModels = ['gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
   const fullPrompt = `${imagePrompt}. Vertical 9:16 cinematic composition, visually captivating focal subject in the upper-center area, clean breathing room near the bottom for subtitles, strictly text-free, no words, no letters, no numbers, no watermarks, no UI overlays.`;
@@ -1534,6 +1535,16 @@ Return strict JSON:
   if (rawScenes[0]) {
     rawScenes[0].visual_type = hookVisual;
     if (hookVisual === 'character_story') rawScenes[0].mood = (slotIndex % 2 === 0) ? 'shocked' : 'thinking';
+    // Deduplicate any later scene that accidentally matched hookVisual
+    const seenMod = new Set([hookVisual]);
+    for (let si = 1; si < rawScenes.length; si++) {
+      if (rawScenes[si].visual_type === 'character_story') continue;
+      if (seenMod.has(rawScenes[si].visual_type)) {
+        const replacement = V11_POOL.find((m) => m !== 'character_story' && !seenMod.has(m));
+        if (replacement) rawScenes[si].visual_type = replacement;
+      }
+      seenMod.add(rawScenes[si].visual_type);
+    }
   }
   // 2) Keep 2 expressive Character Storytelling scenes with DISTINCT moods inside the video (never identical pose!)
   const firstCharIdx = hookVisual === 'character_story' ? 0 : Math.min(rawScenes.length - 2, 1);
@@ -1711,7 +1722,7 @@ async function main() {
 
   await runStorageCleanup(retentionDays);
   if (pendingSlots.length > 0 && successCount === 0) process.exit(1);
-  console.log(`🎉 Clarity60 v3.0 Cinema Pro complete! (${successCount} succeeded, ${failCount} failed)`);
+  console.log(`🎉 Clarity60 v13.1 Viral Retention Engine complete! (${successCount} succeeded, ${failCount} failed)`);
 }
 
 main().catch((err) => { console.error('❌ Fatal error:', err); process.exit(1); });
