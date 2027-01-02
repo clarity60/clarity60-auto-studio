@@ -900,6 +900,7 @@ function findDuplicateMatch(candTh, candEn, usedRecords) {
 }
 
 async function generateImageSlot(slot, slotIndex, targetDate, phase, usedRecords, browser, workDir) {
+  const daySeed = Number(String(targetDate || '').replace(/-/g, '')) || 1;
   const customTopic = await pullNextCustomTopic('image');
   const trendTopic = null;
   const activeMode = customTopic && customTopic.visual_mode !== 'auto' ? customTopic.visual_mode : slot.visual_mode;
@@ -1406,6 +1407,7 @@ async function generateVideoSlot(slot, slotIndex, targetDate, phase, usedRecords
   const rejectedThisSlot = [];
   for (let attempt = 0; attempt < 4; attempt++) {
     const topicDomain = pickUniquePillar(targetDate, slotIndex, attempt);
+    const titleFormula = VIRAL_TITLE_FORMULAS[(daySeed + slotIndex * 2 + attempt) % VIRAL_TITLE_FORMULAS.length];
     const topicDirective = customTopic
       ? `MANDATORY USER TOPIC: "${customTopic.topic_title}"${customTopic.notes ? ` (${customTopic.notes})` : ''}.`
       : `Create ONE BRAND-NEW, gripping, deeply researched, counter-intuitive animated explainer topic STRICTLY inside this pillar: "${topicDomain}".
